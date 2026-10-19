@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { PieChart } from "react-minimal-pie-chart";
 import { translateCategory } from "@/lib/utils";
 
 const currency = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
@@ -16,11 +17,20 @@ export function SpendingCategories({ categories, expense }: { categories: [strin
       <div className="card-title"><h2>Spending categories</h2></div>
       {!categories.length && <p className="category-empty">No expenses in this period.</p>}
       {categories.length > 0 && <div className="category-chart">
-        <div className="category-chart-visual" onMouseLeave={() => setHovered(null)}><svg className={`category-pie${hovered === null ? "" : " has-hover"}`} role="img" aria-label="Expense distribution by category" viewBox="0 0 240 240">{categories.map(([category, amount], index) => {
-          const percentage = amount / expense * 100;
-          const sliceOffset = categories.slice(0, index).reduce((sum, [, value]) => sum + value, 0) / expense * 100;
-          return <g className={hovered === index ? "active" : ""} onMouseEnter={() => setHovered(index)} key={category}><circle className="category-pie-slice" cx="120" cy="120" r="50" pathLength="100" fill="none" stroke={colors[index % colors.length]} strokeDasharray={`${percentage} ${100 - percentage}`} strokeDashoffset={-sliceOffset} strokeWidth="100" transform="rotate(-90 120 120)" /></g>;
-        })}</svg>{activeCategory && <div className="category-pie-tooltip"><i style={{ background: colors[hovered! % colors.length] }} /><b>{translateCategory(activeCategory[0])}</b><span>{currency.format(activeCategory[1])}</span><em>{Math.round(activeCategory[1] / expense * 100)}%</em></div>}</div>
+        <div className="category-chart-visual" role="img" aria-label="Expense distribution by category" onMouseLeave={() => setHovered(null)}><PieChart
+          className="category-pie"
+          startAngle={-90}
+          data={categories.map(([category, amount], index) => ({
+            title: `${translateCategory(category)}: ${currency.format(amount)}`,
+            value: amount,
+            color: colors[index % colors.length],
+          }))}
+          onMouseOver={(_, index) => setHovered(index)}
+          segmentsStyle={(index) => ({
+            opacity: hovered === null || hovered === index ? 1 : 0.24,
+            transition: "opacity .15s",
+          })}
+        />{activeCategory && <div className="category-pie-tooltip"><i style={{ background: colors[hovered! % colors.length] }} /><b>{translateCategory(activeCategory[0])}</b><span>{currency.format(activeCategory[1])}</span><em>{Math.round(activeCategory[1] / expense * 100)}%</em></div>}</div>
         <div className="category-chart-legend">{categories.map(([category, amount], index) => <Link href={{ pathname: "/transactions", query: { category } }} key={category}><i style={{ background: colors[index % colors.length] }} /><span><b>{translateCategory(category)}</b><small>{currency.format(amount)}</small></span><em>{Math.round((amount / expense) * 100)}%</em></Link>)}</div>
       </div>}
     </article>
