@@ -92,6 +92,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     return `${startLabel}–${endLabel}`;
   };
 
+  const toDateInput = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
   return (
     <main className="shell">
       <AppHeader active="dashboard" />
@@ -131,7 +133,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           </div>
         </article>
 
-        <SpendingCategories categories={categories} expense={expense} />
+        <SpendingCategories categories={categories} expense={expense} from={toDateInput(currentStart)} to={toDateInput(currentEnd)} />
 
         <article className="card activity-card" id="transactions">
           <div className="activity-head"><span>Recent activity</span><button><CalendarDays /></button></div>

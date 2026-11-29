@@ -8,7 +8,7 @@ import { translateCategory } from "@/lib/utils";
 const currency = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 const colors = ["#c5ff4a", "#72d6b9", "#f4c95d", "#f28b82", "#8ea7ff", "#c79af2", "#66c7e8", "#e8e3d5", "#9cb56b", "#d98ca3"];
 
-export function SpendingCategories({ categories, expense }: { categories: [string, number][]; expense: number }) {
+export function SpendingCategories({ categories, expense, from, to }: { categories: [string, number][]; expense: number; from?: string; to?: string }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const activeCategory = hovered === null ? undefined : categories[hovered];
 
@@ -31,7 +31,7 @@ export function SpendingCategories({ categories, expense }: { categories: [strin
             transition: "opacity .15s",
           })}
         />{activeCategory && <div className="category-pie-tooltip"><i style={{ background: colors[hovered! % colors.length] }} /><b>{translateCategory(activeCategory[0])}</b><span>{currency.format(activeCategory[1])}</span><em>{Math.round(activeCategory[1] / expense * 100)}%</em></div>}</div>
-        <div className="category-chart-legend">{categories.map(([category, amount], index) => <Link href={{ pathname: "/transactions", query: { category } }} key={category}><i style={{ background: colors[index % colors.length] }} /><span><b>{translateCategory(category)}</b><small>{currency.format(amount)}</small></span><em>{Math.round((amount / expense) * 100)}%</em></Link>)}</div>
+        <div className="category-chart-legend">{categories.map(([category, amount], index) => <Link href={{ pathname: "/transactions", query: { category, ...(from ? { from } : {}), ...(to ? { to } : {}) } }} key={category}><i style={{ background: colors[index % colors.length] }} /><span><b>{translateCategory(category)}</b><small>{currency.format(amount)}</small></span><em>{Math.round((amount / expense) * 100)}%</em></Link>)}</div>
       </div>}
     </article>
   );
