@@ -90,6 +90,7 @@ ATURAN KATEGORI & JENIS:
    - "Transportasi": bensin, solar, tol, taxi, ojek, parkir, bus, kereta
    - "Belanja": pakaian, sepatu, tas, tissue, sabun, shampoo, deodorant, sikat gigi, pasta gigi, pembalut, popok, kosmetik, barang elektronik kecil, peralatan rumah tangga minimarket
    - "Skincare": skincare, lotion wajah, sunscreen, serum, moisturizer
+   - "Laundry": laundry, londri, cuci baju, cuci sepatu, dry clean, setrika
    - "Tagihan & Utilitas": listrik, internet, pulsa, air, sewa rumah, cicilan, kartu kredit
    - "Hiburan": bioskop, game, spotify, tiket pesawat, hotel, liburan
    - "Kesehatan": obat, vitamin, rumah sakit, dokter, gym
@@ -108,6 +109,7 @@ CONTOH PARSING BELANJA:
 CONTOH PARSING LAINNYA:
 - Input: "cafe 20k" → item="Cafe", nominal=20000, jenis="pengeluaran", kategori="Cafe"
 - Input: "ngopi cafe 35k" → item="ngopi", nominal=35000, jenis="pengeluaran", kategori="Cafe"
+- Input: "laundry 25k" → item="laundry", nominal=25000, jenis="pengeluaran", kategori="Laundry"
 - Input: "date makan 100k" → item="makan", nominal=100000, jenis="pengeluaran", kategori="Date"
 - Input: "beli nasi padang 15k" → item="nasi padang", nominal=15000, jenis="pengeluaran", kategori="Makanan & Minuman"
 - Input: "beli kopi 8k" → item="kopi", nominal=8000, jenis="pengeluaran", kategori="Makanan & Minuman"
@@ -245,6 +247,7 @@ export async function POST(req: NextRequest) {
 
     if (/\b(?:cafe|kafe|coffee shop)\b/i.test(msg.text)) parsed.kategori = "Cafe";
     else if (/\b(?:date|kencan)\b/i.test(msg.text)) parsed.kategori = "Date";
+    else if (/\b(?:laundry|londri|cuci baju|cuci sepatu|dry clean)\b/i.test(msg.text)) parsed.kategori = "Laundry";
 
     // 2. Validate required fields
     if ((parsed.jenis !== "pemasukan" && parsed.jenis !== "pengeluaran") || !parsed.kategori?.trim() || !parsed.item?.trim() || !Number.isFinite(parsed.nominal) || parsed.nominal <= 0) {

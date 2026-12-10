@@ -1,4 +1,7 @@
 export const OVERALL_BUDGET_KEY = "__TOTAL__";
+export const OVERALL_AUTO_BUDGET_KEY = "__TOTAL_AUTO__";
+
+export type OverallBudgetMode = "custom" | "auto";
 
 export const EXPENSE_CATEGORIES = [
   "Cafe",
@@ -8,6 +11,7 @@ export const EXPENSE_CATEGORIES = [
   "Transportasi",
   "Belanja",
   "Skincare",
+  "Laundry",
   "Tagihan & Utilitas",
   "Hiburan",
   "Kesehatan",
@@ -66,6 +70,9 @@ export interface MonthlyBudgetSummary {
   remainingDays: number;
   totalSpent: number;
   overall: BudgetProgress | null;
+  overallMode: OverallBudgetMode | null;
+  overallThreshold: number;
+  categoryBudgetTotal: number;
   categories: BudgetProgress[];
   alerts: BudgetProgress[];
   safeDailySpend: number | null;
@@ -154,16 +161,48 @@ export function computeMonthlyBudgetSummary(
     spentByCategory.set(expense.kategori, (spentByCategory.get(expense.kategori) ?? 0) + nominal);
   }
 
-  let overall: BudgetProgress | null = null;
-  const categories: BudgetProgress[] = [];
+  let autoOverallRow: BudgetRecord | null = null;
+  let customOverallRow: BudgetRecord | null = null;
+  const categoryRows: BudgetRecord[] = [];
 
   for (const budget of budgets) {
-    if (!budget || Number(budget.amount) <= 0) continue;
-    if (budget.kategori === OVERALL_BUDGET_KEY) {
-      overall = buildProgress(budget, totalSpent);
-    } else {
-      categories.push(buildProgress(budget, spentByCategory.get(budget.kategori) ?? 0));
+    if (!budget) continue;
+    if (budget.kategori === OVERALL_AUTO_BUDGET_KEY) {
+      autoOverallRow = budget;
+    } else if (budget.kategori === OVERALL_BUDGET_KEY) {
+      if (Number(budget.amount) > 0) customOverallRow = budget;
+    } else if (Number(budget.amount) > 0) {
+      categoryRows.push(budget);
     }
+  }
+
+  const categoryBudgetTotal = categoryRows.reduce((sum, item) => sum + Number(item.amount), 0);
+  const categories = categoryRows.map((budget) =>
+    buildProgress(budget, spentByCategory.get(budget.kategori) ?? 0),
+  );
+
+  let overall: BudgetProgress | null = null;
+  let overallMode: OverallBudgetMode | null = null;
+  let overallThreshold = 80;
+
+  if (autoOverallRow) {
+    overallMode = "auto";
+    overallThreshold = Math.min(100, Math.max(1, Number(autoOverallRow.alert_threshold ?? 80)));
+    if (categoryBudgetTotal > 0) {
+      overall = buildProgress(
+        {
+          ...autoOverallRow,
+          kategori: OVERALL_BUDGET_KEY,
+          amount: categoryBudgetTotal,
+          alert_threshold: overallThreshold,
+        },
+        totalSpent,
+      );
+    }
+  } else if (customOverallRow) {
+    overallMode = "custom";
+    overallThreshold = Math.min(100, Math.max(1, Number(customOverallRow.alert_threshold ?? 80)));
+    overall = buildProgress(customOverallRow, totalSpent);
   }
 
   categories.sort((a, b) => b.percent - a.percent || b.spent - a.spent);
@@ -188,6 +227,9 @@ export function computeMonthlyBudgetSummary(
     remainingDays: range.remainingDays,
     totalSpent,
     overall,
+    overallMode,
+    overallThreshold,
+    categoryBudgetTotal,
     categories,
     alerts,
     safeDailySpend,
@@ -239,7 +281,7 @@ export function telegramBudgetFeedback(
 }
 
 export function telegramBudgetCommandMessage(summary: MonthlyBudgetSummary): string {
-  if (!summary.overall && summary.categories.length === 0) {
+  if (!summary.overall && summary.overallMode === null && summary.categories.length === 0) {
     return [
       `📊 Budget Bulan Ini (${summary.monthLabel})`,
       "Belum ada budget yang diatur.",
@@ -252,9 +294,13 @@ export function telegramBudgetCommandMessage(summary: MonthlyBudgetSummary): str
   if (summary.overall) {
     const { overall } = summary;
     const icon = overall.status === "exceeded" ? "🚨" : overall.status === "warning" ? "⚠️" : "✅";
+    const modeNote =
+      summary.overallMode === "auto"
+        ? ` · Otomatis (${summary.categories.length} kategori)`
+        : "";
     lines.push(
       "",
-      `${icon} Total Bulanan: Rp ${formatRupiah(overall.spent)} / Rp ${formatRupiah(overall.limit)} (${overall.percent}%)`,
+      `${icon} Total Bulanan: Rp ${formatRupiah(overall.spent)} / Rp ${formatRupiah(overall.limit)} (${overall.percent}%)${modeNote}`,
       `${budgetProgressBar(overall.percent)}`,
     );
     if (overall.remaining >= 0) {
@@ -266,6 +312,9 @@ export function telegramBudgetCommandMessage(summary: MonthlyBudgetSummary): str
     }
   } else {
     lines.push("", `Total pengeluaran bulan ini: Rp ${formatRupiah(summary.totalSpent)}`);
+    if (summary.overallMode === "auto") {
+      lines.push("Mode total otomatis aktif — tambahkan budget kategori agar limit bulanan terhitung.");
+    }
   }
 
   if (summary.categories.length > 0) {

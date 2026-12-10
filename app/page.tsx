@@ -175,7 +175,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
                 <div className="budget-widget-overall">
                   <div className="budget-widget-overall-top">
                     <div>
-                      <b>Overall monthly cap</b>
+                      <b>
+                        Overall monthly cap
+                        {budgetSummary.overallMode === "auto"
+                          ? ` · Auto (${budgetSummary.categories.length} ${budgetSummary.categories.length === 1 ? "category" : "categories"})`
+                          : ""}
+                      </b>
                       <small>
                         {budgetSummary.overall.remaining >= 0
                           ? `Safe ~${currency.format(budgetSummary.safeDailySpend ?? 0)}/day · ${budgetSummary.remainingDays} days left`

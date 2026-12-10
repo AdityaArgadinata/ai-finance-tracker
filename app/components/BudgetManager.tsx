@@ -20,6 +20,7 @@ import {
   OVERALL_BUDGET_KEY,
   type BudgetProgress,
   type MonthlyBudgetSummary,
+  type OverallBudgetMode,
 } from "@/lib/budget";
 import { translateCategory } from "@/lib/utils";
 
@@ -31,6 +32,7 @@ const currency = new Intl.NumberFormat("id-ID", {
 
 interface BudgetModalState {
   kategori: string;
+  overallMode: OverallBudgetMode;
   amount: string;
   threshold: string;
   isEdit: boolean;
@@ -57,7 +59,7 @@ export function BudgetManager({
 
   const budgetedSet = useMemo(() => {
     const keys = new Set(summary.categories.map((item) => item.kategori));
-    if (summary.overall) keys.add(OVERALL_BUDGET_KEY);
+    if (summary.overallMode !== null) keys.add(OVERALL_BUDGET_KEY);
     return keys;
   }, [summary]);
 
@@ -66,11 +68,53 @@ export function BudgetManager({
     [knownCategories, budgetedSet],
   );
 
+  const openOverallEditModal = () => {
+    setFormError(null);
+    const mode: OverallBudgetMode = summary.overallMode ?? "custom";
+    const initialAmount =
+      mode === "custom" && summary.overall
+        ? String(summary.overall.limit)
+        : summary.categoryBudgetTotal > 0
+          ? String(summary.categoryBudgetTotal)
+          : "";
+    setModal({
+      kategori: OVERALL_BUDGET_KEY,
+      overallMode: mode,
+      amount: initialAmount,
+      threshold: String(summary.overallThreshold),
+      isEdit: summary.overallMode !== null,
+    });
+  };
+
+  const openOverallDeleteModal = () => {
+    setDeleteError(null);
+    if (summary.overall) {
+      setDeleting(summary.overall);
+      return;
+    }
+    setDeleting({
+      kategori: OVERALL_BUDGET_KEY,
+      label: "Monthly Overall (Auto)",
+      isOverall: true,
+      limit: 0,
+      spent: summary.totalSpent,
+      remaining: 0,
+      percent: 0,
+      threshold: summary.overallThreshold,
+      status: "ok",
+    });
+  };
+
   const openCreateModal = (presetCategory?: string) => {
+    if (presetCategory === OVERALL_BUDGET_KEY) {
+      openOverallEditModal();
+      return;
+    }
     setFormError(null);
     const defaultCategory = presetCategory ?? unbudgetedCategories[0] ?? OVERALL_BUDGET_KEY;
     setModal({
       kategori: defaultCategory,
+      overallMode: "custom",
       amount: "",
       threshold: "80",
       isEdit: false,
@@ -78,9 +122,14 @@ export function BudgetManager({
   };
 
   const openEditModal = (progress: BudgetProgress) => {
+    if (progress.isOverall) {
+      openOverallEditModal();
+      return;
+    }
     setFormError(null);
     setModal({
       kategori: progress.kategori,
+      overallMode: "custom",
       amount: String(progress.limit),
       threshold: String(progress.threshold),
       isEdit: true,
@@ -137,24 +186,28 @@ export function BudgetManager({
             <div>
               <span>Overall Monthly Budget</span>
               <h2>{summary.monthLabel}</h2>
+              {summary.overallMode && (
+                <em className="budget-mode-badge">
+                  {summary.overallMode === "auto"
+                    ? `Auto · ${summary.categories.length} ${summary.categories.length === 1 ? "category" : "categories"}`
+                    : "Custom limit"}
+                </em>
+              )}
             </div>
             <div className="budget-hero-actions">
-              {overall ? (
+              {overall || summary.overallMode !== null ? (
                 <>
                   <button
                     type="button"
                     aria-label="Edit overall monthly budget"
-                    onClick={() => openEditModal(overall)}
+                    onClick={openOverallEditModal}
                   >
                     <Pencil />
                   </button>
                   <button
                     type="button"
                     aria-label="Delete overall monthly budget"
-                    onClick={() => {
-                      setDeleteError(null);
-                      setDeleting(overall);
-                    }}
+                    onClick={openOverallDeleteModal}
                   >
                     <Trash2 />
                   </button>
@@ -201,7 +254,9 @@ export function BudgetManager({
             <div className="budget-hero-empty">
               <strong>{currency.format(summary.totalSpent)}</strong>
               <p>
-                Spent so far this month. Set an overall monthly cap to track your safe daily spending limit.
+                {summary.overallMode === "auto"
+                  ? "Auto mode is active — add at least one category budget below to calculate your overall monthly limit automatically."
+                  : "Spent so far this month. Set a custom overall cap or auto-sum from your category budgets."}
               </p>
             </div>
           )}
@@ -376,18 +431,65 @@ export function BudgetManager({
               )}
             </label>
 
-            <label>
-              <span>Monthly limit (IDR)</span>
-              <input
-                required
-                min="1"
-                step="1"
-                type="number"
-                name="amount"
-                placeholder="e.g. 500000"
-                defaultValue={modal.amount}
-              />
-            </label>
+            {modal.kategori === OVERALL_BUDGET_KEY && (
+              <>
+                <input type="hidden" name="overall_mode" value={modal.overallMode} />
+                <div className="budget-mode-field">
+                  <span>Calculation mode</span>
+                  <div className="budget-mode-toggle" role="group" aria-label="Overall budget mode">
+                    <button
+                      type="button"
+                      className={modal.overallMode === "custom" ? "active" : ""}
+                      onClick={() =>
+                        setModal({
+                          ...modal,
+                          overallMode: "custom",
+                          amount:
+                            modal.amount ||
+                            (summary.categoryBudgetTotal > 0 ? String(summary.categoryBudgetTotal) : ""),
+                        })
+                      }
+                    >
+                      Custom amount
+                    </button>
+                    <button
+                      type="button"
+                      className={modal.overallMode === "auto" ? "active" : ""}
+                      onClick={() => setModal({ ...modal, overallMode: "auto" })}
+                    >
+                      Auto from categories
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {modal.kategori === OVERALL_BUDGET_KEY && modal.overallMode === "auto" ? (
+              <div className="budget-auto-preview">
+                <span>
+                  Total from {summary.categories.length} category{" "}
+                  {summary.categories.length === 1 ? "budget" : "budgets"}
+                </span>
+                <strong>{currency.format(summary.categoryBudgetTotal)}</strong>
+                <small>
+                  Updates automatically whenever you add, edit, or remove category budgets.
+                </small>
+              </div>
+            ) : (
+              <label>
+                <span>Monthly limit (IDR)</span>
+                <input
+                  required
+                  min="1"
+                  step="1"
+                  type="number"
+                  name="amount"
+                  placeholder="e.g. 500000"
+                  value={modal.amount}
+                  onChange={(event) => setModal({ ...modal, amount: event.target.value })}
+                />
+              </label>
+            )}
 
             <label>
               <span>Alert threshold (%)</span>
@@ -425,7 +527,11 @@ export function BudgetManager({
             </header>
             <p>
               <strong>{deleting.label}</strong>
-              <span>Monthly limit: {currency.format(deleting.limit)}</span>
+              <span>
+                {deleting.limit > 0
+                  ? `Monthly limit: ${currency.format(deleting.limit)}`
+                  : "Auto-calculated from category budgets"}
+              </span>
               Your transactions will not be affected.
             </p>
             <input type="hidden" name="kategori" value={deleting.kategori} />

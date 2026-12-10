@@ -21,6 +21,7 @@ function loadBudgetModule() {
 
 const {
   OVERALL_BUDGET_KEY,
+  OVERALL_AUTO_BUDGET_KEY,
   jakartaMonthRange,
   computeMonthlyBudgetSummary,
   telegramBudgetFeedback,
@@ -135,4 +136,62 @@ test("Telegram budget helpers format feedback, /budget command, and report foote
   assert.equal(telegramBudgetFeedback(emptySummary, "Cafe"), null);
   assert.equal(telegramReportBudgetFooter(emptySummary), null);
   assert(telegramBudgetCommandMessage(emptySummary).includes("Belum ada budget yang diatur."));
+});
+
+test("OVERALL_AUTO_BUDGET_KEY dynamically sums category budgets and updates Telegram output", () => {
+  const now = new Date("2026-11-21T05:00:00Z"); // 10 days remaining
+  const expenses = [
+    { kategori: "Cafe", nominal: 150_000, jenis: "pengeluaran", created_at: "2026-11-05T05:00:00Z" },
+    { kategori: "Belanja", nominal: 350_000, jenis: "pengeluaran", created_at: "2026-11-10T05:00:00Z" },
+  ];
+
+  // Auto mode with 0 category budgets
+  const noCatSummary = computeMonthlyBudgetSummary(
+    [{ kategori: OVERALL_AUTO_BUDGET_KEY, amount: 1, alert_threshold: 85 }],
+    expenses,
+    now,
+  );
+  assert.equal(noCatSummary.overall, null);
+  assert.equal(noCatSummary.overallMode, "auto");
+  assert.equal(noCatSummary.overallThreshold, 85);
+  assert.equal(noCatSummary.categoryBudgetTotal, 0);
+  assert(telegramBudgetCommandMessage(noCatSummary).includes("Mode total otomatis aktif"));
+
+  // Auto mode with category budgets (300k + 700k = 1.000.000)
+  const autoSummary = computeMonthlyBudgetSummary(
+    [
+      { kategori: OVERALL_AUTO_BUDGET_KEY, amount: 1, alert_threshold: 80 },
+      { kategori: "Cafe", amount: 300_000, alert_threshold: 80 },
+      { kategori: "Belanja", amount: 700_000, alert_threshold: 80 },
+    ],
+    expenses,
+    now,
+  );
+  assert.equal(autoSummary.overallMode, "auto");
+  assert.equal(autoSummary.categoryBudgetTotal, 1_000_000);
+  assert.equal(autoSummary.overall?.limit, 1_000_000);
+  assert.equal(autoSummary.overall?.spent, 500_000);
+  assert.equal(autoSummary.overall?.remaining, 500_000);
+  assert.equal(autoSummary.overall?.percent, 50);
+  assert.equal(autoSummary.safeDailySpend, 50_000);
+
+  // Adding a third category budget (500k) automatically increases overall limit to 1.500.000
+  const updatedSummary = computeMonthlyBudgetSummary(
+    [
+      { kategori: OVERALL_AUTO_BUDGET_KEY, amount: 1, alert_threshold: 80 },
+      { kategori: "Cafe", amount: 300_000, alert_threshold: 80 },
+      { kategori: "Belanja", amount: 700_000, alert_threshold: 80 },
+      { kategori: "Transportasi", amount: 500_000, alert_threshold: 80 },
+    ],
+    expenses,
+    now,
+  );
+  assert.equal(updatedSummary.categoryBudgetTotal, 1_500_000);
+  assert.equal(updatedSummary.overall?.limit, 1_500_000);
+  assert.equal(updatedSummary.overall?.remaining, 1_000_000);
+
+  const cmd = telegramBudgetCommandMessage(autoSummary);
+  assert(cmd.includes("Total Bulanan: Rp 500.000 / Rp 1.000.000 (50%) · Otomatis (2 kategori)"));
+  const feedback = telegramBudgetFeedback(autoSummary, "Transportasi");
+  assert(feedback?.includes("Sisa budget bulanan: Rp 500.000 (50% terpakai)"));
 });
