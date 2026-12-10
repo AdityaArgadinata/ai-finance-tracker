@@ -3,6 +3,12 @@ import { createClient } from "@supabase/supabase-js";
 import { normalizeTelegramTransaction, type TelegramParsedTransaction } from "@/lib/telegram-transaction";
 import { callAiCompletion, extractJsonFromText } from "@/lib/ai-provider";
 import { dailySpendingMessage, jakartaDayRange, jakartaWeekRange, weeklySpendingMessage } from "@/lib/telegram-daily-report";
+import {
+  computeMonthlyBudgetSummary,
+  jakartaMonthRange,
+  telegramBudgetCommandMessage,
+  telegramBudgetFeedback,
+} from "@/lib/budget";
 
 // ── Types ────────────────────────────────────────────
 interface TelegramMessage {
@@ -33,6 +39,7 @@ async function registerTelegramCommands() {
         { command: "start", description: "Petunjuk penggunaan bot" },
         { command: "hariini", description: "Ringkasan pengeluaran hari ini" },
         { command: "mingguini", description: "Ringkasan pengeluaran minggu ini" },
+        { command: "budget", description: "Status budget bulan ini" },
       ] }),
     });
     telegramCommandsRegistered = response.ok && (await response.json()).ok === true;
@@ -131,7 +138,7 @@ export async function POST(req: NextRequest) {
     await registerTelegramCommands();
 
     if (/^\/(?:start|help)(?:@\w+)?$/i.test(msg.text.trim())) {
-      return replyTelegram(chatId, "Kirim transaksi seperti ‘beli kopi 20k’ untuk mencatatnya.\n/hariini — ringkasan hari ini\n/mingguini — ringkasan minggu ini");
+      return replyTelegram(chatId, "Kirim transaksi seperti ‘beli kopi 20k’ untuk mencatatnya.\n/hariini — ringkasan hari ini\n/mingguini — ringkasan minggu ini\n/budget — status budget bulan ini");
     }
 
     const linkCode = msg.text.trim().match(/^\/link\s+([a-f0-9]{8})$/i)?.[1].toUpperCase();
@@ -171,6 +178,34 @@ export async function POST(req: NextRequest) {
         .gte("created_at", start).lte("created_at", end);
       if (error) return replyTelegram(chatId, "❌ Gagal mengambil ringkasan pengeluaran minggu ini.");
       return replyTelegram(chatId, weeklySpendingMessage(weekStart, expenses ?? []));
+    }
+
+    if (/^(?:\/budget(?:@\w+)?|budget|cek budget)$/i.test(msg.text.trim())) {
+      const monthRange = jakartaMonthRange();
+      const [budgetsResult, expensesResult] = await Promise.all([
+        supabase
+          .from("user_budgets")
+          .select("kategori, amount, alert_threshold")
+          .eq("user_id", telegramAccount.user_id),
+        supabase
+          .from("transactions")
+          .select("kategori, nominal, jenis, created_at")
+          .eq("user_id", telegramAccount.user_id)
+          .eq("jenis", "pengeluaran")
+          .gte("created_at", monthRange.startIso)
+          .lt("created_at", monthRange.endIso),
+      ]);
+      if (expensesResult.error) {
+        return replyTelegram(chatId, "❌ Gagal mengambil ringkasan budget bulan ini.");
+      }
+      if (budgetsResult.error) {
+        console.error("Budget query error:", budgetsResult.error);
+      }
+      const summary = computeMonthlyBudgetSummary(
+        budgetsResult.error ? [] : (budgetsResult.data ?? []),
+        expensesResult.data ?? [],
+      );
+      return replyTelegram(chatId, telegramBudgetCommandMessage(summary));
     }
 
     const [{ data: savedApiKey }, { data: aiSettings }] = await Promise.all([
@@ -231,16 +266,42 @@ export async function POST(req: NextRequest) {
       return replyTelegram(chatId, "❌ Gagal menyimpan ke database.");
     }
 
-    // 4. Reply success
-    const replyText = [
+    // 4. Reply success (+ optional budget status/alert)
+    const replyLines = [
       "✅ Berhasil dicatat!",
       `🔹 Jenis: ${parsed.jenis === "pemasukan" ? "PEMASUKAN" : "PENGELUARAN"}`,
       `🔹 Kategori: ${parsed.kategori}`,
       `🔹 Item: ${parsed.item}`,
       `🔹 Nominal: Rp ${formatRupiah(parsed.nominal)}`,
-    ].join("\n");
+    ];
 
-    return replyTelegram(chatId, replyText);
+    if (parsed.jenis === "pengeluaran") {
+      try {
+        const monthRange = jakartaMonthRange();
+        const [budgetsResult, expensesResult] = await Promise.all([
+          supabase
+            .from("user_budgets")
+            .select("kategori, amount, alert_threshold")
+            .eq("user_id", telegramAccount.user_id),
+          supabase
+            .from("transactions")
+            .select("kategori, nominal, jenis, created_at")
+            .eq("user_id", telegramAccount.user_id)
+            .eq("jenis", "pengeluaran")
+            .gte("created_at", monthRange.startIso)
+            .lt("created_at", monthRange.endIso),
+        ]);
+        if (!budgetsResult.error && (budgetsResult.data?.length ?? 0) > 0 && !expensesResult.error) {
+          const summary = computeMonthlyBudgetSummary(budgetsResult.data ?? [], expensesResult.data ?? []);
+          const feedback = telegramBudgetFeedback(summary, parsed.kategori);
+          if (feedback) replyLines.push("", feedback);
+        }
+      } catch (budgetErr) {
+        console.error("Budget feedback error:", budgetErr);
+      }
+    }
+
+    return replyTelegram(chatId, replyLines.join("\n"));
   } catch (err: any) {
     console.error("Webhook error:", err);
     if (chatId !== undefined) {

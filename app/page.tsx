@@ -1,12 +1,15 @@
 import {
+  ArrowUpRight,
   CalendarDays,
   CreditCard,
+  Target,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
 import { AppHeader } from "@/app/components/AppHeader";
 import { SpendingCategories } from "@/app/components/SpendingCategories";
-import { getTransactions } from "@/lib/supabase";
+import { computeMonthlyBudgetSummary } from "@/lib/budget";
+import { getBudgets, getTransactions } from "@/lib/supabase";
 import { createAuthClient } from "@/lib/supabase-auth";
 import { translateCategory } from "@/lib/utils";
 import Link from "next/link";
@@ -21,8 +24,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const requestedPeriod = (await searchParams).period;
   const period: Period = requestedPeriod === "week" || requestedPeriod === "year" ? requestedPeriod : "month";
   const supabase = await createAuthClient();
-  const [{ data: { user } }, allTransactions] = await Promise.all([supabase.auth.getUser(), getTransactions()]);
+  const [{ data: { user } }, allTransactions, budgets] = await Promise.all([
+    supabase.auth.getUser(),
+    getTransactions(),
+    getBudgets(),
+  ]);
   if (!user) redirect("/login");
+  const budgetSummary = computeMonthlyBudgetSummary(budgets, allTransactions);
   const name = String(user.user_metadata.full_name ?? user.user_metadata.name ?? user.email?.split("@")[0] ?? "User").split(" ")[0];
   const anchor = new Date();
   const currentStart = period === "week"
@@ -138,6 +146,90 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         <article className="card activity-card" id="transactions">
           <div className="activity-head"><span>Recent activity</span><button><CalendarDays /></button></div>
           <div className="transaction-list">{transactions.slice(0, 3).map((tx) => <div key={tx.id}><span className="round-icon"><CreditCard /></span><div><b>{tx.item}</b><small>{dateLabel.format(new Date(tx.created_at))} · {translateCategory(tx.kategori)}</small></div><strong className={tx.jenis === "pemasukan" ? "income" : ""}>{tx.jenis === "pemasukan" ? "+ " : "− "}{currency.format(tx.nominal)}</strong></div>)}</div>
+        </article>
+
+        <article className="card budget-widget">
+          <div className="budget-widget-head">
+            <div>
+              <span>Monthly budget</span>
+              <h2>{budgetSummary.monthLabel}</h2>
+            </div>
+            <Link className="budget-widget-link" href="/budget">
+              Manage budget <ArrowUpRight />
+            </Link>
+          </div>
+
+          {!budgetSummary.overall && budgetSummary.categories.length === 0 ? (
+            <div className="budget-widget-empty">
+              <div>
+                <strong>No monthly budget limits set yet</strong>
+                <p>Set an overall monthly cap or category limits to track progress and get Telegram alerts.</p>
+              </div>
+              <Link className="budget-widget-cta" href="/budget">
+                <Target /> Set monthly budget
+              </Link>
+            </div>
+          ) : (
+            <div className="budget-widget-body">
+              {budgetSummary.overall && (
+                <div className="budget-widget-overall">
+                  <div className="budget-widget-overall-top">
+                    <div>
+                      <b>Overall monthly cap</b>
+                      <small>
+                        {budgetSummary.overall.remaining >= 0
+                          ? `Safe ~${currency.format(budgetSummary.safeDailySpend ?? 0)}/day · ${budgetSummary.remainingDays} days left`
+                          : `Over by ${currency.format(Math.abs(budgetSummary.overall.remaining))} · ${budgetSummary.remainingDays} days left`}
+                      </small>
+                    </div>
+                    <div className="budget-widget-overall-figures">
+                      <strong>{currency.format(budgetSummary.overall.spent)}</strong>
+                      <span> / {currency.format(budgetSummary.overall.limit)} ({budgetSummary.overall.percent}%)</span>
+                    </div>
+                  </div>
+                  <div className="budget-widget-track" aria-hidden="true">
+                    <div
+                      className={`budget-widget-fill ${budgetSummary.overall.status}`}
+                      style={{ width: `${Math.min(budgetSummary.overall.percent, 100)}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {budgetSummary.categories.length > 0 && (
+                <div className="budget-widget-categories">
+                  {budgetSummary.categories.slice(0, 3).map((item) => (
+                    <Link
+                      className="budget-widget-item"
+                      href={{
+                        pathname: "/transactions",
+                        query: {
+                          category: item.kategori,
+                          from: budgetSummary.fromDate,
+                          to: budgetSummary.toDate,
+                        },
+                      }}
+                      key={item.kategori}
+                    >
+                      <div className="budget-widget-item-top">
+                        <b>{translateCategory(item.kategori)}</b>
+                        <em className={item.status}>{item.percent}%</em>
+                      </div>
+                      <div className="budget-widget-track" aria-hidden="true">
+                        <div
+                          className={`budget-widget-fill ${item.status}`}
+                          style={{ width: `${Math.min(item.percent, 100)}%` }}
+                        />
+                      </div>
+                      <small>
+                        {currency.format(item.spent)} / {currency.format(item.limit)}
+                      </small>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </article>
 
         <article className="card comparison-card">

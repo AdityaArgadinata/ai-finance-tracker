@@ -10,6 +10,16 @@ export interface Transaction {
   user_id: string;
 }
 
+export interface Budget {
+  id: number;
+  user_id: string;
+  kategori: string;
+  amount: number;
+  alert_threshold: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export async function getTransactions(): Promise<Transaction[]> {
   const supabase = await createAuthClient();
   const { data, error } = await supabase
@@ -19,6 +29,21 @@ export async function getTransactions(): Promise<Transaction[]> {
 
   if (error) {
     console.error("Error fetching transactions:", error);
+    return [];
+  }
+
+  return data ?? [];
+}
+
+export async function getBudgets(): Promise<Budget[]> {
+  const supabase = await createAuthClient();
+  const { data, error } = await supabase
+    .from("user_budgets")
+    .select("*")
+    .order("kategori", { ascending: true });
+
+  if (error) {
+    console.error("Error fetching budgets:", error);
     return [];
   }
 

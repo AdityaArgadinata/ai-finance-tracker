@@ -33,6 +33,7 @@ Run the SQL migration files in `supabase/migrations/` in your Supabase SQL Edito
 - `202607130002_user_groq_vault.sql`
 - `202608190001_9router_integration.sql`
 - `202609080001_flexible_ai_providers.sql`
+- `202612100001_user_budgets.sql`
 
 ### 3. Clone & Install Dependencies
 ```bash
