@@ -6,7 +6,6 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
-import { AppHeader } from "@/app/components/AppHeader";
 import { SpendingCategories } from "@/app/components/SpendingCategories";
 import { computeMonthlyBudgetSummary } from "@/lib/budget";
 import { getBudgets, getTransactions } from "@/lib/supabase";
@@ -104,8 +103,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
   return (
     <main className="shell">
-      <AppHeader active="dashboard" />
-
       <section className="welcome" id="dashboard"><h1>Hello, <span>{name}</span></h1></section>
 
       <section className="period-filter" aria-label="Dashboard period">

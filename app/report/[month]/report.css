@@ -2,8 +2,27 @@
 
 .report-detail-page > .page-heading { padding: 40px 0 24px; gap: 16px; }
 .report-detail-page > .page-heading p { margin: 0; }
+.report-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.report-export-btn {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  color: #111;
+  background: var(--lime);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .15s, transform .15s;
+}
+.report-export-btn:hover { background: #dcff92; transform: translateY(-1px); }
+.report-export-btn svg { width: 15px; height: 15px; }
 .report-detail { gap: 24px; }
 .report-detail > *, .report-detail .analytics-total { min-width: 0; grid-area: auto; grid-column: auto; }
+.report-detail .analytics-total.income > strong { color: var(--lime); }
 .report-detail .analytics-lifetime { gap: 24px; }
 .report-detail .comparison-card { min-height: 0; }
 .report-detail .comparison-heading { min-height: 0; padding: 24px; }
@@ -11,6 +30,10 @@
 .report-detail .comparison-table th, .report-detail .comparison-table td { padding-inline: 24px; }
 .report-category-group { padding: 0 24px 24px; }
 .report-category-group h3 { margin: 0 0 12px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.report-category-group.income h3,
+.report-category-group.income .report-category-list em { color: var(--lime); }
+.report-category-group.expense h3,
+.report-category-group.expense .report-category-list em { color: #ff8888; }
 .report-category-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .report-category-list li { display: grid; grid-template-columns: 10px minmax(0,1fr) auto; align-items: center; gap: 14px; padding: 16px 18px; background: #282828; border-radius: 16px; }
 .report-category-list i { width: 10px; height: 10px; border-radius: 50%; }
@@ -23,12 +46,334 @@
 .report-pagination .pagination-controls > a:hover { background: #dcff92; }
 .report-pagination .disabled { color: #666; background: #333; }
 @media (max-width: 640px) {
-  .report-detail-page > .page-heading { padding-top: 28px; gap: 12px; }
-  .report-detail, .report-detail .analytics-lifetime { gap: 16px; }
-  .report-detail .analytics-total { padding: 20px; gap: 12px; }
-  .report-detail .comparison-heading { padding: 20px; }
-  .report-detail .comparison-table th, .report-detail .comparison-table td { padding-inline: 20px; }
-  .report-category-group { padding: 0 20px 20px; }
-  .report-category-list li { padding: 14px; gap: 12px; }
-  .report-pagination { padding: 16px 20px; }
+  .report-detail-page > .page-heading { padding-top: 24px; gap: 10px; }
+  .report-detail { gap: 14px; }
+  .report-detail .analytics-lifetime { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .report-detail .analytics-total { padding: 14px; gap: 8px; border-radius: 20px; }
+  .report-detail .analytics-total > svg { width: 30px; height: 30px; padding: 7px; }
+  .report-detail .analytics-total > strong { font-size: 18px; }
+  .report-detail .comparison-heading { padding: 16px; }
+  .report-detail .comparison-table th, .report-detail .comparison-table td { padding-inline: 16px; }
+  .report-category-group { padding: 0 16px 16px; }
+  .report-category-group h3 { margin-bottom: 8px; font-size: 11px; }
+  .report-category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .report-category-list li { grid-template-columns: 8px minmax(0, 1fr) auto; padding: 10px 11px; gap: 8px; border-radius: 13px; }
+  .report-category-list i { width: 8px; height: 8px; }
+  .report-category-list li > div { gap: 2px; }
+  .report-category-list b { font-size: 12px; line-height: 1.25; }
+  .report-category-list small { font-size: 11px; }
+  .report-category-list em { font-size: 12px; }
+  .report-pagination { padding: 14px 16px; }
+}
+
+.report-budget-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0 14px;
+  color: var(--color-text);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  text-decoration: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.report-budget-link:hover {
+  color: #111;
+  background: var(--lime);
+  border-color: var(--lime);
+}
+.report-budget-body {
+  display: grid;
+  gap: 16px;
+  padding: 0 24px 24px;
+}
+.report-budget-overall {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  background: #282828;
+  border: 1px solid #353535;
+  border-radius: 18px;
+}
+.report-budget-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.report-budget-top > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.report-budget-top strong,
+.report-budget-top b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.report-budget-mode {
+  padding: 3px 9px;
+  color: var(--lime);
+  background: #1a1a1a;
+  border-radius: 999px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 650;
+}
+.report-budget-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.report-budget-pill svg {
+  width: 13px;
+  height: 13px;
+}
+.report-budget-pill.ok {
+  color: var(--lime);
+  background: rgba(197, 255, 74, .12);
+}
+.report-budget-pill.warning {
+  color: #f4c95d;
+  background: rgba(244, 201, 93, .14);
+}
+.report-budget-pill.exceeded {
+  color: #ff8888;
+  background: rgba(255, 107, 107, .16);
+}
+.report-budget-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.report-budget-figures b,
+.report-budget-figures strong {
+  font-size: 18px;
+  font-weight: 650;
+}
+.report-budget-figures span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.report-budget-figures small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+.report-budget-figures small.over {
+  color: #ff8888;
+  font-weight: 600;
+}
+.report-budget-track {
+  width: 100%;
+  height: 9px;
+  background: #2e2e2e;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.report-budget-track > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width .25s ease;
+}
+.report-budget-track > i.ok {
+  background: var(--lime);
+}
+.report-budget-track > i.warning {
+  background: #f4c95d;
+}
+.report-budget-track > i.exceeded {
+  background: #ff6b6b;
+}
+.report-budget-subhead {
+  margin-top: 6px;
+}
+.report-budget-subhead span {
+  color: var(--lime);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.report-budget-subhead h3 {
+  margin: 5px 0 0;
+  font-size: 18px;
+  font-weight: 450;
+}
+.report-budget-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+.report-budget-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #252525;
+  border-color: #323232;
+  box-shadow: none;
+}
+.report-budget-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.report-budget-card-head h4 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 550;
+}
+.report-budget-card-head small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+}
+.report-budget-card-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+.report-budget-card-amounts strong {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+.report-budget-card-amounts span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.report-budget-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.report-budget-card-footer > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.report-budget-card-footer > span.over-text {
+  color: #ff8888;
+  font-weight: 600;
+}
+.report-budget-card-link {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: var(--muted);
+  background: #2c2c2c;
+  border: 1px solid #3a3a3a;
+  border-radius: 50%;
+  transition: color .15s, background .15s, transform .15s;
+}
+.report-budget-card-link:hover {
+  color: #111;
+  background: var(--lime);
+  border-color: var(--lime);
+  transform: translateY(-1px);
+}
+.report-budget-card-link svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 900px) {
+  .report-budget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .report-budget-body {
+    gap: 10px;
+    padding: 0 16px 16px;
+  }
+  .report-budget-overall {
+    gap: 7px;
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .report-budget-overall .report-budget-figures b {
+    font-size: 16px;
+  }
+  .report-budget-figures small {
+    margin-left: 0;
+    width: 100%;
+    font-size: 11px;
+  }
+  .report-budget-subhead {
+    margin-top: 2px;
+  }
+  .report-budget-subhead h3 {
+    font-size: 15px;
+  }
+  .report-budget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .report-budget-card {
+    gap: 6px;
+    padding: 11px 12px;
+    border-radius: 16px;
+  }
+  .report-budget-card-head {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .report-budget-card-head h4 {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .report-budget-card-head small {
+    font-size: 9px;
+  }
+  .report-budget-pill {
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+  .report-budget-pill svg {
+    width: 10px;
+    height: 10px;
+  }
+  .report-budget-card-amounts {
+    gap: 2px 5px;
+  }
+  .report-budget-card-amounts strong {
+    font-size: 14px;
+  }
+  .report-budget-card-amounts span {
+    font-size: 10px;
+  }
+  .report-budget-track {
+    height: 5px;
+  }
+  .report-budget-card-footer {
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .report-budget-card-footer > span {
+    font-size: 10px;
+  }
+  .report-budget-card-link {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .report-budget-card-link svg {
+    width: 12px;
+    height: 12px;
+  }
 }

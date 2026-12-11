@@ -4,3 +4,7 @@
 .report-row-link::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
 .report-row-link:focus-visible { outline: none; }
 .report-row-link:focus-visible::after { outline: 2px solid var(--lime); outline-offset: -2px; }
+.comparison-table .warning { color: #f4c95d; }
+.report-budget-cell { display: grid; gap: 2px; justify-items: end; }
+.report-budget-cell strong { font-size: 13px; font-weight: 650; }
+.report-budget-cell small { color: var(--muted); font-size: 10px; }

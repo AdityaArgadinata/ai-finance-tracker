@@ -1,4 +1,3 @@
-import { AppHeader } from "@/app/components/AppHeader";
 import { TransactionsTable } from "@/app/components/TransactionsTable";
 import { getTransactions } from "@/lib/supabase";
 
@@ -12,7 +11,6 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
   return (
     <main className="shell">
-      <AppHeader active="transactions" />
       <TransactionsTable
         key={`${category}|${startDate}|${endDate}`}
         transactions={transactions}

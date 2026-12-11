@@ -614,15 +614,124 @@
 }
 
 @media (max-width: 640px) {
-  .budget-grid {
-    grid-template-columns: 1fr;
+  .budget-overview {
+    gap: 10px;
   }
 
   .budget-hero {
-    padding: 22px;
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .budget-hero-head h2 {
+    font-size: 20px;
+  }
+
+  .budget-hero-amounts {
+    margin-top: 14px;
+  }
+
+  .budget-hero-amounts strong {
+    font-size: 24px;
   }
 
   .budget-hero-metrics {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 14px;
+  }
+
+  .budget-summary-card {
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .budget-summary-head {
+    padding-bottom: 12px;
+  }
+
+  .budget-summary-stats > div {
+    padding: 10px 0;
+  }
+
+  .budget-section-head {
+    margin: 18px 0 10px;
+  }
+
+  .budget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .budget-item-card {
+    gap: 6px;
+    padding: 11px 12px;
+    border-radius: 16px;
+  }
+
+  .budget-item-head {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .budget-item-head h3 {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .budget-item-head small {
+    font-size: 9px;
+  }
+
+  .budget-status-pill {
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+
+  .budget-status-pill svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .budget-item-amounts {
+    gap: 2px 5px;
+  }
+
+  .budget-item-amounts strong {
+    font-size: 14px;
+  }
+
+  .budget-item-amounts span {
+    font-size: 10px;
+  }
+
+  .budget-progress-track {
+    height: 5px;
+  }
+
+  .budget-item-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .budget-item-footer > span {
+    font-size: 10px;
+  }
+
+  .budget-item-actions {
+    gap: 5px;
+  }
+
+  .budget-item-actions a,
+  .budget-item-actions button {
+    width: 26px;
+    height: 26px;
+  }
+
+  .budget-item-actions svg {
+    width: 12px;
+    height: 12px;
   }
 }

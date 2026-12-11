@@ -1,37 +1,79 @@
 import "./report.css";
 import Link from "next/link";
-import { AppHeader } from "@/app/components/AppHeader";
-import { getTransactions } from "@/lib/supabase";
+import { computeMonthlyBudgetSummary } from "@/lib/budget";
+import { getBudgets, getTransactions, type Transaction } from "@/lib/supabase";
 
 const currency = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 const monthKey = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit" });
 const monthLabel = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", month: "long", year: "numeric" });
 
 export default async function ReportPage() {
-  const transactions = await getTransactions();
-  const months = new Map<string, { income: number; expense: number; count: number }>();
+  const [transactions, budgets] = await Promise.all([getTransactions(), getBudgets()]);
+  const months = new Map<string, { income: number; expense: number; count: number; rows: Transaction[] }>();
   for (const tx of transactions) {
     const key = monthKey.format(new Date(tx.created_at));
-    const totals = months.get(key) ?? { income: 0, expense: 0, count: 0 };
+    const totals = months.get(key) ?? { income: 0, expense: 0, count: 0, rows: [] };
     totals[tx.jenis === "pemasukan" ? "income" : "expense"] += tx.nominal;
     totals.count += 1;
+    totals.rows.push(tx);
     months.set(key, totals);
   }
 
+  const sortedMonths = [...months].sort(([a], [b]) => b.localeCompare(a)).map(([month, totals]) => {
+    const budgetSummary = computeMonthlyBudgetSummary(
+      budgets,
+      totals.rows,
+      new Date(`${month}-01T00:00:00+07:00`),
+    );
+    return { month, totals, overall: budgetSummary.overall };
+  });
+  const showBudgetColumn = sortedMonths.some((entry) => entry.overall !== null);
+
   return (
     <main className="shell">
-      <AppHeader active="report" />
       <section className="page-heading"><div><span>Expanse</span><h1>Report</h1></div><p>Monthly financial summary</p></section>
       <article className="card comparison-card">
         <div className="comparison-heading"><div><span>Monthly report</span><h2>Income, expense and net balance</h2></div></div>
         {!months.size ? <p className="empty-transactions">No transactions yet.</p> : <div className="comparison-table-wrap">
           <table className="comparison-table">
-            <thead><tr><th scope="col">Month</th><th scope="col">Transactions</th><th scope="col">Income</th><th scope="col">Expense</th><th scope="col">Net balance</th></tr></thead>
-            <tbody>{[...months].sort(([a], [b]) => b.localeCompare(a)).map(([month, totals]) => <tr className="report-row" key={month}>
-              <th scope="row"><Link className="report-row-link" href={`/report/${month}`}>{monthLabel.format(new Date(`${month}-01T00:00:00+07:00`))}</Link></th>
-              <td>{totals.count}</td><td>{currency.format(totals.income)}</td><td>{currency.format(totals.expense)}</td>
-              <td className={totals.income >= totals.expense ? "positive" : "negative"}>{currency.format(totals.income - totals.expense)}</td>
-            </tr>)}</tbody>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Transactions</th>
+                <th scope="col">Income</th>
+                <th scope="col">Expense</th>
+                {showBudgetColumn && <th scope="col">Budget</th>}
+                <th scope="col">Net balance</th>
+              </tr>
+            </thead>
+            <tbody>{sortedMonths.map(({ month, totals, overall }) => {
+              const budgetClass = overall
+                ? overall.status === "ok"
+                  ? "positive"
+                  : overall.status === "warning"
+                    ? "warning"
+                    : "negative"
+                : "";
+              return (
+                <tr className="report-row" key={month}>
+                  <th scope="row"><Link className="report-row-link" href={`/report/${month}`}>{monthLabel.format(new Date(`${month}-01T00:00:00+07:00`))}</Link></th>
+                  <td>{totals.count}</td>
+                  <td className="positive">{currency.format(totals.income)}</td>
+                  <td className="negative">{currency.format(totals.expense)}</td>
+                  {showBudgetColumn && (
+                    <td className={budgetClass}>
+                      {overall ? (
+                        <div className="report-budget-cell">
+                          <strong>{overall.percent}%</strong>
+                          <small>{currency.format(overall.spent)} / {currency.format(overall.limit)}</small>
+                        </div>
+                      ) : "—"}
+                    </td>
+                  )}
+                  <td className={totals.income >= totals.expense ? "positive" : "negative"}>{currency.format(totals.income - totals.expense)}</td>
+                </tr>
+              );
+            })}</tbody>
           </table>
         </div>}
       </article>

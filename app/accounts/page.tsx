@@ -1,6 +1,5 @@
 import { BadgeCheck, CalendarDays, Clock3, KeyRound, Mail } from "lucide-react";
 import { redirect } from "next/navigation";
-import { AppHeader } from "@/app/components/AppHeader";
 import { AccountAvatar } from "@/app/components/AccountAvatar";
 import { createAuthClient } from "@/lib/supabase-auth";
 import { TelegramIntegration } from "@/app/components/TelegramIntegration";
@@ -29,7 +28,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="shell">
-      <AppHeader active="accounts" />
       <section className="page-heading"><div><span>Expanse</span><h1>Account</h1></div><p>Your profile and login details</p></section>
 
       <section className="account-grid">

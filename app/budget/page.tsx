@@ -1,5 +1,4 @@
 import "./budget.css";
-import { AppHeader } from "@/app/components/AppHeader";
 import { BudgetManager } from "@/app/components/BudgetManager";
 import { computeMonthlyBudgetSummary, EXPENSE_CATEGORIES } from "@/lib/budget";
 import { getBudgets, getTransactions } from "@/lib/supabase";
@@ -14,7 +13,6 @@ export default async function BudgetPage() {
 
   return (
     <main className="shell">
-      <AppHeader active="budget" />
       <BudgetManager summary={summary} knownCategories={knownCategories} />
     </main>
   );

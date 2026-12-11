@@ -101,8 +101,8 @@ test("buildAnalyticsReport computes weekly rhythm, ticket tiers, and health scor
     ],
   );
   assert(healthy.health.score >= 80);
-  assert.equal(healthy.health.grade, "Excellent");
-  assert(healthy.insights.some((i) => i.id === "behavior" && i.title.includes("Weekend spend")));
+  assert.equal(healthy.health.grade, "Great");
+  assert(healthy.insights.some((i) => i.id === "behavior" && i.title.includes("Weekends")));
 
   // Deficit + exceeded budgets scenario
   const riskyTx = [
@@ -117,7 +117,7 @@ test("buildAnalyticsReport computes weekly rhythm, ticket tiers, and health scor
   ];
   const risky = buildAnalyticsReport(riskyTx, tightBudgets, "week", now);
   assert(risky.health.score < 45);
-  assert.equal(risky.health.grade, "Needs Attention");
+  assert.equal(risky.health.grade, "Low");
   assert(risky.insights.some((i) => i.tone === "exceeded"));
 });
 

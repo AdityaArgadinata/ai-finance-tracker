@@ -54,7 +54,7 @@ export interface TicketTier {
 
 export interface FinancialHealth {
   score: number;
-  grade: "Excellent" | "Good" | "Fair" | "Needs Attention";
+  grade: "Great" | "Good" | "Fair" | "Low";
   tone: "ok" | "warning" | "exceeded";
   savingsPoints: number;
   budgetPoints: number;
@@ -428,24 +428,24 @@ function computeFinancialHealth(params: {
 
   const score = Math.max(0, Math.min(100, savingsPoints + budgetPoints + stabilityPoints));
   const grade: FinancialHealth["grade"] =
-    score >= 80 ? "Excellent" : score >= 65 ? "Good" : score >= 45 ? "Fair" : "Needs Attention";
+    score >= 80 ? "Great" : score >= 65 ? "Good" : score >= 45 ? "Fair" : "Low";
   const tone: FinancialHealth["tone"] = score >= 75 ? "ok" : score >= 45 ? "warning" : "exceeded";
 
-  let summary = "Balanced cash flow with controlled spending.";
+  let summary = "Steady spending and balanced cash flow.";
   if (expense === 0 && income === 0) {
-    summary = "Record income and expenses in this period to unlock your full health score.";
+    summary = "Log transactions to see your score.";
   } else if (income > 0 && savingsRate !== null && savingsRate < 0) {
-    summary = "Expenses exceed income in this period—trim top categories or pause non-essential spend.";
+    summary = "Spending is above income.";
   } else if (hasBudgets && monthlyBudget.alerts.some((item) => item.status === "exceeded")) {
-    summary = "One or more monthly budgets are exceeded; tighten daily spending for the rest of the month.";
+    summary = "Some budgets are over limit.";
   } else if (income === 0 && expense > 0) {
-    summary = "Add your income transactions to measure your true savings rate accurately.";
+    summary = "Add income to track savings.";
   } else if (score >= 80) {
-    summary = "Strong savings buffer, disciplined spending, and healthy budget compliance.";
+    summary = "Strong savings and steady spending.";
   } else if (score >= 65) {
-    summary = "Healthy trajectory—keep monitoring high-growth categories to protect savings.";
+    summary = "On track—watch growing categories.";
   } else {
-    summary = "Spending is rising faster than ideal; review category spikes and daily pace.";
+    summary = "Spending is rising—review top categories.";
   }
 
   return {
@@ -466,10 +466,8 @@ function buildInsights(params: {
   net: number;
   savingsRate: number | null;
   dailyAverage: number;
-  previousDailyAverage: number;
   projectedTotal: number;
   noSpendDays: number;
-  elapsedDays: number;
   monthlyBudget: MonthlyBudgetSummary;
   biggestIncrease: CategoryTrend | null;
   biggestSaving: CategoryTrend | null;
@@ -484,10 +482,8 @@ function buildInsights(params: {
     net,
     savingsRate,
     dailyAverage,
-    previousDailyAverage,
     projectedTotal,
     noSpendDays,
-    elapsedDays,
     monthlyBudget,
     biggestIncrease,
     biggestSaving,
@@ -501,9 +497,9 @@ function buildInsights(params: {
       {
         id: "empty",
         tone: "neutral",
-        tag: "Getting started",
-        title: `No transactions recorded this ${periodName}`,
-        detail: "Log income and expenses via Telegram or Transactions to generate measurable insights.",
+        tag: "No data",
+        title: `No activity this ${periodName}`,
+        detail: "Record income or expenses to see highlights.",
       },
     ];
   }
@@ -515,34 +511,34 @@ function buildInsights(params: {
       insights.push({
         id: "savings",
         tone: "positive",
-        tag: "Savings rate",
-        title: `${savingsRate}% saved (Rp ${formatRupiah(net)} surplus)`,
-        detail: `Above the 20% healthy benchmark for this ${periodName}.`,
+        tag: "Savings",
+        title: `Saved ${savingsRate}% (Rp ${formatRupiah(net)})`,
+        detail: "Above the 20% target.",
       });
     } else if (savingsRate >= 0) {
       insights.push({
         id: "savings",
         tone: "warning",
-        tag: "Thin margin",
-        title: `Only ${savingsRate}% of income saved this ${periodName}`,
-        detail: `Target at least 20% savings (need Rp ${formatRupiah(Math.max(0, Math.round(income * 0.2 - net)))} more buffer).`,
+        tag: "Savings",
+        title: `Low savings (${savingsRate}%)`,
+        detail: "Try to save at least 20%.",
       });
     } else {
       insights.push({
         id: "savings",
         tone: "exceeded",
-        tag: "Cash deficit",
-        title: `Spending exceeds income by Rp ${formatRupiah(Math.abs(net))}`,
-        detail: `Expenses are ${Math.round((expense / income) * 100)}% of income this ${periodName}.`,
+        tag: "Overspent",
+        title: `Over income by Rp ${formatRupiah(Math.abs(net))}`,
+        detail: `${Math.round((expense / income) * 100)}% of income spent.`,
       });
     }
   } else if (expense > 0) {
     insights.push({
       id: "no-income",
       tone: "neutral",
-      tag: "Income missing",
-      title: `Rp ${formatRupiah(expense)} spent with no income logged`,
-      detail: `Record salary or income for this ${periodName} to measure your savings rate.`,
+      tag: "Income",
+      title: `No income logged`,
+      detail: `Rp ${formatRupiah(expense)} spent this ${periodName}.`,
     });
   }
 
@@ -552,52 +548,26 @@ function buildInsights(params: {
       insights.push({
         id: "pace",
         tone: "exceeded",
-        tag: "Pace warning",
-        title: `Projected Rp ${formatRupiah(projectedTotal)} vs Rp ${formatRupiah(cap)} cap`,
-        detail: `Keep daily spend under Rp ${formatRupiah(monthlyBudget.safeDailySpend ?? 0)}/day for the next ${monthlyBudget.remainingDays} days.`,
+        tag: "Budget pace",
+        title: `May exceed cap · Rp ${formatRupiah(projectedTotal)}`,
+        detail: `Limit: Rp ${formatRupiah(cap)}.`,
       });
     } else {
       insights.push({
         id: "pace",
         tone: "positive",
-        tag: "Monthly pace",
-        title: `On pace for Rp ${formatRupiah(projectedTotal)} (${Math.round((projectedTotal / cap) * 100)}% of cap)`,
-        detail: `Current average is Rp ${formatRupiah(dailyAverage)}/day across ${elapsedDays} days.`,
+        tag: "Budget pace",
+        title: `On track · Rp ${formatRupiah(projectedTotal)}`,
+        detail: `${Math.round((projectedTotal / cap) * 100)}% of Rp ${formatRupiah(cap)} cap.`,
       });
     }
   } else if (expense > 0) {
-    const paceNote =
-      previousDailyAverage > 0
-        ? dailyAverage <= previousDailyAverage
-          ? `Down from Rp ${formatRupiah(previousDailyAverage)}/day in the previous ${periodName}.`
-          : `Up from Rp ${formatRupiah(previousDailyAverage)}/day in the previous ${periodName}.`
-        : `Projected end-of-${periodName} total: Rp ${formatRupiah(projectedTotal)}.`;
     insights.push({
       id: "pace",
-      tone: previousDailyAverage > 0 && dailyAverage > previousDailyAverage * 1.15 ? "warning" : "neutral",
-      tag: "Spending pace",
-      title: `Averaging Rp ${formatRupiah(dailyAverage)}/day`,
-      detail: paceNote,
-    });
-  }
-
-  if (biggestIncrease && biggestIncrease.deltaAmount > 0) {
-    const pctText =
-      biggestIncrease.deltaPercent !== null ? ` (+${biggestIncrease.deltaPercent}%)` : " (new this period)";
-    insights.push({
-      id: "spike",
-      tone: biggestIncrease.deltaPercent !== null && biggestIncrease.deltaPercent >= 40 ? "warning" : "neutral",
-      tag: "Top driver",
-      title: `${biggestIncrease.category} rose Rp ${formatRupiah(biggestIncrease.deltaAmount)}${pctText}`,
-      detail: `Now ${biggestIncrease.share}% of total expenses (${biggestIncrease.count} transactions).`,
-    });
-  } else if (biggestSaving && biggestSaving.deltaAmount < 0) {
-    insights.push({
-      id: "saving-cat",
-      tone: "positive",
-      tag: "Best cutback",
-      title: `${biggestSaving.category} dropped Rp ${formatRupiah(Math.abs(biggestSaving.deltaAmount))}`,
-      detail: `Strong reduction compared with the previous ${periodName}.`,
+      tone: "neutral",
+      tag: "Daily pace",
+      title: `Rp ${formatRupiah(dailyAverage)} / day`,
+      detail: `Est. total: Rp ${formatRupiah(projectedTotal)}.`,
     });
   }
 
@@ -607,29 +577,47 @@ function buildInsights(params: {
     insights.push({
       id: "behavior",
       tone: "warning",
-      tag: "Weekend habit",
-      title: `Weekend spend is ${ratio}x higher than weekdays`,
-      detail: `Rp ${formatRupiah(weekendAvg)}/day on Sat–Sun vs Rp ${formatRupiah(weekdayAvg)}/day on Mon–Fri.`,
+      tag: "Habit",
+      title: `Weekends ${ratio}x higher`,
+      detail: `Rp ${formatRupiah(weekendAvg)}/day vs Rp ${formatRupiah(weekdayAvg)}/day.`,
+    });
+  } else if (biggestIncrease && biggestIncrease.deltaAmount > 0) {
+    const pctText =
+      biggestIncrease.deltaPercent !== null ? ` (+${biggestIncrease.deltaPercent}%)` : " (New)";
+    insights.push({
+      id: "spike",
+      tone: biggestIncrease.deltaPercent !== null && biggestIncrease.deltaPercent >= 40 ? "warning" : "neutral",
+      tag: "Biggest jump",
+      title: `${biggestIncrease.category} +Rp ${formatRupiah(biggestIncrease.deltaAmount)}`,
+      detail: `${biggestIncrease.share}% of total${pctText}.`,
+    });
+  } else if (biggestSaving && biggestSaving.deltaAmount < 0) {
+    insights.push({
+      id: "saving-cat",
+      tone: "positive",
+      tag: "Saved most",
+      title: `${biggestSaving.category} −Rp ${formatRupiah(Math.abs(biggestSaving.deltaAmount))}`,
+      detail: `Lower than last ${periodName}.`,
     });
   } else if (smallTier && smallTier.share >= 30 && smallTier.count >= 5) {
     insights.push({
       id: "behavior",
       tone: "warning",
       tag: "Small buys",
-      title: `${smallTier.count} small purchases (≤ Rp 50k) make up ${smallTier.share}% of spend`,
-      detail: `Small frequent buys totaled Rp ${formatRupiah(smallTier.total)} this ${periodName}.`,
+      title: `${smallTier.count} small buys (${smallTier.share}%)`,
+      detail: `Totaled Rp ${formatRupiah(smallTier.total)}.`,
     });
   } else if (noSpendDays > 0 && expense > 0) {
     insights.push({
       id: "behavior",
       tone: "positive",
-      tag: "Discipline",
-      title: `${noSpendDays} zero-spend day${noSpendDays > 1 ? "s" : ""} out of ${elapsedDays}`,
-      detail: `Keeping zero-spend days helps bring your daily average down.`,
+      tag: "Habit",
+      title: `${noSpendDays} no-spend days`,
+      detail: "Great job keeping zero-spend days.",
     });
   }
 
-  return insights.slice(0, 4);
+  return insights.slice(0, 3);
 }
 
 export function buildAnalyticsReport(
@@ -846,10 +834,8 @@ export function buildAnalyticsReport(
     net: currentNet,
     savingsRate: currentSavingsRate,
     dailyAverage,
-    previousDailyAverage,
     projectedTotal,
     noSpendDays,
-    elapsedDays: window.elapsedDays,
     monthlyBudget,
     biggestIncrease,
     biggestSaving,

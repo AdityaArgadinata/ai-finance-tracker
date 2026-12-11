@@ -9,12 +9,8 @@ import {
   Gauge,
   Lightbulb,
   PiggyBank,
-  ShieldCheck,
-  Target,
-  Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { AppHeader } from "@/app/components/AppHeader";
 import { buildAnalyticsReport, type AnalyticsPeriod, type CategoryTrend } from "@/lib/analytics";
 import { getBudgets, getTransactions } from "@/lib/supabase";
 import { translateCategory } from "@/lib/utils";
@@ -66,15 +62,6 @@ export default async function AnalyticsPage({
           ? "negative"
           : "";
 
-  const expenseDeltaTone =
-    report.previous.expense === 0 && report.current.expense === 0
-      ? "neutral"
-      : report.deltas.expensePercent <= 0
-        ? "good"
-        : report.deltas.expensePercent <= 15
-          ? "warn"
-          : "bad";
-
   const paceDeltaTone =
     report.pace.previousDailyAverage === 0
       ? "neutral"
@@ -85,41 +72,19 @@ export default async function AnalyticsPage({
           : "bad";
 
   const comparisonRows = [
-    {
-      label: "Expense",
-      sub: `${report.current.expenseCount} transactions`,
-      current: report.current.expense,
-      previous: report.previous.expense,
-    },
-    {
-      label: "Income",
-      sub: "Total inflow",
-      current: report.current.income,
-      previous: report.previous.income,
-    },
-    {
-      label: "Net balance",
-      sub: "Income − Expense",
-      current: report.current.net,
-      previous: report.previous.net,
-    },
+    { label: "Expense", current: report.current.expense, previous: report.previous.expense },
+    { label: "Income", current: report.current.income, previous: report.previous.income },
+    { label: "Net", current: report.current.net, previous: report.previous.net },
   ] as const;
-
-  const hasBudgetSetup = Boolean(
-    report.monthlyBudget.overall || report.monthlyBudget.categories.length > 0,
-  );
-  const periodLabel = report.periodName[0].toUpperCase() + report.periodName.slice(1);
 
   return (
     <main className="shell">
-      <AppHeader active="analytics" />
-
       <section className="page-heading">
         <div>
           <span>Expanse</span>
           <h1>Analytics</h1>
         </div>
-        <p>Structured insights, spending pace &amp; financial health</p>
+        <p>Your spending at a glance</p>
       </section>
 
       <section className="period-filter" aria-label="Analytics period">
@@ -128,7 +93,7 @@ export default async function AnalyticsPage({
             <CalendarDays />
           </i>
           <div>
-            <span>This {report.periodName} · WIB</span>
+            <span>This {report.periodName}</span>
             <strong>{report.rangeLabel}</strong>
           </div>
         </div>
@@ -146,134 +111,79 @@ export default async function AnalyticsPage({
       </section>
 
       <div className="analytics-stack">
-        {/* 1. Financial Health + 4 Key Metrics */}
-        <section className="analytics-hero-row">
-          <article className="analytics-health">
-            <div className="analytics-health-top">
-              <div>
-                <span>Financial health</span>
-                <h2>Health score</h2>
-              </div>
-              <em className={`analytics-grade-pill ${report.health.tone}`}>
-                {report.health.grade}
-              </em>
+        {/* 1. 4 Key Metrics */}
+        <section className="analytics-kpi-grid" aria-label="Key metrics">
+          <article className="card analytics-kpi-card">
+            <div className="analytics-kpi-head">
+              <span>Saved</span>
+              <i>
+                <PiggyBank />
+              </i>
             </div>
-
-            <div className="analytics-health-score">
-              <strong>{report.health.score}</strong>
-              <span>/ 100</span>
-            </div>
-
-            <p className="analytics-health-summary">{report.health.summary}</p>
-
-            <div className="analytics-pillars">
-              <div className="analytics-pillar">
-                <div className="analytics-pillar-label">
-                  <span>Savings</span>
-                  <b>{report.health.savingsPoints} / 45</b>
-                </div>
-                <div className="analytics-pillar-track">
-                  <i style={{ width: `${Math.round((report.health.savingsPoints / 45) * 100)}%` }} />
-                </div>
-              </div>
-              <div className="analytics-pillar">
-                <div className="analytics-pillar-label">
-                  <span>Budget</span>
-                  <b>{report.health.budgetPoints} / 30</b>
-                </div>
-                <div className="analytics-pillar-track">
-                  <i style={{ width: `${Math.round((report.health.budgetPoints / 30) * 100)}%` }} />
-                </div>
-              </div>
-              <div className="analytics-pillar">
-                <div className="analytics-pillar-label">
-                  <span>Spending trend</span>
-                  <b>{report.health.stabilityPoints} / 25</b>
-                </div>
-                <div className="analytics-pillar-track">
-                  <i style={{ width: `${Math.round((report.health.stabilityPoints / 25) * 100)}%` }} />
-                </div>
-              </div>
+            <strong className={savingsTone}>{savingsDisplay}</strong>
+            <div className="analytics-kpi-foot">
+              <span>
+                {report.current.income > 0 ? currency.format(report.current.net) : "No income yet"}
+              </span>
             </div>
           </article>
 
-          <div className="analytics-kpi-grid">
-            <article className="card analytics-kpi-card">
-              <div className="analytics-kpi-head">
-                <span>Savings rate</span>
-                <i>
-                  <PiggyBank />
-                </i>
-              </div>
-              <strong className={savingsTone}>{savingsDisplay}</strong>
-              <div className="analytics-kpi-foot">
-                <span>
-                  {report.current.income > 0
-                    ? `Net ${currency.format(report.current.net)}`
-                    : "No income logged yet"}
-                </span>
-                <em className="analytics-delta neutral">Target ≥ 20%</em>
-              </div>
-            </article>
-
-            <article className="card analytics-kpi-card">
-              <div className="analytics-kpi-head">
-                <span>Daily average</span>
-                <i>
-                  <Gauge />
-                </i>
-              </div>
-              <strong>{currency.format(report.pace.dailyAverage)}</strong>
-              <div className="analytics-kpi-foot">
-                <span>Across {report.elapsedDays} elapsed days</span>
+          <article className="card analytics-kpi-card">
+            <div className="analytics-kpi-head">
+              <span>Daily avg</span>
+              <i>
+                <Gauge />
+              </i>
+            </div>
+            <strong>{currency.format(report.pace.dailyAverage)}</strong>
+            <div className="analytics-kpi-foot">
+              <span>{report.elapsedDays}d elapsed</span>
+              {report.pace.previousDailyAverage > 0 && (
                 <em className={`analytics-delta ${paceDeltaTone}`}>
-                  {report.pace.previousDailyAverage > 0
-                    ? `${report.deltas.dailyAveragePercent > 0 ? "+" : ""}${report.deltas.dailyAveragePercent}%`
-                    : "New baseline"}
+                  {report.deltas.dailyAveragePercent > 0 ? "+" : ""}
+                  {report.deltas.dailyAveragePercent}%
                 </em>
-              </div>
-            </article>
+              )}
+            </div>
+          </article>
 
-            <article className="card analytics-kpi-card">
-              <div className="analytics-kpi-head">
-                <span>{periodLabel} forecast</span>
-                <i>
-                  <Activity />
-                </i>
-              </div>
-              <strong>{currency.format(report.pace.projectedTotal)}</strong>
-              <div className="analytics-kpi-foot">
-                <span>
-                  {report.period === "month" && report.monthlyBudget.overall
-                    ? `Cap ${currency.format(report.monthlyBudget.overall.limit)}`
-                    : `Based on ${report.totalDays}-day pace`}
-                </span>
-                <em className="analytics-delta neutral">{report.totalDays}d cycle</em>
-              </div>
-            </article>
+          <article className="card analytics-kpi-card">
+            <div className="analytics-kpi-head">
+              <span>Est. {report.periodName}</span>
+              <i>
+                <Activity />
+              </i>
+            </div>
+            <strong>{currency.format(report.pace.projectedTotal)}</strong>
+            <div className="analytics-kpi-foot">
+              <span>
+                {report.period === "month" && report.monthlyBudget.overall
+                  ? `Cap ${currency.format(report.monthlyBudget.overall.limit)}`
+                  : `${report.totalDays}d cycle`}
+              </span>
+            </div>
+          </article>
 
-            <article className="card analytics-kpi-card">
-              <div className="analytics-kpi-head">
-                <span>No-spend days</span>
-                <i>
-                  <CalendarCheck />
-                </i>
-              </div>
-              <strong>
-                {report.pace.noSpendDays} / {report.elapsedDays}
-              </strong>
-              <div className="analytics-kpi-foot">
-                <span>Avg per buy {currency.format(report.pace.averageTicket)}</span>
-                <em className="analytics-delta neutral">{report.current.expenseCount} tx</em>
-              </div>
-            </article>
-          </div>
+          <article className="card analytics-kpi-card">
+            <div className="analytics-kpi-head">
+              <span>No-spend days</span>
+              <i>
+                <CalendarCheck />
+              </i>
+            </div>
+            <strong>
+              {report.pace.noSpendDays} / {report.elapsedDays}
+            </strong>
+            <div className="analytics-kpi-foot">
+              <span>{report.current.expenseCount} buys</span>
+            </div>
+          </article>
         </section>
 
-        {/* 2. Key Actionable Insights */}
-        <section className="analytics-insights-section" aria-label="Key financial insights">
+        {/* 2. Highlights Strip */}
+        <section className="analytics-insights-section" aria-label="Highlights">
           <div className="analytics-kicker">
-            <Lightbulb /> Key insights &amp; actions
+            <Lightbulb /> Highlights
           </div>
           <div className="analytics-insights-grid">
             {report.insights.map((item) => (
@@ -286,7 +196,7 @@ export default async function AnalyticsPage({
           </div>
         </section>
 
-        {/* 3. Cash Flow + Period Comparison */}
+        {/* 3. Cash Flow + vs Last Period */}
         <section className="analytics-flow-row">
           <article className="card analytics-flow-card">
             <div className="analytics-card-head">
@@ -354,24 +264,19 @@ export default async function AnalyticsPage({
           </article>
 
           <article className="analytics-compare-card">
-            <span>
-              {report.periodName} over {report.periodName}
-            </span>
+            <span>vs last {report.periodName}</span>
             <h2>
               {report.deltas.expensePercent > 0 ? "+" : ""}
               {report.deltas.expensePercent}%
             </h2>
             <p>
-              {report.deltas.expensePercent <= 0 ? <ArrowDownRight /> : <ArrowUpRight />} Expenses vs{" "}
+              {report.deltas.expensePercent <= 0 ? <ArrowDownRight /> : <ArrowUpRight />}{" "}
               {report.previousRangeLabel}
             </p>
             <dl className="analytics-compare-list">
               {comparisonRows.map((row) => (
                 <div key={row.label}>
-                  <dt>
-                    {row.label}
-                    <small>{row.sub}</small>
-                  </dt>
+                  <dt>{row.label}</dt>
                   <dd>
                     {currency.format(row.current)}
                     <small style={{ display: "block", fontWeight: 500, opacity: 0.68 }}>
@@ -384,41 +289,16 @@ export default async function AnalyticsPage({
           </article>
         </section>
 
-        {/* 4. Category Trends + Top 5 Largest Expenses */}
+        {/* 4. Top Categories + Top 5 Expenses */}
         <section className="analytics-categories-row">
           <article className="card">
             <div className="analytics-card-head">
               <div>
-                <span className="analytics-kicker">Category breakdown</span>
-                <h2>Where your money goes</h2>
+                <span className="analytics-kicker">Categories</span>
+                <h2>Top spending</h2>
               </div>
-              <span className={`analytics-delta ${expenseDeltaTone}`}>
-                {report.categories.length} categories
-              </span>
+              <span className="analytics-delta neutral">{report.categories.length} total</span>
             </div>
-
-            {(report.biggestIncrease || report.biggestSaving) && (
-              <div className="analytics-movers">
-                {report.biggestIncrease && (
-                  <div className="analytics-mover-chip">
-                    <span>Biggest jump</span>
-                    <b>{translateCategory(report.biggestIncrease.category)}</b>
-                    <small className="up">
-                      +{currency.format(report.biggestIncrease.deltaAmount)} vs last {report.periodName}
-                    </small>
-                  </div>
-                )}
-                {report.biggestSaving && (
-                  <div className="analytics-mover-chip">
-                    <span>Biggest cutback</span>
-                    <b>{translateCategory(report.biggestSaving.category)}</b>
-                    <small className="down">
-                      −{currency.format(Math.abs(report.biggestSaving.deltaAmount))} vs last {report.periodName}
-                    </small>
-                  </div>
-                )}
-              </div>
-            )}
 
             {report.categories.length > 0 ? (
               <div className="analytics-cat-list">
@@ -440,9 +320,7 @@ export default async function AnalyticsPage({
                       <div className="analytics-cat-top">
                         <div className="analytics-cat-name">
                           <b>{translateCategory(item.category)}</b>
-                          <small>
-                            {item.count} tx · {item.share}%
-                          </small>
+                          <small>{item.share}%</small>
                         </div>
                         <div className="analytics-cat-figures">
                           <em className={`analytics-delta ${delta.tone}`}>{delta.text}</em>
@@ -457,21 +335,21 @@ export default async function AnalyticsPage({
                 })}
               </div>
             ) : (
-              <p className="category-empty">No expenses recorded in this {report.periodName}.</p>
+              <p className="category-empty">No expenses this {report.periodName}.</p>
             )}
           </article>
 
           <article className="card">
             <div className="analytics-card-head">
               <div>
-                <span className="analytics-kicker">Biggest expenses</span>
-                <h2>Top 5 transactions</h2>
+                <span className="analytics-kicker">Biggest buys</span>
+                <h2>Top 5 expenses</h2>
               </div>
               <Link
                 className="analytics-pill-link"
                 href={{ pathname: "/transactions", query: { from: report.fromDate, to: report.toDate } }}
               >
-                View all <ArrowUpRight />
+                All <ArrowUpRight />
               </Link>
             </div>
 
@@ -504,17 +382,17 @@ export default async function AnalyticsPage({
                 ))}
               </div>
             ) : (
-              <p className="category-empty">No expense transactions in this {report.periodName}.</p>
+              <p className="category-empty">No expenses this {report.periodName}.</p>
             )}
           </article>
         </section>
 
-        {/* 5. Behavior: Weekly Rhythm & Purchase Size Tiers */}
+        {/* 5. Habits: By Day + Purchase Size */}
         <section className="analytics-behavior-row">
           <article className="card">
             <div className="analytics-card-head">
               <div>
-                <span className="analytics-kicker">Spending rhythm</span>
+                <span className="analytics-kicker">By day</span>
                 <h2>Weekday vs weekend</h2>
               </div>
               {report.rhythm.peakDay && (
@@ -530,7 +408,7 @@ export default async function AnalyticsPage({
                   <div
                     className={`analytics-rhythm-col${day.isWeekend ? " weekend" : ""}${isPeak ? " peak" : ""}`}
                     key={day.label}
-                    title={`${day.label}: avg ${currency.format(day.average)}/day (${day.count} tx)`}
+                    title={`${day.label}: ${currency.format(day.average)}/day (${day.count} buys)`}
                   >
                     <span>
                       <i style={{ height: `${heightPct}%` }} />
@@ -550,22 +428,14 @@ export default async function AnalyticsPage({
                 <span>Weekend avg</span>
                 <b>{currency.format(report.rhythm.weekendAvg)}</b>
               </div>
-              <div>
-                <span>Highest day</span>
-                <b>
-                  {report.rhythm.peakDay && report.rhythm.peakDay.average > 0
-                    ? `${report.rhythm.peakDay.label} (${currency.format(report.rhythm.peakDay.average)})`
-                    : "—"}
-                </b>
-              </div>
             </div>
           </article>
 
           <article className="card">
             <div className="analytics-card-head">
               <div>
-                <span className="analytics-kicker">Purchase sizes</span>
-                <h2>Small vs large buys</h2>
+                <span className="analytics-kicker">Purchase size</span>
+                <h2>Small vs large</h2>
               </div>
               <span className="analytics-delta neutral">{report.current.expenseCount} buys</span>
             </div>
@@ -584,7 +454,7 @@ export default async function AnalyticsPage({
                     <b>
                       {tier.label} ({tier.rangeLabel})
                     </b>
-                    <small>{tier.count} transactions</small>
+                    <small>{tier.count} buys</small>
                   </div>
                   <div className="analytics-tier-values">
                     <strong>{currency.format(tier.total)}</strong>
@@ -592,97 +462,6 @@ export default async function AnalyticsPage({
                   </div>
                 </div>
               ))}
-            </div>
-          </article>
-        </section>
-
-        {/* 6. Monthly Budget Alignment + All-Time Net Summary */}
-        <section className="analytics-footer-row">
-          <article className="card">
-            <div className="analytics-card-head">
-              <div>
-                <span className="analytics-kicker">
-                  <Target /> Monthly budget alignment
-                </span>
-                <h2>{report.monthlyBudget.monthLabel}</h2>
-              </div>
-              <Link className="analytics-pill-link" href="/budget">
-                Manage <ArrowUpRight />
-              </Link>
-            </div>
-
-            {hasBudgetSetup ? (
-              <div className="analytics-budget-box">
-                {report.monthlyBudget.overall ? (
-                  <>
-                    <div className="analytics-budget-top">
-                      <strong>{currency.format(report.monthlyBudget.overall.spent)}</strong>
-                      <span>
-                        of {currency.format(report.monthlyBudget.overall.limit)} (
-                        {report.monthlyBudget.overall.percent}%)
-                      </span>
-                    </div>
-                    <div className="analytics-budget-track" aria-hidden="true">
-                      <i
-                        className={report.monthlyBudget.overall.status}
-                        style={{ width: `${Math.min(report.monthlyBudget.overall.percent, 100)}%` }}
-                      />
-                    </div>
-                    <div className="analytics-budget-meta">
-                      <span>
-                        {report.monthlyBudget.overall.remaining >= 0
-                          ? `Safe ~${currency.format(report.monthlyBudget.safeDailySpend ?? 0)}/day (${report.monthlyBudget.remainingDays}d left)`
-                          : `Over by ${currency.format(Math.abs(report.monthlyBudget.overall.remaining))}`}
-                      </span>
-                      <b className={report.monthlyBudget.alerts.length ? "alert" : ""}>
-                        {report.monthlyBudget.alerts.length} budget alert
-                        {report.monthlyBudget.alerts.length === 1 ? "" : "s"}
-                      </b>
-                    </div>
-                  </>
-                ) : (
-                  <div className="analytics-budget-meta">
-                    <span>{report.monthlyBudget.categories.length} category limits active</span>
-                    <b className={report.monthlyBudget.alerts.length ? "alert" : ""}>
-                      {report.monthlyBudget.alerts.length} alert
-                      {report.monthlyBudget.alerts.length === 1 ? "" : "s"}
-                    </b>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="analytics-budget-box">
-                <span style={{ color: "var(--muted)", fontSize: "13px", lineHeight: 1.5 }}>
-                  No monthly budget limits set yet. Set an overall cap or category budgets to track adherence here.
-                </span>
-              </div>
-            )}
-          </article>
-
-          <article className="card">
-            <div className="analytics-card-head">
-              <div>
-                <span className="analytics-kicker">
-                  <ShieldCheck /> All-time summary
-                </span>
-                <h2>All-time totals</h2>
-              </div>
-              <Wallet size={18} style={{ color: "var(--lime)" }} />
-            </div>
-
-            <div className="analytics-alltime-rows">
-              <div className="analytics-alltime-row">
-                <span>All-time income</span>
-                <strong className="income">{currency.format(report.allTime.income)}</strong>
-              </div>
-              <div className="analytics-alltime-row">
-                <span>All-time expense</span>
-                <strong className="expense">{currency.format(report.allTime.expense)}</strong>
-              </div>
-              <div className="analytics-alltime-row">
-                <span>All-time net balance</span>
-                <strong>{currency.format(report.allTime.net)}</strong>
-              </div>
             </div>
           </article>
         </section>

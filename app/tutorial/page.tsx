@@ -1,5 +1,4 @@
 import { CheckCircle2 } from "lucide-react";
-import { AppHeader } from "@/app/components/AppHeader";
 
 const steps = [
   {
@@ -32,7 +31,6 @@ const steps = [
 export default function TutorialPage() {
   return (
     <main className="shell">
-      <AppHeader active="tutorial" />
       <section className="page-heading">
         <div>
           <span>Getting started</span>

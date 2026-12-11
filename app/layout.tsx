@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AppHeader } from "@/app/components/AppHeader";
+import { MobileDock } from "@/app/components/MobileDock";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +16,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AppHeader />
+        {children}
+        <MobileDock />
+      </body>
     </html>
   );
 }

@@ -13,6 +13,19 @@ let rows = [
   { id: 4, created_at: "2026-10-31T17:00:00Z", item: "November item", kategori: "Other", jenis: "pengeluaran", nominal: 30 },
 ];
 
+let budgets = [];
+
+function loadBudgetModule() {
+  const code = ts.transpileModule(readFileSync("lib/budget.ts", "utf8"), {
+    compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  }).outputText;
+  const exports = {};
+  new Function("require", "exports", code)(require, exports);
+  return exports;
+}
+
+const budgetModule = loadBudgetModule();
+
 function load(file) {
   const code = ts.transpileModule(readFileSync(file, "utf8"), {
     compilerOptions: { target: ts.ScriptTarget.ES2017, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
@@ -20,7 +33,8 @@ function load(file) {
   const mocks = {
     "./report.css": {},
     "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
-    "@/lib/supabase": { getTransactions: async () => rows },
+    "@/lib/budget": budgetModule,
+    "@/lib/supabase": { getTransactions: async () => rows, getBudgets: async () => budgets },
     "@/lib/utils": { translateCategory: (value) => value },
     "@/app/components/AppHeader": { AppHeader: () => null },
   };
@@ -52,7 +66,8 @@ test("detail contains only the month's WIB transactions and matching category to
   assert(html.includes("80.000"));
   assert.match(html, /<b>Food<\/b><small>Rp\s*20\.000<\/small><\/div><em>100%/);
   assert(html.includes('href="/report"'));
-  assert(!html.includes("Export"));
+  assert(html.includes('href="/api/report/2026-10/export"'));
+  assert(html.includes("Export Excel"));
 });
 
 test("invalid month is rejected and empty months have an empty state", async () => {
@@ -85,4 +100,91 @@ test("transactions paginate without changing monthly totals and category breakdo
       assert(!html.includes("Item 10</th>"));
     }
   } finally { rows = originalRows; }
+});
+
+test("report overview and detail include overall and category budget vs actual", async () => {
+  const originalRows = rows;
+  const originalBudgets = budgets;
+  try {
+    rows = [
+      { id: 1, created_at: "2026-10-05T05:00:00Z", item: "Kopi", kategori: "Cafe", jenis: "pengeluaran", nominal: 250000 },
+      { id: 2, created_at: "2026-10-08T05:00:00Z", item: "Bensin", kategori: "Transportasi", jenis: "pengeluaran", nominal: 150000 },
+    ];
+    budgets = [
+      { kategori: budgetModule.OVERALL_AUTO_BUDGET_KEY, amount: 1, alert_threshold: 80 },
+      { kategori: "Cafe", amount: 200000, alert_threshold: 80 },
+      { kategori: "Transportasi", amount: 300000, alert_threshold: 80 },
+    ];
+
+    const overviewHtml = renderToStaticMarkup(await ReportPage());
+    assert(overviewHtml.includes(">Budget<"));
+    assert(overviewHtml.includes("80%"));
+    assert(overviewHtml.includes("500.000"));
+
+    const detailHtml = renderToStaticMarkup(await ReportDetailPage({ params: Promise.resolve({ month: "2026-10" }) }));
+    assert(detailHtml.includes("Budget vs actual"));
+    assert(detailHtml.includes("Overall monthly budget"));
+    assert(detailHtml.includes("Auto · 2 categories"));
+    assert(detailHtml.includes("Near limit · 80%"));
+    assert(detailHtml.includes("Over budget · 125%"));
+    assert(detailHtml.includes("Over by"));
+    assert(detailHtml.includes("On track · 50%"));
+    assert(detailHtml.includes("150.000 left"));
+  } finally {
+    rows = originalRows;
+    budgets = originalBudgets;
+  }
+});
+
+test("buildMonthlyReportWorkbook generates formatted Summary and Transactions sheets", async () => {
+  const ExcelJS = require("exceljs");
+  const code = ts.transpileModule(readFileSync("lib/report-export.ts", "utf8"), {
+    compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+  }).outputText;
+  const exportModule = {};
+  new Function("require", "exports", code)(
+    (id) => (id === "./budget" ? budgetModule : require(id)),
+    exportModule,
+  );
+
+  const bytes = await exportModule.buildMonthlyReportWorkbook({
+    month: "2026-10",
+    transactions: [
+      { created_at: "2026-09-30T16:59:59.999Z", item: "Prev month", kategori: "Cafe", jenis: "pengeluaran", nominal: 99000 },
+      { created_at: "2026-10-05T05:00:00Z", item: "Gaji Okt", kategori: "Gaji", jenis: "pemasukan", nominal: 2000000 },
+      { created_at: "2026-10-08T05:00:00Z", item: "Ngopi", kategori: "Cafe", jenis: "pengeluaran", nominal: 250000 },
+      { created_at: "2026-10-10T05:00:00Z", item: "Bensin", kategori: "Transportasi", jenis: "pengeluaran", nominal: 150000 },
+    ],
+    budgets: [
+      { kategori: budgetModule.OVERALL_AUTO_BUDGET_KEY, amount: 1, alert_threshold: 80 },
+      { kategori: "Cafe", amount: 200000, alert_threshold: 80 },
+      { kategori: "Transportasi", amount: 300000, alert_threshold: 80 },
+    ],
+  });
+
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(Buffer.from(bytes));
+
+  const summary = workbook.getWorksheet("Summary");
+  const txSheet = workbook.getWorksheet("Transactions");
+  assert(summary, "Summary worksheet should exist");
+  assert(txSheet, "Transactions worksheet should exist");
+
+  const summaryValues = [];
+  summary.eachRow((row) => summaryValues.push(row.values));
+  const summaryText = JSON.stringify(summaryValues);
+  assert(summaryText.includes("October 2026"));
+  assert(summaryText.includes("Overall Monthly Budget (Auto · 2 categories)"));
+  assert(summaryText.includes("Over budget"));
+  assert(summaryText.includes("On track"));
+  assert(summaryText.includes("Gaji"));
+
+  const txRows = [];
+  txSheet.eachRow((row) => txRows.push(row.values));
+  const txText = JSON.stringify(txRows);
+  assert(txText.includes("Gaji Okt"));
+  assert(txText.includes("Ngopi"));
+  assert(txText.includes("Bensin"));
+  assert(!txText.includes("Prev month"));
+  assert(txText.includes("Net Balance (3 tx)"));
 });
