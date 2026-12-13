@@ -1,4 +1,5 @@
 import { createAuthClient } from "@/lib/supabase-auth";
+import type { DebtRecord } from "@/lib/debt";
 
 export interface Transaction {
   id: number;
@@ -48,4 +49,27 @@ export async function getBudgets(): Promise<Budget[]> {
   }
 
   return data ?? [];
+}
+
+export type Debt = DebtRecord;
+
+export async function getDebts(): Promise<{ debts: Debt[]; missingTable: boolean }> {
+  const supabase = await createAuthClient();
+  const { data, error } = await supabase
+    .from("user_debts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    const missingTable =
+      error.code === "42P01" ||
+      error.code === "PGRST205" ||
+      (/user_debts/i.test(error.message ?? "") && /does not exist|could not find/i.test(error.message ?? ""));
+    if (!missingTable) {
+      console.error("Error fetching debts:", error);
+    }
+    return { debts: [], missingTable };
+  }
+
+  return { debts: (data ?? []) as Debt[], missingTable: false };
 }

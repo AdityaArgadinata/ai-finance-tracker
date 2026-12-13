@@ -1,0 +1,601 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CalendarDays,
+  Check,
+  HandCoins,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Scale,
+  Search,
+  Trash2,
+  Wallet,
+  X,
+} from "lucide-react";
+import {
+  createDebt,
+  deleteDebt,
+  recordDebtPayment,
+  toggleDebtStatus,
+  updateDebt,
+} from "@/app/actions/debts";
+import { TransactionsSubnav } from "@/app/components/TransactionsSubnav";
+import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
+import type { DebtDirection, DebtItemView, DebtSummary } from "@/lib/debt";
+
+const currency = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  maximumFractionDigits: 0,
+});
+
+const dueDateFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Jakarta",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+type DirectionFilter = "all" | DebtDirection;
+type StatusFilter = "open" | "paid" | "all";
+
+function formatDueBadge(item: DebtItemView): { label: string; tone: "overdue" | "due-soon" | "neutral" } | null {
+  if (!item.due_date || item.status === "paid" || item.daysUntilDue === null) return null;
+  if (item.daysUntilDue < 0) {
+    const days = Math.abs(item.daysUntilDue);
+    return { label: `${days}d overdue`, tone: "overdue" };
+  }
+  if (item.daysUntilDue === 0) return { label: "Due today", tone: "due-soon" };
+  if (item.daysUntilDue <= 3) return { label: `Due in ${item.daysUntilDue}d`, tone: "due-soon" };
+  return { label: `Due ${dueDateFmt.format(new Date(`${item.due_date}T00:00:00+07:00`))}`, tone: "neutral" };
+}
+
+export function DebtManager({
+  summary,
+  missingTable,
+}: {
+  summary: DebtSummary;
+  missingTable: boolean;
+}) {
+  const [directionFilter, setDirectionFilter] = useState<DirectionFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("open");
+  const [search, setSearch] = useState("");
+  const [editing, setEditing] = useState<DebtItemView | null | undefined>(undefined);
+  const [formDirection, setFormDirection] = useState<DebtDirection>("payable");
+  const [paying, setPaying] = useState<DebtItemView | null>(null);
+  const [deleting, setDeleting] = useState<DebtItemView | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [notice, setNotice] = useState<{ message: string; error?: boolean }>();
+
+  const openAddModal = (defaultDirection: DebtDirection = "payable") => {
+    setFormDirection(defaultDirection);
+    setEditing(null);
+  };
+
+  const openEditModal = (item: DebtItemView) => {
+    setFormDirection(item.direction);
+    setEditing(item);
+  };
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return summary.items.filter((item) => {
+      if (directionFilter !== "all" && item.direction !== directionFilter) return false;
+      if (statusFilter !== "all" && item.status !== statusFilter) return false;
+      if (query) {
+        const hay = `${item.person} ${item.note}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+  }, [summary.items, directionFilter, statusFilter, search]);
+
+  const handleToggleStatus = async (item: DebtItemView, nextStatus: "paid" | "open") => {
+    setBusyId(item.id);
+    setNotice(undefined);
+    const data = new FormData();
+    data.set("id", String(item.id));
+    data.set("status", nextStatus);
+    const result = await toggleDebtStatus(data);
+    setBusyId(null);
+    if (result.error) {
+      setNotice({ message: result.error, error: true });
+    } else {
+      setNotice({
+        message: nextStatus === "paid" ? `Marked ${item.person} as paid.` : `Reopened ${item.person}.`,
+      });
+    }
+  };
+
+  return (
+    <>
+      <section className="page-heading">
+        <div>
+          <span>Transactions</span>
+          <h1>Debt</h1>
+        </div>
+        <button className="add-transaction" onClick={() => openAddModal("payable")}>
+          <Plus /> Add debt
+        </button>
+      </section>
+
+      <TransactionsSubnav active="debt" />
+
+      {missingTable && (
+        <div className="debt-notice error" role="alert">
+          <span>
+            Table <code>user_debts</code> is not set up in Supabase yet. Run the SQL migration first to save debt records.
+          </span>
+        </div>
+      )}
+
+      {notice && (
+        <div className={`debt-notice${notice.error ? " error" : ""}`} role="status">
+          <span>{notice.message}</span>
+          <button type="button" aria-label="Dismiss" onClick={() => setNotice(undefined)}>
+            <X />
+          </button>
+        </div>
+      )}
+
+      <section className="debt-summary-grid" aria-label="Debt overview">
+        <article className="debt-summary-card">
+          <div className="debt-summary-head">
+            <span>I owe</span>
+            <i className="debt-summary-icon payable">
+              <ArrowUpRight />
+            </i>
+          </div>
+          <strong className="payable">{currency.format(summary.totalPayableOpen)}</strong>
+          <small>
+            {summary.payableOpenCount === 0
+              ? "No active debts"
+              : `${summary.payableOpenCount} active ${summary.payableOpenCount === 1 ? "person" : "records"}`}
+          </small>
+        </article>
+
+        <article className="debt-summary-card">
+          <div className="debt-summary-head">
+            <span>Owed to me</span>
+            <i className="debt-summary-icon receivable">
+              <ArrowDownLeft />
+            </i>
+          </div>
+          <strong className="receivable">{currency.format(summary.totalReceivableOpen)}</strong>
+          <small>
+            {summary.receivableOpenCount === 0
+              ? "Nobody owes you"
+              : `${summary.receivableOpenCount} active ${summary.receivableOpenCount === 1 ? "person" : "records"}`}
+          </small>
+        </article>
+
+        <article className="debt-summary-card">
+          <div className="debt-summary-head">
+            <span>Net position</span>
+            <i className="debt-summary-icon">
+              <Scale />
+            </i>
+          </div>
+          <strong className={summary.netPosition >= 0 ? "receivable" : "payable"}>
+            {summary.netPosition > 0 ? "+ " : summary.netPosition < 0 ? "− " : ""}
+            {currency.format(Math.abs(summary.netPosition))}
+          </strong>
+          <small>
+            {summary.overdueCount > 0
+              ? `${summary.overdueCount} overdue · ${summary.paidCount} paid`
+              : `${summary.openCount} open · ${summary.paidCount} paid`}
+          </small>
+        </article>
+      </section>
+
+      <section className="debt-board">
+        <div className="debt-toolbar">
+          <div className="debt-filter-groups">
+            <div className="debt-pill-group" role="tablist" aria-label="Filter by direction">
+              <button
+                type="button"
+                className={directionFilter === "all" ? "active" : ""}
+                onClick={() => setDirectionFilter("all")}
+              >
+                All
+              </button>
+              <button
+                type="button"
+                className={directionFilter === "payable" ? "active" : ""}
+                onClick={() => setDirectionFilter("payable")}
+              >
+                I owe
+              </button>
+              <button
+                type="button"
+                className={directionFilter === "receivable" ? "active" : ""}
+                onClick={() => setDirectionFilter("receivable")}
+              >
+                Owed to me
+              </button>
+            </div>
+
+            <div className="debt-pill-group" role="tablist" aria-label="Filter by status">
+              <button
+                type="button"
+                className={statusFilter === "open" ? "active" : ""}
+                onClick={() => setStatusFilter("open")}
+              >
+                Open ({summary.openCount})
+              </button>
+              <button
+                type="button"
+                className={statusFilter === "paid" ? "active" : ""}
+                onClick={() => setStatusFilter("paid")}
+              >
+                Paid ({summary.paidCount})
+              </button>
+              <button
+                type="button"
+                className={statusFilter === "all" ? "active" : ""}
+                onClick={() => setStatusFilter("all")}
+              >
+                All
+              </button>
+            </div>
+          </div>
+
+          <label className="debt-search">
+            <Search />
+            <input
+              type="search"
+              placeholder="Search person or note…"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+        </div>
+
+        {filtered.length > 0 ? (
+          <div className="debt-list">
+            {filtered.map((item) => {
+              const dueBadge = formatDueBadge(item);
+              const isPayable = item.direction === "payable";
+              const isPaid = item.status === "paid";
+
+              return (
+                <article className={`debt-card${isPaid ? " paid" : ""}`} key={item.id}>
+                  <div className="debt-card-top">
+                    <div className="debt-card-identity">
+                      <div className="debt-badges">
+                        <span className={`debt-direction-pill ${item.direction}`}>
+                          {isPayable ? <ArrowUpRight /> : <ArrowDownLeft />}
+                          {isPayable ? "I owe" : "Owed to me"}
+                        </span>
+                        {isPaid ? (
+                          <span className="debt-status-pill paid">Paid</span>
+                        ) : dueBadge ? (
+                          <span className={`debt-status-pill ${dueBadge.tone}`}>{dueBadge.label}</span>
+                        ) : null}
+                      </div>
+                      <h3>{item.person}</h3>
+                      {item.note && <p>{item.note}</p>}
+                    </div>
+
+                    <div className="debt-card-amount">
+                      <strong className={isPaid ? "paid" : item.direction}>
+                        {currency.format(isPaid ? item.amount : item.remaining)}
+                      </strong>
+                      {!isPaid && item.paid_amount > 0 && (
+                        <small>of {currency.format(item.amount)}</small>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isPaid && item.paid_amount > 0 && (
+                    <div className="debt-progress">
+                      <div className="debt-progress-track">
+                        <div
+                          className={`debt-progress-bar ${item.direction}`}
+                          style={{ width: `${item.progressPercent}%` }}
+                        />
+                      </div>
+                      <div className="debt-progress-meta">
+                        <span>Paid {currency.format(item.paid_amount)}</span>
+                        <span>{item.progressPercent}%</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="debt-card-footer">
+                    <span className="debt-meta-date">
+                      <CalendarDays />
+                      {item.due_date
+                        ? `Due ${dueDateFmt.format(new Date(`${item.due_date}T00:00:00+07:00`))}`
+                        : `Added ${dueDateFmt.format(new Date(item.created_at))}`}
+                    </span>
+
+                    <div className="debt-card-actions">
+                      {!isPaid ? (
+                        <>
+                          <button
+                            type="button"
+                            className="debt-action-btn primary"
+                            onClick={() => setPaying(item)}
+                          >
+                            <Wallet /> Pay
+                          </button>
+                          <button
+                            type="button"
+                            className="debt-action-btn"
+                            disabled={busyId === item.id}
+                            onClick={() => handleToggleStatus(item, "paid")}
+                            title="Mark as fully paid"
+                          >
+                            <Check /> Settled
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          className="debt-action-btn"
+                          disabled={busyId === item.id}
+                          onClick={() => handleToggleStatus(item, "open")}
+                        >
+                          <RotateCcw /> Reopen
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="debt-icon-btn"
+                        aria-label={`Edit ${item.person}`}
+                        onClick={() => openEditModal(item)}
+                      >
+                        <Pencil />
+                      </button>
+                      <button
+                        type="button"
+                        className="debt-icon-btn danger"
+                        aria-label={`Delete ${item.person}`}
+                        onClick={() => setDeleting(item)}
+                      >
+                        <Trash2 />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="debt-empty">
+            <HandCoins />
+            <strong>
+              {summary.items.length === 0 ? "No debt records yet" : "No matching records"}
+            </strong>
+            <p>
+              {summary.items.length === 0
+                ? "Track money you owe others and money others owe you in one place."
+                : "Try changing the filter or search query."}
+            </p>
+          </div>
+        )}
+      </section>
+
+      {editing !== undefined && (
+        <div
+          className="transaction-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="debt-form-title"
+        >
+          <form
+            action={async (formData) => {
+              setNotice(undefined);
+              const result = editing ? await updateDebt(formData) : await createDebt(formData);
+              if (result.error) {
+                setNotice({ message: result.error, error: true });
+                return;
+              }
+              setEditing(undefined);
+              setNotice({ message: editing ? "Debt updated." : "Debt added." });
+            }}
+          >
+            <header>
+              <h2 id="debt-form-title">{editing ? "Edit debt" : "Add debt"}</h2>
+              <button type="button" aria-label="Close" onClick={() => setEditing(undefined)}>
+                <X />
+              </button>
+            </header>
+
+            {editing && <input type="hidden" name="id" value={editing.id} />}
+            <input type="hidden" name="direction" value={formDirection} />
+
+            <div className="debt-direction-toggle" role="group" aria-label="Debt direction">
+              <button
+                type="button"
+                className={formDirection === "payable" ? "active payable" : ""}
+                onClick={() => setFormDirection("payable")}
+              >
+                <strong>I owe</strong>
+                <small>Saya hutang ke orang</small>
+              </button>
+              <button
+                type="button"
+                className={formDirection === "receivable" ? "active receivable" : ""}
+                onClick={() => setFormDirection("receivable")}
+              >
+                <strong>Owed to me</strong>
+                <small>Orang hutang ke saya</small>
+              </button>
+            </div>
+
+            <label>
+              <span>{formDirection === "payable" ? "Who do you owe?" : "Who owes you?"}</span>
+              <input
+                required
+                maxLength={100}
+                name="person"
+                placeholder="e.g. Budi"
+                defaultValue={editing?.person ?? ""}
+              />
+            </label>
+
+            <label>
+              <span>Total amount (IDR)</span>
+              <input
+                required
+                min="1"
+                step="1"
+                type="number"
+                name="amount"
+                placeholder="100000"
+                defaultValue={editing?.amount ?? ""}
+              />
+            </label>
+
+            {editing && (
+              <label>
+                <span>Already paid (IDR)</span>
+                <input
+                  min="0"
+                  step="1"
+                  type="number"
+                  name="paid_amount"
+                  defaultValue={editing.paid_amount}
+                />
+              </label>
+            )}
+
+            <label>
+              <span>Due date (optional)</span>
+              <input type="date" name="due_date" defaultValue={editing?.due_date ?? ""} />
+            </label>
+
+            <label>
+              <span>Note (optional)</span>
+              <input
+                maxLength={200}
+                name="note"
+                placeholder="e.g. Split dinner bill"
+                defaultValue={editing?.note ?? ""}
+              />
+            </label>
+
+            <div className="transaction-modal-actions">
+              <button type="button" onClick={() => setEditing(undefined)}>
+                Cancel
+              </button>
+              <TransactionSubmitButton>
+                {editing ? "Save changes" : "Save debt"}
+              </TransactionSubmitButton>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {paying && (
+        <div
+          className="transaction-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pay-debt-title"
+        >
+          <form
+            action={async (formData) => {
+              setNotice(undefined);
+              const result = await recordDebtPayment(formData);
+              if (result.error) {
+                setNotice({ message: result.error, error: true });
+                return;
+              }
+              setPaying(null);
+              setNotice({ message: `Payment recorded for ${paying.person}.` });
+            }}
+          >
+            <header>
+              <h2 id="pay-debt-title">Record payment</h2>
+              <button type="button" aria-label="Close" onClick={() => setPaying(null)}>
+                <X />
+              </button>
+            </header>
+
+            <div className="debt-modal-meta">
+              <strong>{paying.person}</strong>
+              <span>
+                {paying.direction === "payable" ? "I owe" : "Owed to me"} · Remaining{" "}
+                {currency.format(paying.remaining)}
+              </span>
+            </div>
+
+            <input type="hidden" name="id" value={paying.id} />
+
+            <label>
+              <span>Payment amount (IDR)</span>
+              <input
+                required
+                min="1"
+                max={paying.remaining}
+                step="1"
+                type="number"
+                name="payment_amount"
+                defaultValue={paying.remaining}
+              />
+            </label>
+
+            <div className="transaction-modal-actions">
+              <button type="button" onClick={() => setPaying(null)}>
+                Cancel
+              </button>
+              <TransactionSubmitButton>Record payment</TransactionSubmitButton>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {deleting && (
+        <div
+          className="transaction-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-debt-title"
+        >
+          <form
+            className="delete-transaction-modal"
+            action={async (formData) => {
+              setNotice(undefined);
+              const result = await deleteDebt(formData);
+              if (result.error) {
+                setNotice({ message: result.error, error: true });
+                return;
+              }
+              setDeleting(null);
+              setNotice({ message: `Deleted debt for ${deleting.person}.` });
+            }}
+          >
+            <header>
+              <h2 id="delete-debt-title">Delete debt?</h2>
+              <button type="button" aria-label="Close" onClick={() => setDeleting(null)}>
+                <X />
+              </button>
+            </header>
+            <p>
+              <strong>{deleting.person}</strong>
+              <span>
+                {deleting.direction === "payable" ? "I owe" : "Owed to me"} ·{" "}
+                {currency.format(deleting.amount)}
+              </span>
+              This action cannot be undone.
+            </p>
+            <input type="hidden" name="id" value={deleting.id} />
+            <div className="transaction-modal-actions">
+              <button type="button" onClick={() => setDeleting(null)}>
+                Cancel
+              </button>
+              <TransactionSubmitButton>Delete debt</TransactionSubmitButton>
+            </div>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

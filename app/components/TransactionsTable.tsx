@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { TransactionsSubnav } from "@/app/components/TransactionsSubnav";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Download, ListFilter, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
@@ -74,6 +75,7 @@ export function TransactionsTable({
       <div><span>Expanse</span><h1>Transactions</h1></div>
       <button className="add-transaction" onClick={() => setEditing(null)}><Plus /> Add transaction</button>
     </section>
+    <TransactionsSubnav active="transactions" />
     <section className="transactions-card">
       <div className="transactions-toolbar"><div className="excel-actions"><button onClick={() => location.assign("/api/transactions/export")}><Download /> Export</button><button disabled={importing} onClick={() => fileInput.current?.click()}><Upload /> {importing ? "Importing…" : "Import"}</button><input ref={fileInput} type="file" onChange={importFile} /></div>{notice && <p className={`import-notice${notice.error ? " error" : ""}`}>{notice.message}</p>}<button className={`filter-toggle${showFilters ? " active" : ""}`} aria-expanded={showFilters} aria-controls="transaction-filters" onClick={() => setShowFilters((value) => !value)}><ListFilter /> Filter</button></div>
       <div className={`filter-panel${showFilters ? " open" : ""}`} aria-hidden={!showFilters} inert={!showFilters}>
