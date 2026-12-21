@@ -6,6 +6,7 @@ import { computeWithdrawPnl, type WealthAccountType } from "@/lib/wealth";
 
 function refreshWealth() {
   revalidatePath("/wealth");
+  revalidatePath("/wealth/history");
 }
 
 function isMissingWealthTable(error: { code?: string; message?: string } | null): boolean {

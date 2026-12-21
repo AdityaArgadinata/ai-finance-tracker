@@ -1,6 +1,66 @@
 export type WealthAccountType = "savings" | "investment";
 export type WealthActionType = "deposit" | "withdraw";
 
+export interface WealthPlatform {
+  id: string;
+  name: string;
+  type: WealthAccountType;
+  logo: string;
+  cardBg: string;
+  cardTone: "light" | "dark";
+}
+
+export const WEALTH_PLATFORMS: readonly WealthPlatform[] = [
+  {
+    id: "gotrade",
+    name: "Gotrade",
+    type: "investment",
+    logo: "/gotrade.png",
+    cardBg: "linear-gradient(135deg, #22D38B 0%, #0EA369 100%)",
+    cardTone: "light",
+  },
+  {
+    id: "stockbit",
+    name: "Stockbit",
+    type: "investment",
+    logo: "/stockbit.png",
+    cardBg: "linear-gradient(135deg, #323234 0%, #1B1B1D 100%)",
+    cardTone: "light",
+  },
+  {
+    id: "superbank",
+    name: "Superbank",
+    type: "savings",
+    logo: "/superbank.jpg",
+    cardBg: "linear-gradient(135deg, #AFF500 0%, #8BE000 100%)",
+    cardTone: "dark",
+  },
+] as const;
+
+export function getWealthCardTheme(
+  name: string,
+  type: WealthAccountType,
+): { cardBg: string; cardTone: "light" | "dark" } {
+  const platform = getWealthPlatform(name);
+  if (platform) {
+    return { cardBg: platform.cardBg, cardTone: platform.cardTone };
+  }
+  return type === "investment"
+    ? { cardBg: "linear-gradient(135deg, #1E9E4A 0%, #127334 100%)", cardTone: "light" }
+    : { cardBg: "linear-gradient(135deg, #1A75BC 0%, #0E5696 100%)", cardTone: "light" };
+}
+
+export function getPlatformsByType(type: WealthAccountType): WealthPlatform[] {
+  return WEALTH_PLATFORMS.filter((platform) => platform.type === type);
+}
+
+export function getWealthPlatform(name: string): WealthPlatform | undefined {
+  const normalized = name.trim().toLowerCase();
+  return WEALTH_PLATFORMS.find(
+    (platform) => platform.name.toLowerCase() === normalized || platform.id === normalized,
+  );
+}
+
 export interface WealthAccount {
   id: number;
   user_id: string;

@@ -31,6 +31,61 @@
   font-size: 14px;
 }
 
+.wealth-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wealth-header-actions .add-transaction {
+  margin-left: 0;
+}
+
+.wealth-history-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #171717;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.14s ease;
+}
+
+.wealth-history-link:hover {
+  background: #eaeaed;
+}
+
+.wealth-history-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+.wealth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: #6b6b70;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.wealth-back-link:hover {
+  color: #171717;
+}
+
+.wealth-back-link svg {
+  width: 15px;
+  height: 15px;
+}
+
 .wealth-notice {
   display: flex;
   align-items: center;
@@ -200,6 +255,465 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
+/* Bank Card Grid */
+.wealth-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.wealth-bank-card {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 380px;
+  aspect-ratio: 1.586 / 1;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 22px;
+  border: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+  isolation: isolate;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.wealth-bank-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.13);
+}
+
+.wealth-bank-card:active {
+  transform: translateY(0);
+}
+
+.wealth-bank-card::before,
+.wealth-bank-card::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wealth-bank-card::before {
+  width: 260px;
+  height: 260px;
+  top: -80px;
+  right: -55px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.wealth-bank-card::after {
+  width: 170px;
+  height: 170px;
+  bottom: -72px;
+  right: -24px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.wealth-bank-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dark text variant (e.g. Superbank bright lime) */
+.wealth-bank-card.tone-dark {
+  color: #043338;
+}
+
+.wealth-bank-card.tone-dark::before {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.wealth-bank-card.tone-dark::after {
+  background: rgba(4, 51, 56, 0.08);
+}
+
+.wealth-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wealth-card-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.wealth-card-brand .wealth-account-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.wealth-bank-card.tone-dark .wealth-card-brand .wealth-account-icon {
+  border-color: rgba(4, 51, 56, 0.2);
+}
+
+.wealth-card-brand strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.wealth-card-pill {
+  flex-shrink: 0;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(6px);
+}
+
+.wealth-bank-card.tone-dark .wealth-card-pill {
+  background: rgba(4, 51, 56, 0.12);
+}
+
+.wealth-card-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Metallic Gold EMV Chip */
+.wealth-card-chip {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 30px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #efd794 0%, #d8b45c 100%);
+  border: 1px solid rgba(120, 88, 22, 0.28);
+  overflow: hidden;
+}
+
+.wealth-card-chip .chip-h,
+.wealth-card-chip .chip-v {
+  position: absolute;
+  pointer-events: none;
+}
+
+.wealth-card-chip .chip-h {
+  inset: 9px 0;
+  border-top: 1px solid rgba(110, 80, 18, 0.35);
+  border-bottom: 1px solid rgba(110, 80, 18, 0.35);
+}
+
+.wealth-card-chip .chip-v {
+  inset: 0 14px;
+  border-left: 1px solid rgba(110, 80, 18, 0.35);
+  border-right: 1px solid rgba(110, 80, 18, 0.35);
+}
+
+.wealth-card-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wealth-card-icon-btn {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.wealth-card-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.wealth-bank-card.tone-dark .wealth-card-icon-btn {
+  background: rgba(4, 51, 56, 0.12);
+}
+
+.wealth-bank-card.tone-dark .wealth-card-icon-btn:hover {
+  background: rgba(4, 51, 56, 0.22);
+}
+
+.wealth-card-icon-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.wealth-card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wealth-card-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wealth-card-balance small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.82;
+}
+
+.wealth-card-balance strong {
+  font-size: clamp(22px, 2.2vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wealth-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wealth-card-btn {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+
+.wealth-card-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.wealth-card-btn.solid {
+  background: #ffffff;
+  color: #171717;
+}
+
+.wealth-card-btn.solid:hover:not(:disabled) {
+  background: #f2f2f5;
+}
+
+.wealth-bank-card.tone-dark .wealth-card-btn {
+  background: rgba(4, 51, 56, 0.12);
+}
+
+.wealth-bank-card.tone-dark .wealth-card-btn:hover:not(:disabled) {
+  background: rgba(4, 51, 56, 0.22);
+}
+
+.wealth-bank-card.tone-dark .wealth-card-btn.solid {
+  background: #043338;
+  color: #ffffff;
+}
+
+.wealth-bank-card.tone-dark .wealth-card-btn.solid:hover:not(:disabled) {
+  background: #06474e;
+}
+
+.wealth-card-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.wealth-card-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Account Detail Sheet (opened on card click) */
+.wealth-detail-sheet {
+  width: min(100%, 440px);
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.wealth-detail-sheet header {
+  margin-bottom: 0;
+}
+
+.wealth-detail-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wealth-detail-brand h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #171717;
+}
+
+.wealth-detail-brand span {
+  display: block;
+  margin-top: 2px;
+  color: #6b6b70;
+  font-size: 13px;
+}
+
+.wealth-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wealth-detail-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+  background: #f5f5f7;
+  border-radius: 14px;
+}
+
+.wealth-detail-stat span {
+  color: #6b6b70;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wealth-detail-stat strong {
+  font-size: 16px;
+  font-weight: 650;
+  color: #171717;
+  font-variant-numeric: tabular-nums;
+}
+
+.wealth-detail-stat strong.profit {
+  color: #1e9e4a;
+}
+
+.wealth-detail-stat strong.loss {
+  color: #e5484d;
+}
+
+.wealth-detail-primary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wealth-detail-btn {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: #f5f5f7;
+  color: #171717;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.wealth-detail-btn:hover:not(:disabled) {
+  background: #eaeaed;
+}
+
+.wealth-detail-btn.primary {
+  background: #171717;
+  color: #ffffff;
+}
+
+.wealth-detail-btn.primary:hover:not(:disabled) {
+  background: #2c2c2e;
+}
+
+.wealth-detail-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.wealth-detail-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.wealth-detail-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #ececef;
+}
+
+.wealth-detail-link,
+.wealth-detail-delete {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.wealth-detail-link {
+  color: #171717;
+}
+
+.wealth-detail-link:hover {
+  background: #f5f5f7;
+}
+
+.wealth-detail-delete {
+  color: #e5484d;
+}
+
+.wealth-detail-delete:hover {
+  background: rgba(229, 72, 77, 0.1);
+}
+
+.wealth-detail-link svg,
+.wealth-detail-delete svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* Accounts Panel */
 .wealth-panel {
   display: flex;
@@ -233,9 +747,34 @@
   width: 42px;
   height: 42px;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 12px;
   background: #ffffff;
   color: #171717;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.wealth-account-icon.size-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.wealth-account-icon.size-sm svg {
+  width: 14px;
+  height: 14px;
+}
+
+.wealth-account-icon.has-logo {
+  background: #ffffff;
+  border: 1px solid #e6e6ea;
+}
+
+.wealth-platform-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .wealth-account-icon.investment {
@@ -600,6 +1139,170 @@
   color: #171717;
   font-size: 15px;
   margin-bottom: 2px;
+}
+
+.wealth-modal-info-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Platform Dropdown */
+.wealth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 13px;
+}
+
+.wealth-field-label {
+  color: var(--oy-text-secondary, #6b6b70);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.wealth-dropdown {
+  position: relative;
+}
+
+.wealth-dropdown-trigger {
+  display: flex;
+  width: 100%;
+  height: 50px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--oy-panel, #f5f5f7);
+  color: #171717;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.wealth-dropdown-trigger:hover {
+  background: #ededf0;
+}
+
+.wealth-dropdown-trigger.open {
+  background: #ffffff;
+  border-color: #171717;
+}
+
+.wealth-dropdown-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wealth-dropdown-chevron {
+  width: 16px;
+  height: 16px;
+  color: #6b6b70;
+  transition: transform 0.14s ease;
+}
+
+.wealth-dropdown-trigger.open .wealth-dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.wealth-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid #e3e3e7;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.12);
+}
+
+.wealth-dropdown-option {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: transparent;
+  color: #171717;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+
+.wealth-dropdown-option:hover {
+  background: #f5f5f7;
+}
+
+.wealth-dropdown-option.active {
+  background: #f5f5f7;
+  font-weight: 600;
+}
+
+.wealth-dropdown-check {
+  width: 16px;
+  height: 16px;
+  color: #1e9e4a;
+}
+
+/* Rupiah Formatted Input */
+.wealth-money-input {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 14px;
+  gap: 8px;
+  background: var(--oy-panel, #f5f5f7);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.wealth-money-input:focus-within {
+  background: #ffffff;
+  border-color: #171717;
+}
+
+.wealth-money-input.invalid {
+  border-color: #e5484d;
+  background: #fff5f5;
+}
+
+.wealth-money-prefix {
+  flex-shrink: 0;
+  color: #6b6b70;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal .wealth-money-input input[type="text"] {
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal .wealth-money-input input[type="text"]:focus {
+  background: transparent;
+  border-color: transparent;
 }
 
 @media (max-width: 960px) {

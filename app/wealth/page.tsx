@@ -11,7 +11,6 @@ export default async function WealthPage() {
     <main className="shell">
       <WealthManager
         accounts={accounts}
-        history={history}
         summary={summary}
         missingTable={missingTable}
       />

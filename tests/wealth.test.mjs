@@ -19,7 +19,8 @@ function loadWealthModule() {
   return exports;
 }
 
-const { computeWithdrawPnl, computeWealthSummary } = loadWealthModule();
+const { computeWithdrawPnl, computeWealthSummary, getPlatformsByType, getWealthPlatform } =
+  loadWealthModule();
 
 test("computeWithdrawPnl calculates profit, loss, and break-even accurately", () => {
   assert.deepEqual(computeWithdrawPnl(1_000_000, 1_250_000), {
@@ -137,4 +138,18 @@ test("computeWealthSummary aggregates active capital, savings/investment split, 
   assert.equal(summary.totalRealizedPnl, 250_000);
   assert.equal(summary.activeCount, 2);
   assert.equal(summary.withdrawCount, 2);
+});
+
+test("wealth platform catalog filters by type and resolves logos by name", () => {
+  assert.deepEqual(
+    getPlatformsByType("investment").map((p) => p.name),
+    ["Gotrade", "Stockbit"],
+  );
+  assert.deepEqual(
+    getPlatformsByType("savings").map((p) => p.name),
+    ["Superbank"],
+  );
+  assert.equal(getWealthPlatform("gotrade")?.logo, "/gotrade.png");
+  assert.equal(getWealthPlatform("Stockbit")?.logo, "/stockbit.png");
+  assert.equal(getWealthPlatform("Superbank")?.logo, "/superbank.jpg");
 });

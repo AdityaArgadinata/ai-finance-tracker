@@ -1,9 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
-  ArrowDownLeft,
   ArrowUpRight,
+  Check,
+  ChevronDown,
+  History,
   Landmark,
   Pencil,
   PiggyBank,
@@ -24,44 +27,124 @@ import {
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import {
   computeWithdrawPnl,
+  getPlatformsByType,
+  getWealthCardTheme,
+  getWealthPlatform,
   type WealthAccount,
   type WealthAccountType,
-  type WealthHistoryEntry,
   type WealthSummary,
 } from "@/lib/wealth";
 import { formatCurrency } from "@/lib/utils";
 
-const historyDateFmt = new Intl.DateTimeFormat("id-ID", {
-  timeZone: "Asia/Jakarta",
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+function formatDigitsToIdr(digits: string): string {
+  const cleaned = digits.replace(/\D/g, "");
+  if (!cleaned) return "";
+  return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
 
-type HistoryFilter = "all" | "withdraw" | "deposit";
+function MoneyInput({
+  name,
+  value,
+  onChange,
+  placeholder,
+  required = true,
+  allowZero = false,
+  max,
+}: {
+  name: string;
+  value: string;
+  onChange: (digits: string) => void;
+  placeholder: string;
+  required?: boolean;
+  allowZero?: boolean;
+  max?: number;
+}) {
+  const numericValue = value ? Number(value) : NaN;
+  const isInvalidMax = typeof max === "number" && Number.isFinite(numericValue) && numericValue > max;
+  const isInvalidMin = !allowZero && value !== "" && Number(value) <= 0;
+
+  return (
+    <div className={`wealth-money-input${isInvalidMax || isInvalidMin ? " invalid" : ""}`}>
+      <span className="wealth-money-prefix" aria-hidden="true">
+        Rp
+      </span>
+      <input type="hidden" name={name} value={value} />
+      <input
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        required={required}
+        placeholder={placeholder}
+        value={formatDigitsToIdr(value)}
+        onChange={(event) => {
+          const digits = event.target.value.replace(/\D/g, "");
+          onChange(digits);
+        }}
+      />
+    </div>
+  );
+}
+
+function PlatformAvatar({
+  name,
+  type,
+  size = "md",
+}: {
+  name: string;
+  type: WealthAccountType;
+  size?: "sm" | "md";
+}) {
+  const platform = getWealthPlatform(name);
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
+  const showImage = Boolean(platform?.logo && failedLogo !== platform.logo);
+
+  return (
+    <span
+      className={`wealth-account-icon ${type} size-${size}${showImage ? " has-logo" : ""}`}
+      aria-hidden="true"
+    >
+      {showImage && platform ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={platform.logo}
+          alt={platform.name}
+          className="wealth-platform-img"
+          onError={() => setFailedLogo(platform.logo)}
+        />
+      ) : type === "investment" ? (
+        <TrendingUp />
+      ) : (
+        <Landmark />
+      )}
+    </span>
+  );
+}
 
 export function WealthManager({
   accounts,
-  history,
   summary,
   missingTable,
 }: {
   accounts: WealthAccount[];
-  history: WealthHistoryEntry[];
   summary: WealthSummary;
   missingTable: boolean;
 }) {
-  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
   const [notice, setNotice] = useState<{ message: string; error?: boolean }>();
+
+  // Account Detail Modal (opened when clicking a bank card)
+  const [selectedAccount, setSelectedAccount] = useState<WealthAccount | null>(null);
 
   // Create / Edit Account Modal
   const [accountModal, setAccountModal] = useState<WealthAccount | null | undefined>(undefined);
   const [accountType, setAccountType] = useState<WealthAccountType>("investment");
+  const [selectedPlatform, setSelectedPlatform] = useState<string>("Gotrade");
+  const [platformDropdownOpen, setPlatformDropdownOpen] = useState(false);
+  const [createCapitalInput, setCreateCapitalInput] = useState("");
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Top-up Modal
   const [depositing, setDepositing] = useState<WealthAccount | null>(null);
+  const [topupAmountInput, setTopupAmountInput] = useState("");
 
   // Withdraw Modal (with live Profit/Loss preview)
   const [withdrawing, setWithdrawing] = useState<WealthAccount | null>(null);
@@ -72,15 +155,56 @@ export function WealthManager({
   // Delete Modal
   const [deleting, setDeleting] = useState<WealthAccount | null>(null);
 
+  useEffect(() => {
+    if (!platformDropdownOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setPlatformDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPlatformDropdownOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [platformDropdownOpen]);
+
   const openAddAccount = () => {
     setAccountType("investment");
+    setSelectedPlatform(getPlatformsByType("investment")[0]?.name ?? "Gotrade");
+    setPlatformDropdownOpen(false);
+    setCreateCapitalInput("");
     setAccountModal(null);
   };
 
   const openEditAccount = (acc: WealthAccount) => {
+    const options = getPlatformsByType(acc.type);
+    const matched = options.find((item) => item.name.toLowerCase() === acc.name.toLowerCase());
     setAccountType(acc.type);
+    setSelectedPlatform(matched?.name ?? options[0]?.name ?? acc.name);
+    setPlatformDropdownOpen(false);
     setAccountModal(acc);
   };
+
+  const openTopup = (acc: WealthAccount) => {
+    setTopupAmountInput("");
+    setDepositing(acc);
+  };
+
+  const handleSelectAccountType = (nextType: WealthAccountType) => {
+    setAccountType(nextType);
+    const options = getPlatformsByType(nextType);
+    if (!options.some((item) => item.name === selectedPlatform)) {
+      setSelectedPlatform(options[0]?.name ?? "");
+    }
+    setPlatformDropdownOpen(false);
+  };
+
+  const platformOptions = useMemo(() => getPlatformsByType(accountType), [accountType]);
 
   const openWithdraw = (acc: WealthAccount) => {
     setWithdrawing(acc);
@@ -88,11 +212,6 @@ export function WealthManager({
     setCapitalInput(String(acc.capital));
     setReceivedInput(String(acc.capital));
   };
-
-  const filteredHistory = useMemo(() => {
-    if (historyFilter === "all") return history;
-    return history.filter((item) => item.action === historyFilter);
-  }, [history, historyFilter]);
 
   const liveWithdrawPreview = useMemo(() => {
     if (!withdrawing) return null;
@@ -112,9 +231,14 @@ export function WealthManager({
           <h1>Wealth</h1>
           <p>Track capital across savings and investments, withdrawals, and realized profit/loss</p>
         </div>
-        <button className="add-transaction" type="button" onClick={openAddAccount}>
-          <Plus /> Add account
-        </button>
+        <div className="wealth-header-actions">
+          <Link className="wealth-history-link" href="/wealth/history">
+            <History /> History
+          </Link>
+          <button className="add-transaction" type="button" onClick={openAddAccount}>
+            <Plus /> Add account
+          </button>
+        </div>
       </header>
 
       {missingTable && (
@@ -180,174 +304,190 @@ export function WealthManager({
         </article>
       </section>
 
-      <section className="wealth-main-grid">
-        <div className="wealth-col">
-          <div className="wealth-col-head">
-            <div>
-              <h2>Accounts</h2>
-              <p>Total capital deposited per platform</p>
-            </div>
-          </div>
-
-          <div className="wealth-panel">
-            {accounts.length > 0 ? (
-              accounts.map((acc) => {
-                const isInvestment = acc.type === "investment";
-                const accPnlTone =
-                  acc.realized_pnl > 0 ? "profit" : acc.realized_pnl < 0 ? "loss" : "";
-                return (
-                  <article className="wealth-account-row" key={acc.id}>
-                    <div className="wealth-account-top">
-                      <span className={`wealth-account-icon ${acc.type}`} aria-hidden="true">
-                        {isInvestment ? <TrendingUp /> : <Landmark />}
-                      </span>
-                      <div className="wealth-account-info">
-                        <div className="wealth-account-title">
-                          <strong>{acc.name}</strong>
-                          <span className="wealth-type-badge">
-                            {isInvestment ? "Investment" : "Savings"}
-                          </span>
-                        </div>
-                        <small>
-                          {acc.note || `Total deposited ${formatCurrency(acc.total_deposited)}`}
-                        </small>
-                      </div>
-                      <div className="wealth-account-figures">
-                        <strong>{formatCurrency(acc.capital)}</strong>
-                        {acc.realized_pnl !== 0 ? (
-                          <small className={accPnlTone}>
-                            {acc.realized_pnl > 0 ? "Profit +" : "Loss −"}
-                            {formatCurrency(Math.abs(acc.realized_pnl))}
-                          </small>
-                        ) : (
-                          <small style={{ color: "#6b6b70" }}>Active capital</small>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="wealth-account-actions">
-                      <div className="wealth-action-group">
-                        <button
-                          type="button"
-                          className="wealth-row-btn"
-                          onClick={() => setDepositing(acc)}
-                        >
-                          <Plus /> Top up
-                        </button>
-                        <button
-                          type="button"
-                          className="wealth-row-btn primary"
-                          disabled={acc.capital <= 0}
-                          onClick={() => openWithdraw(acc)}
-                        >
-                          <ArrowUpRight /> Withdraw
-                        </button>
-                      </div>
-                      <div className="wealth-action-group">
-                        <button
-                          type="button"
-                          className="wealth-icon-btn"
-                          aria-label={`Edit ${acc.name}`}
-                          onClick={() => openEditAccount(acc)}
-                        >
-                          <Pencil />
-                        </button>
-                        <button
-                          type="button"
-                          className="wealth-icon-btn danger"
-                          aria-label={`Delete ${acc.name}`}
-                          onClick={() => setDeleting(acc)}
-                        >
-                          <Trash2 />
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })
-            ) : (
-              <div className="wealth-empty">
-                <PiggyBank />
-                <strong>No savings or investments yet</strong>
-                <p>Add platforms like Gotrade or Superbank with your total capital to start tracking.</p>
-              </div>
-            )}
+      <section className="wealth-col">
+        <div className="wealth-col-head">
+          <div>
+            <h2>Accounts</h2>
+            <p>Click any card to top up, withdraw, edit, or delete</p>
           </div>
         </div>
 
-        <div className="wealth-col">
-          <div className="wealth-col-head">
-            <div>
-              <h2>History</h2>
-              <p>Deposits, withdrawals, and realized profit/loss</p>
-            </div>
-            <div className="wealth-filter-seg" role="tablist" aria-label="Filter history">
-              {(["all", "withdraw", "deposit"] as const).map((tab) => (
+        {accounts.length > 0 ? (
+          <div className="wealth-cards-grid">
+            {accounts.map((acc) => {
+              const isInvestment = acc.type === "investment";
+              const theme = getWealthCardTheme(acc.name, acc.type);
+              const badgeText =
+                acc.realized_pnl > 0
+                  ? `Profit +${formatCurrency(acc.realized_pnl)}`
+                  : acc.realized_pnl < 0
+                    ? `Loss −${formatCurrency(Math.abs(acc.realized_pnl))}`
+                    : isInvestment
+                      ? "Investment"
+                      : "Savings";
+              return (
                 <button
-                  key={tab}
                   type="button"
-                  className={historyFilter === tab ? "active" : ""}
-                  onClick={() => setHistoryFilter(tab)}
+                  className={`wealth-bank-card tone-${theme.cardTone}`}
+                  style={{ background: theme.cardBg }}
+                  key={acc.id}
+                  onClick={() => setSelectedAccount(acc)}
                 >
-                  {tab === "all" ? "All" : tab === "withdraw" ? "Withdraw" : "Deposit"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="wealth-panel">
-            {filteredHistory.length > 0 ? (
-              filteredHistory.map((item) => {
-                const isWithdraw = item.action === "withdraw";
-                const pnl = isWithdraw ? computeWithdrawPnl(item.capital_amount, item.received_amount) : null;
-                return (
-                  <div className="wealth-history-row" key={item.id}>
-                    <span
-                      className={`wealth-history-icon ${pnl ? pnl.tone : ""}`}
-                      aria-hidden="true"
-                    >
-                      {isWithdraw ? <ArrowUpRight /> : <ArrowDownLeft />}
-                    </span>
-                    <div className="wealth-history-meta">
-                      <strong>
-                        {item.account_name} · {isWithdraw ? "Withdraw" : "Deposit"}
-                      </strong>
-                      <small>
-                        {historyDateFmt.format(new Date(item.created_at))}
-                        {isWithdraw
-                          ? ` · Capital ${formatCurrency(item.capital_amount)}`
-                          : item.note
-                            ? ` · ${item.note}`
-                            : ""}
-                      </small>
+                  <div className="wealth-card-top">
+                    <div className="wealth-card-brand">
+                      <PlatformAvatar name={acc.name} type={acc.type} />
+                      <strong>{acc.name}</strong>
                     </div>
-                    <div className="wealth-history-right">
-                      <b>{formatCurrency(isWithdraw ? item.received_amount : item.capital_amount)}</b>
-                      {pnl ? (
-                        <span className={`wealth-pnl-pill ${pnl.tone}`}>
-                          {pnl.tone === "profit"
-                            ? `Profit +${formatCurrency(pnl.profitLoss)} (+${pnl.percent}%)`
-                            : pnl.tone === "loss"
-                              ? `Loss −${formatCurrency(Math.abs(pnl.profitLoss))} (${pnl.percent}%)`
-                              : "Break even"}
-                        </span>
-                      ) : (
-                        <span className="wealth-pnl-pill even">Capital in</span>
-                      )}
+                    <span className="wealth-card-pill">{badgeText}</span>
+                  </div>
+
+                  <div className="wealth-card-mid">
+                    <span className="wealth-card-chip" aria-hidden="true">
+                      <span className="chip-h" />
+                      <span className="chip-v" />
+                    </span>
+                  </div>
+
+                  <div className="wealth-card-bottom">
+                    <div className="wealth-card-balance">
+                      <small>{acc.note || "Active capital"}</small>
+                      <strong>{formatCurrency(acc.capital)}</strong>
                     </div>
                   </div>
-                );
-              })
-            ) : (
-              <div className="wealth-empty">
-                <Wallet />
-                <strong>No history yet</strong>
-                <p>When you deposit capital or withdraw funds, profit/loss records will appear here.</p>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="wealth-panel">
+            <div className="wealth-empty">
+              <PiggyBank />
+              <strong>No savings or investments yet</strong>
+              <p>Add platforms like Gotrade, Stockbit, or Superbank with your total capital to start tracking.</p>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Account Detail Modal */}
+      {selectedAccount && (
+        <div
+          className="transaction-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wealth-detail-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setSelectedAccount(null);
+          }}
+        >
+          <div className="wealth-detail-sheet">
+            <header>
+              <div className="wealth-detail-brand">
+                <PlatformAvatar name={selectedAccount.name} type={selectedAccount.type} />
+                <div>
+                  <h2 id="wealth-detail-title">{selectedAccount.name}</h2>
+                  <span>
+                    {selectedAccount.type === "investment" ? "Investment" : "Savings"}
+                    {selectedAccount.note ? ` · ${selectedAccount.note}` : ""}
+                  </span>
+                </div>
               </div>
-            )}
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setSelectedAccount(null)}
+              >
+                <X />
+              </button>
+            </header>
+
+            <div className="wealth-detail-stats">
+              <div className="wealth-detail-stat">
+                <span>Active capital</span>
+                <strong>{formatCurrency(selectedAccount.capital)}</strong>
+              </div>
+              <div className="wealth-detail-stat">
+                <span>Realized P/L</span>
+                <strong
+                  className={
+                    selectedAccount.realized_pnl > 0
+                      ? "profit"
+                      : selectedAccount.realized_pnl < 0
+                        ? "loss"
+                        : ""
+                  }
+                >
+                  {selectedAccount.realized_pnl > 0
+                    ? `+${formatCurrency(selectedAccount.realized_pnl)}`
+                    : selectedAccount.realized_pnl < 0
+                      ? `−${formatCurrency(Math.abs(selectedAccount.realized_pnl))}`
+                      : formatCurrency(0)}
+                </strong>
+              </div>
+              <div className="wealth-detail-stat">
+                <span>Total deposited</span>
+                <strong>{formatCurrency(selectedAccount.total_deposited)}</strong>
+              </div>
+              <div className="wealth-detail-stat">
+                <span>Total withdrawn</span>
+                <strong>{formatCurrency(selectedAccount.total_withdrawn)}</strong>
+              </div>
+            </div>
+
+            <div className="wealth-detail-primary">
+              <button
+                type="button"
+                className="wealth-detail-btn"
+                onClick={() => {
+                  const target = selectedAccount;
+                  setSelectedAccount(null);
+                  openTopup(target);
+                }}
+              >
+                <Plus /> Top up
+              </button>
+              <button
+                type="button"
+                className="wealth-detail-btn primary"
+                disabled={selectedAccount.capital <= 0}
+                onClick={() => {
+                  const target = selectedAccount;
+                  setSelectedAccount(null);
+                  openWithdraw(target);
+                }}
+              >
+                <ArrowUpRight /> Withdraw
+              </button>
+            </div>
+
+            <div className="wealth-detail-secondary">
+              <button
+                type="button"
+                className="wealth-detail-link"
+                onClick={() => {
+                  const target = selectedAccount;
+                  setSelectedAccount(null);
+                  openEditAccount(target);
+                }}
+              >
+                <Pencil /> Edit account
+              </button>
+              <button
+                type="button"
+                className="wealth-detail-delete"
+                aria-label={`Delete ${selectedAccount.name}`}
+                onClick={() => {
+                  const target = selectedAccount;
+                  setSelectedAccount(null);
+                  setDeleting(target);
+                }}
+              >
+                <Trash2 /> Delete
+              </button>
+            </div>
           </div>
         </div>
-      </section>
+      )}
 
       {/* Add / Edit Account Modal */}
       {accountModal !== undefined && (
@@ -375,45 +515,79 @@ export function WealthManager({
 
             {accountModal && <input type="hidden" name="id" value={accountModal.id} />}
             <input type="hidden" name="type" value={accountType} />
+            <input type="hidden" name="name" value={selectedPlatform} />
 
             <div className="wealth-seg-toggle" role="group" aria-label="Account type">
               <button
                 type="button"
                 className={accountType === "investment" ? "active" : ""}
-                onClick={() => setAccountType("investment")}
+                onClick={() => handleSelectAccountType("investment")}
               >
                 Investment
               </button>
               <button
                 type="button"
                 className={accountType === "savings" ? "active" : ""}
-                onClick={() => setAccountType("savings")}
+                onClick={() => handleSelectAccountType("savings")}
               >
                 Savings
               </button>
             </div>
 
-            <label>
-              <span>Platform / account name</span>
-              <input
-                required
-                maxLength={80}
-                name="name"
-                placeholder="e.g. Gotrade, Superbank"
-                defaultValue={accountModal?.name ?? ""}
-              />
-            </label>
+            <div className="wealth-field">
+              <span className="wealth-field-label">Platform</span>
+              <div className="wealth-dropdown" ref={dropdownRef}>
+                <button
+                  type="button"
+                  className={`wealth-dropdown-trigger${platformDropdownOpen ? " open" : ""}`}
+                  aria-haspopup="listbox"
+                  aria-expanded={platformDropdownOpen}
+                  onClick={() => setPlatformDropdownOpen((prev) => !prev)}
+                >
+                  <span className="wealth-dropdown-value">
+                    <PlatformAvatar name={selectedPlatform} type={accountType} size="sm" />
+                    <span>{selectedPlatform}</span>
+                  </span>
+                  <ChevronDown className="wealth-dropdown-chevron" />
+                </button>
+
+                {platformDropdownOpen && (
+                  <div className="wealth-dropdown-menu" role="listbox" aria-label="Select platform">
+                    {platformOptions.map((option) => {
+                      const active = option.name === selectedPlatform;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          className={`wealth-dropdown-option${active ? " active" : ""}`}
+                          onClick={() => {
+                            setSelectedPlatform(option.name);
+                            setPlatformDropdownOpen(false);
+                          }}
+                        >
+                          <span className="wealth-dropdown-value">
+                            <PlatformAvatar name={option.name} type={option.type} size="sm" />
+                            <span>{option.name}</span>
+                          </span>
+                          {active && <Check className="wealth-dropdown-check" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
 
             {!accountModal && (
               <label>
-                <span>Total capital (IDR)</span>
-                <input
-                  required
-                  min="1"
-                  step="1"
-                  type="number"
+                <span>Total capital</span>
+                <MoneyInput
                   name="capital"
-                  placeholder="e.g. 2000000"
+                  value={createCapitalInput}
+                  onChange={setCreateCapitalInput}
+                  placeholder="2.000.000"
                 />
               </label>
             )}
@@ -462,16 +636,24 @@ export function WealthManager({
               </button>
             </header>
 
-            <div className="wealth-modal-info">
-              <strong>{depositing.name}</strong>
-              <span>Current active capital: {formatCurrency(depositing.capital)}</span>
+            <div className="wealth-modal-info wealth-modal-info-row">
+              <PlatformAvatar name={depositing.name} type={depositing.type} size="sm" />
+              <div>
+                <strong>{depositing.name}</strong>
+                <span>Current active capital: {formatCurrency(depositing.capital)}</span>
+              </div>
             </div>
 
             <input type="hidden" name="id" value={depositing.id} />
 
             <label>
-              <span>Additional capital (IDR)</span>
-              <input required min="1" step="1" type="number" name="amount" placeholder="e.g. 500000" />
+              <span>Additional capital</span>
+              <MoneyInput
+                name="amount"
+                value={topupAmountInput}
+                onChange={setTopupAmountInput}
+                placeholder="500.000"
+              />
             </label>
 
             <label>
@@ -511,9 +693,12 @@ export function WealthManager({
               </button>
             </header>
 
-            <div className="wealth-modal-info">
-              <strong>{withdrawing.name}</strong>
-              <span>Active capital: {formatCurrency(withdrawing.capital)}</span>
+            <div className="wealth-modal-info wealth-modal-info-row">
+              <PlatformAvatar name={withdrawing.name} type={withdrawing.type} size="sm" />
+              <div>
+                <strong>{withdrawing.name}</strong>
+                <span>Active capital: {formatCurrency(withdrawing.capital)}</span>
+              </div>
             </div>
 
             <input type="hidden" name="id" value={withdrawing.id} />
@@ -541,31 +726,25 @@ export function WealthManager({
 
             {withdrawMode === "partial" && (
               <label>
-                <span>Capital withdrawn (IDR)</span>
-                <input
-                  required
-                  min="1"
-                  max={withdrawing.capital}
-                  step="1"
-                  type="number"
+                <span>Capital withdrawn</span>
+                <MoneyInput
                   name="capital_withdrawn"
                   value={capitalInput}
-                  onChange={(event) => setCapitalInput(event.target.value)}
+                  onChange={setCapitalInput}
+                  placeholder="1.000.000"
+                  max={withdrawing.capital}
                 />
               </label>
             )}
 
             <label>
-              <span>Amount received (IDR)</span>
-              <input
-                required
-                min="0"
-                step="1"
-                type="number"
+              <span>Amount received</span>
+              <MoneyInput
                 name="received_amount"
-                placeholder="Enter actual withdrawn amount"
                 value={receivedInput}
-                onChange={(event) => setReceivedInput(event.target.value)}
+                onChange={setReceivedInput}
+                placeholder="Enter actual withdrawn amount"
+                allowZero
               />
             </label>
 

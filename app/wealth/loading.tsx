@@ -6,7 +6,10 @@ export default function WealthLoading() {
           <div className="skeleton-line" style={{ width: 120, height: 30 }} />
           <div className="skeleton-line" style={{ width: 260, height: 14 }} />
         </div>
-        <div className="skeleton-block sk-pill" style={{ width: 136 }} />
+        <div className="sk-pills">
+          <div className="skeleton-block sk-pill" style={{ width: 108 }} />
+          <div className="skeleton-block sk-pill" style={{ width: 136 }} />
+        </div>
       </div>
 
       <section className="sk-debt-summary">
@@ -19,23 +22,14 @@ export default function WealthLoading() {
         ))}
       </section>
 
-      <section className="sk-report-split">
-        <div className="sk-list-panel">
-          <div className="skeleton-line" style={{ width: 110, height: 16, marginBottom: 6 }} />
-          {Array.from({ length: 3 }).map((_, index) => (
-            <div className="skeleton-block sk-table-row" style={{ height: 86 }} key={index} />
-          ))}
-        </div>
-
-        <div className="sk-list-panel">
-          <div className="sk-row" style={{ marginBottom: 6 }}>
-            <div className="skeleton-line" style={{ width: 90, height: 16 }} />
-            <div className="skeleton-block sk-pill" style={{ width: 180, height: 32 }} />
-          </div>
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div className="skeleton-block sk-table-row" style={{ height: 64 }} key={index} />
-          ))}
-        </div>
+      <section className="sk-debt-cards">
+        {Array.from({ length: 3 }).map((_, index) => (
+          <div
+            className="skeleton-block"
+            style={{ width: "100%", maxWidth: 380, aspectRatio: "1.586 / 1", borderRadius: 22 }}
+            key={index}
+          />
+        ))}
       </section>
     </main>
   );
