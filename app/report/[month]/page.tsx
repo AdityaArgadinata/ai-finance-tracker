@@ -1,13 +1,14 @@
 import "./report.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { computeMonthlyBudgetSummary, type BudgetStatus } from "@/lib/budget";
+import { getCategoryIcon } from "@/lib/category-icon";
 import { getBudgets, getTransactions } from "@/lib/supabase";
 import { translateCategory } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
-const colors = ["#c5ff4a", "#72d6b9", "#f4c95d", "#f28b82", "#8ea7ff", "#c79af2", "#66c7e8", "#e8e3d5", "#9cb56b", "#d98ca3"];
+const colors = ["#0EA5E9", "#B07A4F", "#6366F1", "#22C55E", "#F59E0B", "#F2555A", "#EC4899", "#14B8A6", "#8B5CF6", "#A1A1AA"];
 const currency = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 const monthKey = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit" });
 const monthLabel = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", month: "long", year: "numeric" });
@@ -64,6 +65,7 @@ export default async function ReportDetailPage({ params, searchParams }: { param
           <article className="card analytics-total income"><div><span>Income</span><small>{transactions.length} transactions this month</small></div><ArrowUpRight /><strong>{currency.format(income)}</strong></article>
           <article className="card analytics-total expense"><div><span>Expense</span><small>Monthly spending</small></div><ArrowDownRight /><strong>{currency.format(expense)}</strong></article>
         </section>
+        <div className="report-split-grid">
         <article className="card comparison-card report-budget">
           <div className="comparison-heading">
             <div><span>Budget tracking</span><h2>Budget vs actual</h2></div>
@@ -109,59 +111,54 @@ export default async function ReportDetailPage({ params, searchParams }: { param
               {budgetSummary.categories.length > 0 && (
                 <>
                   <div className="report-budget-subhead">
-                    <span>By Category</span>
-                    <h3>Category limits</h3>
+                    <h3>By category</h3>
                   </div>
-                  <div className="report-budget-grid">
-                    {budgetSummary.categories.map((item) => (
-                      <article className={`card report-budget-card ${item.status}`} key={item.kategori}>
-                        <div className="report-budget-card-head">
-                          <div>
-                            <h4>{translateCategory(item.kategori)}</h4>
-                            <small>Alert at {item.threshold}%</small>
+                  <div className="report-budget-list">
+                    {budgetSummary.categories.map((item) => {
+                      const Icon = getCategoryIcon(item.kategori);
+                      return (
+                        <Link
+                          className="report-budget-row"
+                          key={item.kategori}
+                          href={{
+                            pathname: "/transactions",
+                            query: {
+                              category: item.kategori,
+                              from: budgetSummary.fromDate,
+                              to: budgetSummary.toDate,
+                            },
+                          }}
+                        >
+                          <span className="report-budget-icon" aria-hidden="true">
+                            <Icon />
+                          </span>
+
+                          <div className="report-budget-row-main">
+                            <div className="report-budget-row-top">
+                              <strong>{translateCategory(item.kategori)}</strong>
+                              <span className={`report-budget-row-left${item.remaining < 0 ? " over" : ""}`}>
+                                {item.remaining >= 0
+                                  ? `${currency.format(item.remaining)} left`
+                                  : `Over by ${currency.format(Math.abs(item.remaining))}`}
+                              </span>
+                            </div>
+
+                            <div className="report-budget-track" aria-hidden="true">
+                              <i
+                                className={item.status}
+                                style={{ width: `${Math.min(item.percent, 100)}%` }}
+                              />
+                            </div>
+
+                            <div className="report-budget-row-bottom">
+                              <span className={`report-budget-row-meta ${item.status}`}>
+                                {currency.format(item.spent)} / {currency.format(item.limit)} · {BUDGET_STATUS_LABEL[item.status]} · {item.percent}%
+                              </span>
+                            </div>
                           </div>
-                          <span className={`report-budget-pill ${item.status}`}>
-                            {item.status === "ok" ? <CheckCircle2 /> : <AlertTriangle />}
-                            {BUDGET_STATUS_LABEL[item.status]} · {item.percent}%
-                          </span>
-                        </div>
-
-                        <div className="report-budget-card-amounts">
-                          <strong>{currency.format(item.spent)}</strong>
-                          <span>/ {currency.format(item.limit)}</span>
-                        </div>
-
-                        <div className="report-budget-track" aria-hidden="true">
-                          <i
-                            className={item.status}
-                            style={{ width: `${Math.min(item.percent, 100)}%` }}
-                          />
-                        </div>
-
-                        <div className="report-budget-card-footer">
-                          <span className={item.remaining < 0 ? "over-text" : ""}>
-                            {item.remaining >= 0
-                              ? `${currency.format(item.remaining)} left`
-                              : `Over by ${currency.format(Math.abs(item.remaining))}`}
-                          </span>
-                          <Link
-                            className="report-budget-card-link"
-                            href={{
-                              pathname: "/transactions",
-                              query: {
-                                category: item.kategori,
-                                from: budgetSummary.fromDate,
-                                to: budgetSummary.toDate,
-                              },
-                            }}
-                            aria-label={`View ${item.kategori} transactions this month`}
-                            title="View transactions"
-                          >
-                            <ArrowUpRight />
-                          </Link>
-                        </div>
-                      </article>
-                    ))}
+                        </Link>
+                      );
+                    })}
                   </div>
                 </>
               )}
@@ -176,14 +173,19 @@ export default async function ReportDetailPage({ params, searchParams }: { param
             const total = type === "expense" ? expense : income;
             return items.length > 0 && <section className={`report-category-group ${type}`} key={type} aria-label={`${type} categories`}>
               <h3>{type === "expense" ? "Expense" : "Income"}</h3>
-              <ul className="report-category-list">{items.map(([category, totals], index) => <li key={category}>
-                <i style={{ background: colors[index % colors.length] }} />
-                <div><b>{translateCategory(category)}</b><small>{currency.format(totals[type])}</small></div>
-                <em>{Math.round(totals[type] / total * 100)}%</em>
-              </li>)}</ul>
+              <ul className="report-category-list">{items.map(([category, totals], index) => {
+                const Icon = getCategoryIcon(category);
+                const color = colors[index % colors.length];
+                return <li key={category}>
+                  <span className="report-cat-icon" style={{ background: `${color}1f`, color }} aria-hidden="true"><Icon /></span>
+                  <div><b>{translateCategory(category)}</b><small>{currency.format(totals[type])}</small></div>
+                  <em>{Math.round(totals[type] / total * 100)}%</em>
+                </li>;
+              })}</ul>
             </section>;
           })}
         </article>
+        </div>
         <article className="card comparison-card">
           <div className="comparison-heading"><div><span>{transactions.length} transactions</span><h2>Transactions</h2></div></div>
           {!transactions.length ? <p className="empty-transactions">No transactions in this month.</p> : <div className="comparison-table-wrap"><table className="comparison-table">

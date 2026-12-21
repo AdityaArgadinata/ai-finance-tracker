@@ -1,0 +1,196 @@
+/* ==========================================================================
+   Per-Page Loading Skeletons — Matched to actual page layouts
+   ========================================================================== */
+
+.sk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.sk-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sk-pill {
+  height: 40px;
+  border-radius: 999px;
+}
+
+.sk-title-group {
+  display: grid;
+  gap: 8px;
+}
+
+.sk-panel {
+  padding: 20px;
+  background: var(--card);
+  border-radius: 22px;
+}
+
+/* Dashboard Skeleton */
+.sk-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+  gap: 38px;
+  align-items: start;
+}
+
+.sk-dash-left {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.sk-dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 36px;
+}
+
+.sk-dash-kpi {
+  display: grid;
+  gap: 8px;
+}
+
+.sk-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sk-cal-cell {
+  height: 44px;
+  border-radius: 10px;
+}
+
+.sk-dash-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.sk-donut {
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+}
+
+.sk-list-panel {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--card);
+  border-radius: 22px;
+}
+
+.sk-list-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.sk-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+/* Transactions & Report Table Skeleton */
+.sk-table-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--card);
+  border-radius: 24px;
+}
+
+.sk-table-row {
+  height: 56px;
+  border-radius: 14px;
+}
+
+/* Debt Skeleton */
+.sk-debt-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sk-debt-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Budget Skeleton */
+.sk-budget-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.75fr);
+  gap: 32px;
+  align-items: start;
+}
+
+/* Report Detail Split Skeleton */
+.sk-report-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sk-report-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Account Skeleton */
+.sk-account-top {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 14px;
+}
+
+@media (max-width: 1080px) {
+  .sk-dash-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .sk-budget-top,
+  .sk-report-split,
+  .sk-debt-cards,
+  .sk-account-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .sk-dash-kpis,
+  .sk-debt-summary,
+  .sk-report-totals {
+    grid-template-columns: 1fr;
+  }
+
+  .sk-cal-cell {
+    height: 36px;
+  }
+}

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { OVERALL_AUTO_BUDGET_KEY, OVERALL_BUDGET_KEY } from "@/lib/budget";
 import { createAuthClient } from "@/lib/supabase-auth";
 
-const BUDGET_PATHS = ["/", "/budget", "/transactions", "/analytics", "/report"] as const;
+const BUDGET_PATHS = ["/", "/budget", "/transactions", "/report"] as const;
 
 function refreshBudgetPaths() {
   for (const path of BUDGET_PATHS) {

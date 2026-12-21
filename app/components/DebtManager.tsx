@@ -23,15 +23,10 @@ import {
   toggleDebtStatus,
   updateDebt,
 } from "@/app/actions/debts";
-import { TransactionsSubnav } from "@/app/components/TransactionsSubnav";
+import { DatePicker } from "@/app/components/DatePicker";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import type { DebtDirection, DebtItemView, DebtSummary } from "@/lib/debt";
-
-const currency = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0,
-});
+import { formatCurrency } from "@/lib/utils";
 
 const dueDateFmt = new Intl.DateTimeFormat("en-US", {
   timeZone: "Asia/Jakarta",
@@ -115,15 +110,13 @@ export function DebtManager({
     <>
       <section className="page-heading">
         <div>
-          <span>Transactions</span>
+          <span>Expanse</span>
           <h1>Debt</h1>
         </div>
         <button className="add-transaction" onClick={() => openAddModal("payable")}>
           <Plus /> Add debt
         </button>
       </section>
-
-      <TransactionsSubnav active="debt" />
 
       {missingTable && (
         <div className="debt-notice error" role="alert">
@@ -150,7 +143,7 @@ export function DebtManager({
               <ArrowUpRight />
             </i>
           </div>
-          <strong className="payable">{currency.format(summary.totalPayableOpen)}</strong>
+          <strong className="payable">{formatCurrency(summary.totalPayableOpen)}</strong>
           <small>
             {summary.payableOpenCount === 0
               ? "No active debts"
@@ -165,7 +158,7 @@ export function DebtManager({
               <ArrowDownLeft />
             </i>
           </div>
-          <strong className="receivable">{currency.format(summary.totalReceivableOpen)}</strong>
+          <strong className="receivable">{formatCurrency(summary.totalReceivableOpen)}</strong>
           <small>
             {summary.receivableOpenCount === 0
               ? "Nobody owes you"
@@ -182,7 +175,7 @@ export function DebtManager({
           </div>
           <strong className={summary.netPosition >= 0 ? "receivable" : "payable"}>
             {summary.netPosition > 0 ? "+ " : summary.netPosition < 0 ? "− " : ""}
-            {currency.format(Math.abs(summary.netPosition))}
+            {formatCurrency(Math.abs(summary.netPosition))}
           </strong>
           <small>
             {summary.overdueCount > 0
@@ -283,10 +276,10 @@ export function DebtManager({
 
                     <div className="debt-card-amount">
                       <strong className={isPaid ? "paid" : item.direction}>
-                        {currency.format(isPaid ? item.amount : item.remaining)}
+                        {formatCurrency(isPaid ? item.amount : item.remaining)}
                       </strong>
                       {!isPaid && item.paid_amount > 0 && (
-                        <small>of {currency.format(item.amount)}</small>
+                        <small>of {formatCurrency(item.amount)}</small>
                       )}
                     </div>
                   </div>
@@ -300,7 +293,7 @@ export function DebtManager({
                         />
                       </div>
                       <div className="debt-progress-meta">
-                        <span>Paid {currency.format(item.paid_amount)}</span>
+                        <span>Paid {formatCurrency(item.paid_amount)}</span>
                         <span>{item.progressPercent}%</span>
                       </div>
                     </div>
@@ -468,7 +461,15 @@ export function DebtManager({
 
             <label>
               <span>Due date (optional)</span>
-              <input type="date" name="due_date" defaultValue={editing?.due_date ?? ""} />
+              <DatePicker
+                key={editing ? `due-${editing.id}` : "due-new"}
+                name="due_date"
+                defaultValue={editing?.due_date ?? ""}
+                placeholder="No due date"
+                clearable
+                variant="modal"
+                ariaLabel="Due date"
+              />
             </label>
 
             <label>
@@ -523,7 +524,7 @@ export function DebtManager({
               <strong>{paying.person}</strong>
               <span>
                 {paying.direction === "payable" ? "I owe" : "Owed to me"} · Remaining{" "}
-                {currency.format(paying.remaining)}
+                {formatCurrency(paying.remaining)}
               </span>
             </div>
 
@@ -582,7 +583,7 @@ export function DebtManager({
               <strong>{deleting.person}</strong>
               <span>
                 {deleting.direction === "payable" ? "I owe" : "Owed to me"} ·{" "}
-                {currency.format(deleting.amount)}
+                {formatCurrency(deleting.amount)}
               </span>
               This action cannot be undone.
             </p>

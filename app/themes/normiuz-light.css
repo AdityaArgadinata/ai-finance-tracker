@@ -1,0 +1,2216 @@
+/* ==========================================================================
+   Normiuz Light — Full Design System Theme matching Oyenza (oyenza.app)
+
+   Exact Oyenza Light Tokens:
+     Canvas (bg/section) : #FFFFFF      Panel (cards)    : #F5F5F7
+     Elevated / Hover    : #EAEAED      Tab Active       : #EFEFF2
+     Hairline Border     : #E3E3E7      Progress Track   : #ECECEF
+     Text Primary        : #171717      Text Secondary   : #6B6B70
+     Text Tertiary       : #A1A1A6      Primary / OnPri  : #171717 / #FFFFFF
+     Income              : #1E9E4A      Income Soft      : rgba(30, 158, 74, 0.10)
+     Expense / Danger    : #E5484D      Expense Soft     : rgba(229, 72, 77, 0.10)
+     Warning             : #C27A0E      Warning Soft     : rgba(232, 163, 61, 0.16)
+     Chart / Info        : #6C63F0      Chart Soft       : rgba(108, 99, 240, 0.14)
+     Glass Bar           : rgba(250, 250, 252, 0.78) + blur(20px) saturate(180%)
+     Glass Control       : rgba(255, 255, 255, 0.86) + blur(20px) saturate(180%)
+     Radii               : panel 24px | control 14px | tile 14px | pill 999px
+     Typography          : SF Pro / Apple System, Semibold 600 headings, tabular-nums
+   ========================================================================== */
+
+html[data-theme="normiuz-light"] {
+  --color-page: #ffffff;
+  --color-dock: rgba(250, 250, 252, 0.78);
+  --color-topbar-border: rgba(0, 0, 0, 0.07);
+  --color-bg: #ffffff;
+  --color-card: #f5f5f7;
+  --color-card-soft: #ffffff;
+  --color-line: #e3e3e7;
+  --color-accent: #171717;
+  --color-accent-rgb: 23, 23, 23;
+  --color-text: #171717;
+  --color-muted: #6b6b70;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --card-radius: 24px;
+  --card-border: 1px solid transparent;
+  --card-padding: 18px;
+  --card-shadow: none;
+
+  --oy-bg: #ffffff;
+  --oy-panel: #f5f5f7;
+  --oy-elevated: #eaeaed;
+  --oy-tab-active: #efeff2;
+  --oy-border: #e3e3e7;
+  --oy-track: #ececef;
+  --oy-text: #171717;
+  --oy-text-secondary: #6b6b70;
+  --oy-text-tertiary: #a1a1a6;
+  --oy-income: #1e9e4a;
+  --oy-income-soft: rgba(30, 158, 74, 0.1);
+  --oy-expense: #e5484d;
+  --oy-expense-soft: rgba(229, 72, 77, 0.1);
+  --oy-warning: #c27a0e;
+  --oy-warning-soft: rgba(232, 163, 61, 0.16);
+  --oy-chart: #6c63f0;
+  --oy-chart-soft: rgba(108, 99, 240, 0.14);
+  --oy-overlay: rgba(0, 0, 0, 0.32);
+  --oy-r-panel: 24px;
+  --oy-r-control: 14px;
+  --oy-r-tile: 14px;
+  color-scheme: light;
+}
+
+/* ── Global Typography & Layout Rhythm ────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] body {
+  background: var(--oy-bg);
+  color: var(--oy-text);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+html[data-theme="normiuz-light"] strong,
+html[data-theme="normiuz-light"] b,
+html[data-theme="normiuz-light"] td,
+html[data-theme="normiuz-light"] dd {
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="normiuz-light"] .shell {
+  font-size: 14px;
+}
+
+html[data-theme="normiuz-light"] .welcome {
+  padding: 28px 0 18px;
+}
+
+html[data-theme="normiuz-light"] .welcome h1 {
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .welcome span {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .page-heading {
+  padding: 28px 0 18px;
+}
+
+html[data-theme="normiuz-light"] .page-heading span {
+  color: var(--oy-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .page-heading h1 {
+  margin-top: 2px;
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+
+html[data-theme="normiuz-light"] .page-heading p {
+  font-size: 14px;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .card {
+  background: var(--oy-panel);
+  border: 1px solid transparent;
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+  padding: 18px;
+}
+
+html[data-theme="normiuz-light"] .card h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+html[data-theme="normiuz-light"] .card::after,
+html[data-theme="normiuz-light"] .cashflow-card::after {
+  display: none;
+}
+
+html[data-theme="normiuz-light"] .dashboard-grid {
+  gap: 12px;
+}
+
+/* ── Liquid-Glass Topbar, Nav & Floating Mobile Dock ──────────────────────── */
+
+html[data-theme="normiuz-light"] .topbar {
+  padding-top: 14px;
+  padding-bottom: 12px;
+  background: rgba(250, 250, 252, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+html[data-theme="normiuz-light"] .brand {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .nav {
+  gap: 3px;
+  padding: 4px;
+  background: var(--oy-panel);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 999px;
+}
+
+html[data-theme="normiuz-light"] .nav a {
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--oy-text-secondary);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+html[data-theme="normiuz-light"] .nav a:hover {
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .nav .active {
+  background: var(--oy-bg);
+  color: var(--oy-text);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="normiuz-light"] .actions button,
+html[data-theme="normiuz-light"] .profile-menu > summary,
+html[data-theme="normiuz-light"] .notification-menu > summary,
+html[data-theme="normiuz-light"] .mobile-nav > summary {
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--oy-text);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+html[data-theme="normiuz-light"] .profile-menu[open] > summary,
+html[data-theme="normiuz-light"] .notification-menu[open] > summary,
+html[data-theme="normiuz-light"] .mobile-nav[open] > summary {
+  color: #ffffff;
+  background: var(--oy-text);
+  border-color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .mobile-dock {
+  padding: 5px;
+  background-color: rgba(250, 250, 252, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+}
+
+html[data-theme="normiuz-light"] .mobile-dock a {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .mobile-dock a.active {
+  color: var(--oy-text);
+  background: var(--oy-tab-active);
+}
+
+/* ── Popovers, Notifications & Backdrop ───────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .profile-menu[open]::before,
+html[data-theme="normiuz-light"] .notification-menu[open]::before,
+html[data-theme="normiuz-light"] .mobile-nav[open]::before {
+  background: rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html[data-theme="normiuz-light"] .profile-popover,
+html[data-theme="normiuz-light"] .mobile-links {
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+}
+
+html[data-theme="normiuz-light"] .profile-identity,
+html[data-theme="normiuz-light"] .notification-head {
+  padding: 14px;
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .profile-identity > span {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .profile-identity small,
+html[data-theme="normiuz-light"] .profile-identity p,
+html[data-theme="normiuz-light"] .notification-head span {
+  color: var(--oy-text-secondary);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+
+html[data-theme="normiuz-light"] .notification-head em {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .notification-head em.exceeded {
+  color: #ffffff;
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .profile-popover > a,
+html[data-theme="normiuz-light"] .notification-manage {
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border-radius: var(--oy-r-control);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .profile-popover > a:hover,
+html[data-theme="normiuz-light"] .notification-manage:hover {
+  background: var(--oy-elevated);
+}
+
+html[data-theme="normiuz-light"] .profile-popover form button {
+  color: var(--oy-expense);
+  border-radius: var(--oy-r-control);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .profile-popover form button:hover {
+  background: var(--oy-expense-soft);
+}
+
+html[data-theme="normiuz-light"] .notification-badge {
+  background: var(--oy-chart);
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+html[data-theme="normiuz-light"] .notification-badge.exceeded {
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .notification-menu[open] .notification-badge {
+  box-shadow: 0 0 0 2px var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .notification-item {
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .notification-item:hover {
+  background: var(--oy-elevated);
+}
+
+html[data-theme="normiuz-light"] .notification-empty svg {
+  color: var(--oy-text);
+  background: var(--oy-panel);
+}
+
+html[data-theme="normiuz-light"] .notification-pill.warning {
+  color: var(--oy-warning);
+  background: var(--oy-warning-soft);
+}
+
+html[data-theme="normiuz-light"] .notification-pill.exceeded {
+  color: var(--oy-expense);
+  background: var(--oy-expense-soft);
+}
+
+/* ── Period Segmented Control ─────────────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .period-filter {
+  padding: 8px 10px;
+  margin-bottom: 14px;
+  background: var(--oy-panel);
+  border: 1px solid transparent;
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .period-range > i {
+  width: 36px;
+  height: 36px;
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border-radius: var(--oy-r-tile);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+html[data-theme="normiuz-light"] .period-range span {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .period-range strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .period-filter nav {
+  padding: 4px;
+  background: var(--oy-elevated);
+  border: 0;
+  border-radius: 999px;
+}
+
+html[data-theme="normiuz-light"] .period-filter a {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .period-filter a:hover {
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .period-filter a.active {
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  font-weight: 600;
+}
+
+/* ── Dashboard Cards, Charts & Recent Activity ────────────────────────────── */
+
+html[data-theme="normiuz-light"] .balance-card > .all-time-label {
+  color: var(--oy-text-secondary);
+  font-size: 13px;
+}
+
+html[data-theme="normiuz-light"] .balance-card > strong,
+html[data-theme="normiuz-light"] .lime-spend > strong {
+  font-size: clamp(26px, 2.5vw, 34px);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .balance-change {
+  display: inline-flex;
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--oy-income-soft);
+  color: var(--oy-income);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .balance-change span {
+  color: var(--oy-text-secondary);
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .cashflow-total strong {
+  color: var(--oy-text);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .income-dot {
+  background: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .expense-dot {
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .income-bar {
+  background: var(--oy-income);
+  box-shadow: none;
+  border-radius: 6px 6px 2px 2px;
+}
+
+html[data-theme="normiuz-light"] .expense-bar {
+  background: var(--oy-expense);
+  opacity: 0.78;
+  border-radius: 6px 6px 2px 2px;
+}
+
+html[data-theme="normiuz-light"] .chart-tooltip {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--oy-text);
+  border: 1px solid var(--oy-border);
+  border-radius: var(--oy-r-control);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Period Spend Card — Oyenza Flat Panel instead of Neon Block */
+html[data-theme="normiuz-light"] .lime-spend {
+  padding: 18px;
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border: 1px solid transparent;
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .lime-spend h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .lime-spend > .muted {
+  color: var(--oy-text-secondary);
+  font-size: 13px;
+}
+
+html[data-theme="normiuz-light"] .lime-spend > .balance-change {
+  background: var(--oy-expense-soft);
+  color: var(--oy-expense) !important;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .lime-spend > .balance-change svg {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .lime-spend > .balance-change span {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .spend-insight {
+  margin-top: auto;
+  padding: 12px;
+  border-top: 0;
+  border-radius: var(--oy-r-tile);
+  background: var(--oy-bg);
+}
+
+html[data-theme="normiuz-light"] .spend-insight > span {
+  color: var(--oy-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .spend-insight b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .spend-insight small {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+}
+
+/* Category Pie & Legend Tiles */
+html[data-theme="normiuz-light"] .category-card li {
+  border-bottom-color: var(--oy-border);
+}
+
+html[data-theme="normiuz-light"] .category-chart-legend {
+  gap: 6px;
+}
+
+html[data-theme="normiuz-light"] .category-chart-legend > a {
+  padding: 10px 12px;
+  background: var(--oy-bg);
+  border-radius: var(--oy-r-tile);
+  transition: background 0.15s ease;
+}
+
+html[data-theme="normiuz-light"] .category-chart-legend > a:hover {
+  background: var(--oy-elevated);
+}
+
+html[data-theme="normiuz-light"] .category-chart-legend b {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .category-chart-legend small {
+  font-size: 12px;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .category-chart-legend em,
+html[data-theme="normiuz-light"] .category-pie-tooltip em {
+  color: var(--oy-text);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+html[data-theme="normiuz-light"] .category-pie {
+  filter: none;
+}
+
+html[data-theme="normiuz-light"] .category-pie-tooltip {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--oy-border);
+  border-radius: var(--oy-r-control);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Activity Card */
+html[data-theme="normiuz-light"] .activity-head > span {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .activity-head button {
+  width: 36px;
+  height: 36px;
+  background: var(--oy-bg);
+  color: var(--oy-text);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .round-icon {
+  background: var(--oy-panel);
+  color: var(--oy-text);
+  border: 0;
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .transaction-list > div {
+  background: var(--oy-bg);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .activity-card .transaction-list b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .activity-card .transaction-list small {
+  font-size: 12px;
+}
+
+html[data-theme="normiuz-light"] .activity-card .transaction-list strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .transaction-list strong {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .transaction-list .income {
+  color: var(--oy-income);
+}
+
+/* ── Dashboard Budget Widget ──────────────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .budget-widget-head span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .budget-widget-head h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .budget-widget-link {
+  background: var(--oy-bg);
+  border: 1px solid var(--oy-border);
+  border-radius: 999px;
+  color: var(--oy-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .budget-widget-link:hover {
+  color: #ffffff;
+  background: var(--oy-text);
+  border-color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-empty,
+html[data-theme="normiuz-light"] .budget-widget-overall,
+html[data-theme="normiuz-light"] .budget-widget-item {
+  background: var(--oy-bg);
+  border: 1px solid transparent;
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-item:hover {
+  background: var(--oy-elevated);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-cta {
+  color: #ffffff;
+  background: var(--oy-text);
+  border-radius: var(--oy-r-control);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-track {
+  height: 7px;
+  background: var(--oy-track);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-fill.ok {
+  background: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-fill.warning {
+  background: var(--oy-warning);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-fill.exceeded {
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-item-top em.ok {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-item-top em.warning {
+  color: var(--oy-warning);
+}
+
+html[data-theme="normiuz-light"] .budget-widget-item-top em.exceeded {
+  color: var(--oy-expense);
+}
+
+/* ── Comparison & Report Tables ───────────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .comparison-card {
+  background: var(--oy-panel);
+  border-radius: var(--oy-r-panel);
+  padding: 0;
+}
+
+html[data-theme="normiuz-light"] .comparison-heading {
+  min-height: 70px;
+  padding: 18px 20px;
+}
+
+html[data-theme="normiuz-light"] .comparison-heading span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .comparison-heading h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .comparison-heading > svg {
+  width: 38px;
+  height: 38px;
+  padding: 10px;
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .comparison-table-wrap {
+  margin: 0 12px 12px;
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: 16px;
+}
+
+html[data-theme="normiuz-light"] .comparison-table thead {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .comparison-table thead th {
+  font-weight: 600;
+  padding: 14px 18px;
+}
+
+html[data-theme="normiuz-light"] .comparison-table th,
+html[data-theme="normiuz-light"] .comparison-table td {
+  height: 58px;
+  padding: 12px 18px;
+  border-bottom-color: var(--oy-border);
+}
+
+html[data-theme="normiuz-light"] .comparison-table tbody td {
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .comparison-table thead small {
+  color: var(--oy-text-tertiary);
+  font-size: 11px;
+}
+
+html[data-theme="normiuz-light"] .comparison-table .positive {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .comparison-table .negative {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .comparison-table .warning {
+  color: var(--oy-warning);
+}
+
+html[data-theme="normiuz-light"] .comparison-table td:last-child span {
+  background: var(--oy-panel);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .report-row:hover,
+html[data-theme="normiuz-light"] .report-row:focus-within {
+  background: var(--oy-panel);
+}
+
+/* ── Transactions Subnav, Card, Table & Modals ────────────────────────────── */
+
+html[data-theme="normiuz-light"] .transactions-subnav {
+  padding: 4px;
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: 999px;
+}
+
+html[data-theme="normiuz-light"] .transactions-subnav a {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .transactions-subnav a:hover {
+  color: var(--oy-text);
+  background: transparent;
+}
+
+html[data-theme="normiuz-light"] .transactions-subnav a.active {
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="normiuz-light"] .add-transaction {
+  min-height: 44px;
+  padding: 0 16px;
+  gap: 8px;
+  color: #ffffff;
+  background: var(--oy-text);
+  border: 0;
+  border-radius: var(--oy-r-control);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .add-transaction:hover {
+  background: #2c2c2e;
+}
+
+html[data-theme="normiuz-light"] .add-transaction svg {
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  color: #ffffff;
+  background: transparent;
+  border-radius: 0;
+}
+
+html[data-theme="normiuz-light"] .transactions-card {
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+  padding: 12px;
+}
+
+html[data-theme="normiuz-light"] .transactions-toolbar {
+  padding: 6px 6px 14px;
+  border-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] .excel-actions button,
+html[data-theme="normiuz-light"] .filter-toggle {
+  min-height: 40px;
+  padding: 0 14px;
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: var(--oy-r-control);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .excel-actions button:hover,
+html[data-theme="normiuz-light"] .filter-toggle:hover {
+  background: var(--oy-elevated);
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .filter-toggle.active {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .import-notice {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .import-notice.error {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .table-filters {
+  margin-bottom: 10px;
+  padding: 14px;
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: 16px;
+}
+
+html[data-theme="normiuz-light"] .table-filters label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .table-filters input,
+html[data-theme="normiuz-light"] .table-filters select {
+  height: 44px;
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-control);
+  color-scheme: light;
+}
+
+html[data-theme="normiuz-light"] .clear-filters {
+  height: 44px;
+  color: #ffffff;
+  background: var(--oy-text);
+  border-radius: var(--oy-r-control);
+}
+
+html[data-theme="normiuz-light"] .transactions-head {
+  padding: 10px 16px;
+  border-bottom: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .transaction-row {
+  min-height: 60px;
+  margin-bottom: 6px;
+  padding: 12px 16px;
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .transaction-row:last-of-type {
+  margin-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] .transaction-row .income {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .transaction-row .expense {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .type {
+  padding: 4px 10px;
+  background: var(--oy-panel);
+  color: var(--oy-text-secondary);
+  border: 0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .transaction-actions button {
+  width: 34px;
+  height: 34px;
+  color: var(--oy-text-secondary);
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: 10px;
+}
+
+html[data-theme="normiuz-light"] .transaction-actions button:hover {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .transaction-actions > button:last-child:hover {
+  color: #ffffff;
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .table-pagination {
+  margin-top: 10px;
+  min-height: 54px;
+  padding: 10px 6px 4px;
+  background: transparent;
+  border-top: 0;
+}
+
+html[data-theme="normiuz-light"] .pagination-controls {
+  background: var(--oy-bg);
+  border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+html[data-theme="normiuz-light"] .pagination-controls strong i {
+  color: var(--oy-text-tertiary);
+}
+
+html[data-theme="normiuz-light"] .table-pagination button,
+html[data-theme="normiuz-light"] .report-pagination .pagination-controls > a {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .report-pagination .pagination-controls > a:hover {
+  background: #2c2c2e;
+}
+
+html[data-theme="normiuz-light"] .table-pagination button:disabled,
+html[data-theme="normiuz-light"] .report-pagination .disabled {
+  color: var(--oy-text-tertiary);
+  background: var(--oy-track);
+}
+
+/* Modals — Oyenza Sheet Style */
+html[data-theme="normiuz-light"] .transaction-modal {
+  background: var(--oy-overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html[data-theme="normiuz-light"] .transaction-modal > form {
+  padding: 24px;
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: var(--oy-r-panel);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme="normiuz-light"] .transaction-modal h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal header button {
+  color: var(--oy-text-secondary);
+  background: var(--oy-panel);
+  border: 0;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal header button:hover {
+  color: var(--oy-text);
+  background: var(--oy-elevated);
+}
+
+html[data-theme="normiuz-light"] .transaction-modal label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .transaction-modal input,
+html[data-theme="normiuz-light"] .transaction-modal select {
+  height: 50px;
+  padding: 0 14px;
+  font-size: 15px;
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border: 1px solid transparent;
+  border-radius: var(--oy-r-control);
+  color-scheme: light;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal input:focus,
+html[data-theme="normiuz-light"] .transaction-modal select:focus {
+  background: var(--oy-bg);
+  border-color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .transaction-modal-actions button {
+  min-height: 48px;
+  border-radius: var(--oy-r-control);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border: 0;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal-actions button:first-child:hover {
+  background: var(--oy-elevated);
+}
+
+html[data-theme="normiuz-light"] .transaction-modal-actions button:last-child {
+  color: #ffffff;
+  background: var(--oy-text);
+  border: 0;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal-actions button:last-child:hover {
+  background: #2c2c2e;
+}
+
+html[data-theme="normiuz-light"] .delete-transaction-modal > p {
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-tile);
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .delete-transaction-modal > p strong {
+  color: var(--oy-text);
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .delete-transaction-modal > p span {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .delete-transaction-modal .transaction-modal-actions button:last-child {
+  color: #ffffff;
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .delete-transaction-modal .transaction-modal-actions button:last-child:hover {
+  background: #cf363b;
+}
+
+/* ── Debt Page ────────────────────────────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .debt-notice {
+  border-radius: var(--oy-r-control);
+  background: var(--oy-income-soft);
+  border: 0;
+  color: #146c32;
+}
+
+html[data-theme="normiuz-light"] .debt-notice.error {
+  background: var(--oy-expense-soft);
+  border: 0;
+  color: #b42328;
+}
+
+html[data-theme="normiuz-light"] .debt-summary-grid {
+  gap: 12px;
+}
+
+html[data-theme="normiuz-light"] .debt-summary-card,
+html[data-theme="normiuz-light"] .debt-board {
+  padding: 18px;
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .debt-summary-head span {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .debt-summary-icon {
+  background: var(--oy-bg);
+  color: var(--oy-text);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .debt-summary-icon.payable {
+  background: var(--oy-expense-soft);
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .debt-summary-icon.receivable {
+  background: var(--oy-income-soft);
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .debt-summary-card strong {
+  font-weight: 650;
+}
+
+html[data-theme="normiuz-light"] .debt-summary-card strong.payable,
+html[data-theme="normiuz-light"] .debt-card-amount strong.payable {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .debt-summary-card strong.receivable,
+html[data-theme="normiuz-light"] .debt-card-amount strong.receivable {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .debt-pill-group {
+  background: var(--oy-elevated);
+  border: 0;
+}
+
+html[data-theme="normiuz-light"] .debt-pill-group button {
+  color: var(--oy-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .debt-pill-group button:hover {
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .debt-pill-group button.active {
+  background: var(--oy-bg);
+  color: var(--oy-text);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="normiuz-light"] .debt-search input {
+  height: 42px;
+  background: var(--oy-bg);
+  border: 0;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .debt-card {
+  padding: 16px;
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: 18px;
+}
+
+html[data-theme="normiuz-light"] .debt-card:hover {
+  background: #fafafa;
+}
+
+html[data-theme="normiuz-light"] .debt-card-identity h3,
+html[data-theme="normiuz-light"] .debt-empty strong,
+html[data-theme="normiuz-light"] .debt-modal-meta strong {
+  color: var(--oy-text);
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .debt-direction-pill.payable {
+  background: var(--oy-expense-soft);
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .debt-direction-pill.receivable {
+  background: var(--oy-income-soft);
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .debt-status-pill {
+  background: var(--oy-panel);
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .debt-status-pill.paid {
+  background: var(--oy-income-soft);
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .debt-status-pill.overdue {
+  background: var(--oy-expense-soft);
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .debt-status-pill.due-soon {
+  background: var(--oy-warning-soft);
+  color: var(--oy-warning);
+}
+
+html[data-theme="normiuz-light"] .debt-progress-track {
+  background: var(--oy-track);
+}
+
+html[data-theme="normiuz-light"] .debt-progress-bar.payable {
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .debt-progress-bar.receivable {
+  background: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .debt-card-footer {
+  border-top-color: var(--oy-border);
+}
+
+html[data-theme="normiuz-light"] .debt-action-btn,
+html[data-theme="normiuz-light"] .debt-icon-btn {
+  background: var(--oy-panel);
+  border: 0;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .debt-action-btn:hover,
+html[data-theme="normiuz-light"] .debt-icon-btn:hover {
+  background: var(--oy-elevated);
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .debt-action-btn.primary {
+  background: var(--oy-text);
+  color: #ffffff;
+}
+
+html[data-theme="normiuz-light"] .debt-action-btn.primary:hover {
+  background: #2c2c2e;
+  color: #ffffff;
+}
+
+html[data-theme="normiuz-light"] .debt-icon-btn.danger:hover {
+  color: var(--oy-expense);
+  background: var(--oy-expense-soft);
+}
+
+html[data-theme="normiuz-light"] .debt-direction-toggle button {
+  background: var(--oy-panel);
+  border: 1.5px solid transparent;
+  border-radius: var(--oy-r-control);
+}
+
+html[data-theme="normiuz-light"] .debt-direction-toggle button strong {
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .debt-direction-toggle button.active.payable {
+  background: var(--oy-expense-soft);
+  border-color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .debt-direction-toggle button.active.payable strong {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .debt-direction-toggle button.active.receivable {
+  background: var(--oy-income-soft);
+  border-color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .debt-direction-toggle button.active.receivable strong {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .debt-modal-meta {
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-tile);
+}
+
+/* ── Budget Page ──────────────────────────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .budget-overview,
+html[data-theme="normiuz-light"] .budget-grid {
+  gap: 12px;
+}
+
+/* Budget Hero — Clean Oyenza Panel with White Nested Metrics */
+html[data-theme="normiuz-light"] .budget-hero {
+  padding: 20px;
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .budget-hero-head span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .budget-hero-head h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .budget-hero-amounts span,
+html[data-theme="normiuz-light"] .budget-hero-metrics span,
+html[data-theme="normiuz-light"] .budget-hero-metrics small,
+html[data-theme="normiuz-light"] .budget-hero-empty p {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .budget-hero-actions button {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .budget-hero-actions button:hover {
+  background: #2c2c2e;
+}
+
+html[data-theme="normiuz-light"] .budget-progress-track,
+html[data-theme="normiuz-light"] .budget-progress-track.hero-track {
+  background: var(--oy-track);
+}
+
+html[data-theme="normiuz-light"] .budget-progress-fill.ok,
+html[data-theme="normiuz-light"] .hero-track .budget-progress-fill.ok {
+  background: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .budget-progress-fill.warning,
+html[data-theme="normiuz-light"] .hero-track .budget-progress-fill.warning {
+  background: var(--oy-warning);
+}
+
+html[data-theme="normiuz-light"] .budget-progress-fill.exceeded,
+html[data-theme="normiuz-light"] .hero-track .budget-progress-fill.exceeded {
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .budget-hero-metrics {
+  border-top: 0;
+  padding-top: 16px;
+  gap: 10px;
+}
+
+html[data-theme="normiuz-light"] .budget-hero-metrics > div {
+  padding: 12px;
+  background: var(--oy-bg);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .budget-hero-metrics span {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .budget-mode-badge {
+  color: var(--oy-text);
+  background: var(--oy-bg);
+}
+
+html[data-theme="normiuz-light"] .budget-summary-card {
+  padding: 20px;
+}
+
+html[data-theme="normiuz-light"] .budget-summary-head span,
+html[data-theme="normiuz-light"] .budget-section-head span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .budget-summary-head h2,
+html[data-theme="normiuz-light"] .budget-section-head h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .budget-summary-head > svg,
+html[data-theme="normiuz-light"] .budget-empty-card > svg {
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .budget-summary-stats dd.has-alerts,
+html[data-theme="normiuz-light"] .budget-item-footer > span.over-text,
+html[data-theme="normiuz-light"] .budget-modal-error {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .budget-reset-note svg {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .budget-quick-chips button,
+html[data-theme="normiuz-light"] .budget-empty-chips button {
+  background: var(--oy-panel);
+  border: 0;
+  color: var(--oy-text);
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .budget-quick-chips button:hover,
+html[data-theme="normiuz-light"] .budget-empty-chips button:hover {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .budget-item-head h3 {
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .budget-status-pill.ok {
+  color: var(--oy-income);
+  background: var(--oy-income-soft);
+}
+
+html[data-theme="normiuz-light"] .budget-status-pill.warning {
+  color: var(--oy-warning);
+  background: var(--oy-warning-soft);
+}
+
+html[data-theme="normiuz-light"] .budget-status-pill.exceeded {
+  color: var(--oy-expense);
+  background: var(--oy-expense-soft);
+}
+
+html[data-theme="normiuz-light"] .budget-item-actions a,
+html[data-theme="normiuz-light"] .budget-item-actions button {
+  color: var(--oy-text-secondary);
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: 10px;
+}
+
+html[data-theme="normiuz-light"] .budget-item-actions a:hover,
+html[data-theme="normiuz-light"] .budget-item-actions button:hover {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .budget-item-actions button:last-child:hover {
+  color: #ffffff;
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .budget-mode-field > span {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .budget-mode-toggle {
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: 999px;
+}
+
+html[data-theme="normiuz-light"] .budget-mode-toggle button {
+  border-radius: 999px;
+}
+
+html[data-theme="normiuz-light"] .budget-mode-toggle button:hover {
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .budget-mode-toggle button.active {
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="normiuz-light"] .budget-auto-preview {
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .budget-auto-preview strong {
+  color: var(--oy-text);
+}
+
+/* ── Analytics Page ───────────────────────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .analytics-period-seg,
+html[data-theme="normiuz-light"] .analytics-range-chip {
+  background: #f5f5f7;
+  border: 0;
+  color: #171717;
+}
+
+html[data-theme="normiuz-light"] .analytics-period-seg a.active {
+  color: #171717;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="normiuz-light"] .analytics-stack,
+html[data-theme="normiuz-light"] .analytics-flow-row,
+html[data-theme="normiuz-light"] .analytics-categories-row,
+html[data-theme="normiuz-light"] .analytics-behavior-row {
+  gap: 20px;
+}
+
+html[data-theme="normiuz-light"] .analytics-kicker {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .analytics-card-head h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .analytics-pill-link {
+  background: var(--oy-bg);
+  border: 0;
+  color: var(--oy-text);
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .analytics-pill-link:hover {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .analytics-kpi-head span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .analytics-kpi-head i {
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .analytics-kpi-card strong {
+  font-weight: 650;
+}
+
+html[data-theme="normiuz-light"] .analytics-kpi-card strong.positive {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .analytics-kpi-card strong.negative {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .analytics-delta.good,
+html[data-theme="normiuz-light"] .analytics-insight-tag.positive {
+  color: var(--oy-income);
+  background: var(--oy-income-soft);
+}
+
+html[data-theme="normiuz-light"] .analytics-delta.warn,
+html[data-theme="normiuz-light"] .analytics-insight-tag.warning {
+  color: var(--oy-warning);
+  background: var(--oy-warning-soft);
+}
+
+html[data-theme="normiuz-light"] .analytics-delta.bad,
+html[data-theme="normiuz-light"] .analytics-insight-tag.exceeded {
+  color: var(--oy-expense);
+  background: var(--oy-expense-soft);
+}
+
+html[data-theme="normiuz-light"] .analytics-delta.neutral,
+html[data-theme="normiuz-light"] .analytics-insight-tag.neutral {
+  color: var(--oy-text-secondary);
+  background: var(--oy-elevated);
+}
+
+html[data-theme="normiuz-light"] .analytics-insight-card {
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .analytics-insight-card h3 {
+  font-weight: 600;
+}
+
+/* Analytics Compare Card — Oyenza Flat Panel + Crisp White Rows */
+html[data-theme="normiuz-light"] .analytics-compare-card,
+html[data-theme="normiuz-light"] .analytics-compare {
+  padding: 20px;
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .analytics-compare-card > span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .analytics-compare-card h2 {
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+html[data-theme="normiuz-light"] .analytics-compare-card > p {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .analytics-compare-list {
+  gap: 6px;
+}
+
+html[data-theme="normiuz-light"] .analytics-compare-list > div {
+  padding: 11px 14px;
+  border-top: 0;
+  background: var(--oy-bg);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .analytics-compare-list dt small {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .analytics-mover-chip,
+html[data-theme="normiuz-light"] .analytics-cat-row,
+html[data-theme="normiuz-light"] .analytics-top-item,
+html[data-theme="normiuz-light"] .analytics-rhythm-stats > div {
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .analytics-cat-row:hover,
+html[data-theme="normiuz-light"] .analytics-top-item:hover {
+  background: var(--oy-elevated);
+}
+
+html[data-theme="normiuz-light"] .analytics-mover-chip span,
+html[data-theme="normiuz-light"] .analytics-rhythm-stats span {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 11px;
+}
+
+html[data-theme="normiuz-light"] .analytics-mover-chip small.up,
+html[data-theme="normiuz-light"] .analytics-top-item strong {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .analytics-mover-chip small.down {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .analytics-cat-bar,
+html[data-theme="normiuz-light"] .analytics-tier-bar {
+  background: var(--oy-track);
+}
+
+html[data-theme="normiuz-light"] .analytics-cat-bar > i {
+  background: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .analytics-rhythm-col i {
+  background: #d4d4d8;
+}
+
+html[data-theme="normiuz-light"] .analytics-rhythm-col.weekend i {
+  background: var(--oy-warning);
+}
+
+html[data-theme="normiuz-light"] .analytics-rhythm-col.peak i {
+  background: var(--oy-income);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .analytics-tier-bar i.small {
+  background: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .analytics-tier-bar i.medium {
+  background: #38bdf8;
+}
+
+html[data-theme="normiuz-light"] .analytics-tier-bar i.large {
+  background: var(--oy-warning);
+}
+
+/* ── Report Detail Page ───────────────────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .report-detail {
+  gap: 14px;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-lifetime {
+  gap: 12px;
+}
+
+html[data-theme="normiuz-light"] .report-export-btn {
+  min-height: 42px;
+  padding: 0 16px;
+  color: #ffffff;
+  background: var(--oy-text);
+  border-radius: var(--oy-r-control);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .report-export-btn:hover {
+  background: #2c2c2e;
+}
+
+html[data-theme="normiuz-light"] .analytics-total span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .analytics-total > strong {
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+html[data-theme="normiuz-light"] .analytics-total > svg {
+  color: var(--oy-income);
+  background: var(--oy-income-soft);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-total.income > strong,
+html[data-theme="normiuz-light"] .report-category-group.income h3,
+html[data-theme="normiuz-light"] .report-category-group.income .report-category-list em {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .analytics-total.expense > strong,
+html[data-theme="normiuz-light"] .report-category-group.expense h3,
+html[data-theme="normiuz-light"] .report-category-group.expense .report-category-list em {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .analytics-total.expense > svg {
+  color: var(--oy-expense);
+  background: var(--oy-expense-soft);
+}
+
+html[data-theme="normiuz-light"] .report-budget-overall {
+  background: transparent;
+  border-top: 1px solid #e3e3e7;
+  border-bottom: 1px solid #e3e3e7;
+  border-radius: 0;
+}
+
+html[data-theme="normiuz-light"] .report-category-list li {
+  background: transparent;
+  border-bottom: 1px solid #e3e3e7;
+  border-radius: 0;
+}
+
+html[data-theme="normiuz-light"] .report-category-list li:last-child {
+  border-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] .report-budget-link {
+  background: var(--oy-bg);
+  border: 0;
+  color: var(--oy-text);
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .report-budget-link:hover {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .report-budget-mode {
+  color: var(--oy-text-secondary);
+  background: var(--oy-panel);
+  border: 0;
+}
+
+html[data-theme="normiuz-light"] .report-budget-pill.ok {
+  color: var(--oy-income);
+  background: var(--oy-income-soft);
+}
+
+html[data-theme="normiuz-light"] .report-budget-pill.warning {
+  color: var(--oy-warning);
+  background: var(--oy-warning-soft);
+}
+
+html[data-theme="normiuz-light"] .report-budget-pill.exceeded {
+  color: var(--oy-expense);
+  background: var(--oy-expense-soft);
+}
+
+html[data-theme="normiuz-light"] .report-budget-figures small.over {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .report-budget-track {
+  background: var(--oy-track);
+}
+
+html[data-theme="normiuz-light"] .report-budget-track > i.ok {
+  background: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .report-budget-track > i.warning {
+  background: var(--oy-warning);
+}
+
+html[data-theme="normiuz-light"] .report-budget-track > i.exceeded {
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .report-budget-subhead span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── Account, Theme Selector & Integrations ───────────────────────────────── */
+
+html[data-theme="normiuz-light"] .account-grid {
+  gap: 12px;
+}
+
+html[data-theme="normiuz-light"] .account-profile {
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .account-avatar {
+  color: #ffffff;
+  background: var(--oy-text);
+  border-color: var(--oy-bg);
+}
+
+html[data-theme="normiuz-light"] .account-provider,
+html[data-theme="normiuz-light"] .account-profile > p {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .account-provider i {
+  background: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .account-profile h2 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+html[data-theme="normiuz-light"] .account-verified {
+  border-top-color: var(--oy-border);
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .account-details,
+html[data-theme="normiuz-light"] .theme-card,
+html[data-theme="normiuz-light"] .telegram-card,
+html[data-theme="normiuz-light"] .account-reset {
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .account-details header span,
+html[data-theme="normiuz-light"] .theme-card header span,
+html[data-theme="normiuz-light"] .telegram-card header span,
+html[data-theme="normiuz-light"] .account-reset span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .account-details header h2,
+html[data-theme="normiuz-light"] .theme-card header h2,
+html[data-theme="normiuz-light"] .telegram-card header h2,
+html[data-theme="normiuz-light"] .account-reset h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .account-details header > svg,
+html[data-theme="normiuz-light"] .theme-card-icon,
+html[data-theme="normiuz-light"] .integration-refresh {
+  width: 38px;
+  height: 38px;
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .account-details dt svg {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .theme-field span {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .theme-field select {
+  height: 48px;
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border: 1px solid transparent;
+  border-radius: var(--oy-r-control);
+  font-size: 15px;
+  color-scheme: light;
+}
+
+html[data-theme="normiuz-light"] .theme-field select:focus {
+  border-color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .theme-save-btn {
+  min-height: 48px;
+  padding: 0 22px;
+  color: #ffffff;
+  background: var(--oy-text);
+  border-radius: var(--oy-r-control);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .theme-notice {
+  border-radius: var(--oy-r-control);
+  background: var(--oy-income-soft);
+  border: 0;
+  color: #146c32;
+}
+
+html[data-theme="normiuz-light"] .theme-notice.error {
+  background: var(--oy-expense-soft);
+  border: 0;
+  color: #b42328;
+}
+
+html[data-theme="normiuz-light"] .telegram-connect button,
+html[data-theme="normiuz-light"] .ai-key-content button,
+html[data-theme="normiuz-light"] .ai-submit-btn,
+html[data-theme="normiuz-light"] .telegram-code-meta a {
+  color: #ffffff;
+  background: var(--oy-text);
+  border-radius: var(--oy-r-control);
+}
+
+html[data-theme="normiuz-light"] .telegram-connected {
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .telegram-connected > i {
+  background: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .telegram-connected > i::after {
+  background: #ffffff;
+}
+
+html[data-theme="normiuz-light"] .integration-pending > i {
+  background: #d4d4d8;
+}
+
+html[data-theme="normiuz-light"] .integration-pending > i::after {
+  background: #ffffff;
+}
+
+html[data-theme="normiuz-light"] .telegram-connected button,
+html[data-theme="normiuz-light"] .account-reset > button,
+html[data-theme="normiuz-light"] .ai-key-content .remove-ai-key {
+  color: var(--oy-expense);
+  background: var(--oy-expense-soft);
+  border-radius: var(--oy-r-control);
+}
+
+html[data-theme="normiuz-light"] .telegram-connected button:hover,
+html[data-theme="normiuz-light"] .account-reset > button:hover {
+  color: #ffffff;
+  background: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .telegram-command > strong {
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .telegram-command > button {
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: 10px;
+}
+
+html[data-theme="normiuz-light"] .telegram-command > button:hover {
+  color: #ffffff;
+  background: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .ai-key-content input,
+html[data-theme="normiuz-light"] .integration-key-form input,
+html[data-theme="normiuz-light"] .ai-select,
+html[data-theme="normiuz-light"] .ai-input {
+  height: 46px;
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border: 1px solid transparent;
+  border-radius: var(--oy-r-control);
+  color-scheme: light;
+}
+
+html[data-theme="normiuz-light"] .ai-select:focus,
+html[data-theme="normiuz-light"] .ai-input:focus {
+  border-color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .ai-select option {
+  background: var(--oy-bg);
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .ai-key-error,
+html[data-theme="normiuz-light"] .account-reset-error {
+  color: var(--oy-expense);
+}
+
+/* ── Tutorial & Login Pages ───────────────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .tutorial-hero,
+html[data-theme="normiuz-light"] .tutorial-note {
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border-radius: var(--oy-r-panel);
+}
+
+html[data-theme="normiuz-light"] .tutorial-hero span,
+html[data-theme="normiuz-light"] .tutorial-hero p,
+html[data-theme="normiuz-light"] .tutorial-note p {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .tutorial-steps article,
+html[data-theme="normiuz-light"] .tutorial-example {
+  background: var(--oy-panel);
+  border: 0;
+  border-radius: var(--oy-r-panel);
+}
+
+html[data-theme="normiuz-light"] .tutorial-steps h2,
+html[data-theme="normiuz-light"] .tutorial-example h2 {
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .tutorial-steps small,
+html[data-theme="normiuz-light"] .tutorial-example span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-theme="normiuz-light"] .tutorial-messages code {
+  color: var(--oy-text);
+  background: var(--oy-bg);
+  border: 0;
+  border-radius: var(--oy-r-tile);
+}
+
+html[data-theme="normiuz-light"] .login-hero {
+  color: var(--oy-text);
+  background: var(--oy-panel);
+  border-radius: var(--oy-r-panel);
+}
+
+html[data-theme="normiuz-light"] .login-hero-head > span,
+html[data-theme="normiuz-light"] .login-hero-copy p {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .login-hero::before {
+  border-color: rgba(23, 23, 23, 0.08);
+  box-shadow: 0 0 0 38px rgba(23, 23, 23, 0.03), 0 0 0 76px rgba(23, 23, 23, 0.015);
+}
+
+html[data-theme="normiuz-light"] .login-card {
+  background: var(--oy-bg);
+  border: 1px solid var(--oy-border);
+  border-radius: var(--oy-r-panel);
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .google-login {
+  color: #ffffff;
+  background: var(--oy-text);
+  border-radius: var(--oy-r-control);
+}
+
+/* ── Loading Skeleton ─────────────────────────────────────────────────────── */
+
+html[data-theme="normiuz-light"] .skeleton {
+  background: linear-gradient(100deg, #ececef 30%, #f5f5f7 50%, #ececef 70%);
+  background-size: 220% 100%;
+  border: 0;
+  border-radius: var(--oy-r-tile);
+}

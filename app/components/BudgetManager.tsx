@@ -4,14 +4,25 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle,
   ArrowUpRight,
-  CalendarClock,
-  CheckCircle2,
-  Pencil,
+  Car,
+  Cigarette,
+  Coffee,
+  Eye,
+  EyeOff,
+  Film,
+  GraduationCap,
+  Heart,
+  HeartPulse,
   Plus,
-  Target,
+  Receipt,
+  Shirt,
+  ShoppingBag,
+  SlidersHorizontal,
+  Sparkles,
   Trash2,
+  Utensils,
+  Wallet,
   X,
 } from "lucide-react";
 import { deleteBudget, saveBudget } from "@/app/actions/budgets";
@@ -22,13 +33,7 @@ import {
   type MonthlyBudgetSummary,
   type OverallBudgetMode,
 } from "@/lib/budget";
-import { translateCategory } from "@/lib/utils";
-
-const currency = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0,
-});
+import { formatCurrency, translateCategory } from "@/lib/utils";
 
 interface BudgetModalState {
   kategori: string;
@@ -36,13 +41,70 @@ interface BudgetModalState {
   amount: string;
   threshold: string;
   isEdit: boolean;
+  progress?: BudgetProgress;
 }
 
-const STATUS_LABELS: Record<BudgetProgress["status"], string> = {
-  ok: "On track",
-  warning: "Near limit",
-  exceeded: "Over budget",
-};
+const SHORT_MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
+function formatPeriodRange(fromDate: string, toDate: string): { full: string; endShort: string } {
+  const fromMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fromDate);
+  const toMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(toDate);
+  if (!fromMatch || !toMatch) return { full: `${fromDate} – ${toDate}`, endShort: toDate };
+  const fromDay = Number(fromMatch[3]);
+  const fromMonth = SHORT_MONTH[Number(fromMatch[2]) - 1];
+  const toDay = Number(toMatch[3]);
+  const toMonth = SHORT_MONTH[Number(toMatch[2]) - 1];
+  const toYear = toMatch[1];
+  return {
+    full: `${fromDay} ${fromMonth} – ${toDay} ${toMonth} ${toYear}`,
+    endShort: `${toDay} ${toMonth}`,
+  };
+}
+
+function formatCompactRp(amount: number): string {
+  const abs = Math.abs(Math.round(amount));
+  const sign = amount < 0 ? "-" : "";
+  if (abs >= 1_000_000) {
+    const val = (abs / 1_000_000).toFixed(abs % 1_000_000 === 0 ? 0 : 1).replace(/\.0$/, "");
+    return `${sign}Rp${val}M`;
+  }
+  if (abs >= 1_000) {
+    const val = (abs / 1_000).toFixed(abs % 1_000 === 0 ? 0 : 1).replace(/\.0$/, "");
+    return `${sign}Rp${val}k`;
+  }
+  return `${sign}Rp${abs}`;
+}
+
+function getCategoryIcon(category: string) {
+  switch (category) {
+    case "Cafe":
+      return Coffee;
+    case "Makanan & Minuman":
+      return Utensils;
+    case "Transportasi":
+      return Car;
+    case "Belanja":
+      return ShoppingBag;
+    case "Skincare":
+      return Sparkles;
+    case "Laundry":
+      return Shirt;
+    case "Tagihan & Utilitas":
+      return Receipt;
+    case "Hiburan":
+      return Film;
+    case "Kesehatan":
+      return HeartPulse;
+    case "Pendidikan":
+      return GraduationCap;
+    case "Date":
+      return Heart;
+    case "Rokok":
+      return Cigarette;
+    default:
+      return Wallet;
+  }
+}
 
 export function BudgetManager({
   summary,
@@ -56,6 +118,7 @@ export function BudgetManager({
   const [deleting, setDeleting] = useState<BudgetProgress | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [hideAmounts, setHideAmounts] = useState(false);
 
   const budgetedSet = useMemo(() => {
     const keys = new Set(summary.categories.map((item) => item.kategori));
@@ -83,25 +146,6 @@ export function BudgetManager({
       amount: initialAmount,
       threshold: String(summary.overallThreshold),
       isEdit: summary.overallMode !== null,
-    });
-  };
-
-  const openOverallDeleteModal = () => {
-    setDeleteError(null);
-    if (summary.overall) {
-      setDeleting(summary.overall);
-      return;
-    }
-    setDeleting({
-      kategori: OVERALL_BUDGET_KEY,
-      label: "Monthly Overall (Auto)",
-      isOverall: true,
-      limit: 0,
-      spent: summary.totalSpent,
-      remaining: 0,
-      percent: 0,
-      threshold: summary.overallThreshold,
-      status: "ok",
     });
   };
 
@@ -133,6 +177,7 @@ export function BudgetManager({
       amount: String(progress.limit),
       threshold: String(progress.threshold),
       isEdit: true,
+      progress,
     });
   };
 
@@ -167,269 +212,271 @@ export function BudgetManager({
   }, [knownCategories, modal]);
 
   const overall = summary.overall;
+  const period = formatPeriodRange(summary.fromDate, summary.toDate);
+  const elapsedPercent = Math.min(
+    100,
+    Math.max(2, Math.round((summary.dayOfMonth / Math.max(1, summary.daysInMonth)) * 100)),
+  );
+
+  const projectedOverall = overall
+    ? Math.round((overall.spent / Math.max(1, summary.dayOfMonth)) * summary.daysInMonth)
+    : 0;
+  const overallAheadOfPace = Boolean(overall && overall.spent > 0 && overall.percent > elapsedPercent);
+  const overallBarTone = !overall
+    ? "ok"
+    : overall.status === "exceeded"
+      ? "exceeded"
+      : overall.status === "warning" || overallAheadOfPace
+        ? "warning"
+        : "ok";
+
+  const mask = (text: string) => (hideAmounts ? "••••••" : text);
 
   return (
-    <>
-      <section className="page-heading">
+    <div className="budget-page">
+      <section className="budget-header">
         <div>
-          <span>Expanse</span>
-          <h1>Budget</h1>
+          <h1>Budgets</h1>
+          <p>
+            {period.full} · {summary.remainingDays} {summary.remainingDays === 1 ? "day" : "days"} left
+          </p>
         </div>
-        <button className="add-transaction" onClick={() => openCreateModal()}>
-          <Plus /> Set budget
-        </button>
+
+        <div className="budget-header-actions">
+          <button type="button" className="budget-btn secondary" onClick={openOverallEditModal}>
+            <SlidersHorizontal />
+            <span>{summary.overallMode ? "Edit overall" : "Set overall"}</span>
+          </button>
+          <button
+            type="button"
+            className="budget-btn primary"
+            onClick={() => openCreateModal()}
+          >
+            <Plus />
+            <span>Add category</span>
+          </button>
+        </div>
       </section>
 
-      <section className="budget-overview">
-        <article className="budget-hero">
-          <div className="budget-hero-head">
-            <div>
-              <span>Overall Monthly Budget</span>
-              <h2>{summary.monthLabel}</h2>
-              {summary.overallMode && (
-                <em className="budget-mode-badge">
-                  {summary.overallMode === "auto"
-                    ? `Auto · ${summary.categories.length} ${summary.categories.length === 1 ? "category" : "categories"}`
-                    : "Custom limit"}
-                </em>
-              )}
-            </div>
-            <div className="budget-hero-actions">
-              {overall || summary.overallMode !== null ? (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Edit overall monthly budget"
-                    onClick={openOverallEditModal}
-                  >
-                    <Pencil />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Delete overall monthly budget"
-                    onClick={openOverallDeleteModal}
-                  >
-                    <Trash2 />
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className="budget-hero-cta"
-                  onClick={() => openCreateModal(OVERALL_BUDGET_KEY)}
-                >
-                  <Plus /> Set overall limit
-                </button>
-              )}
-            </div>
-          </div>
-
+      <section className="budget-top-section">
+        <div className="budget-hero-clean">
           {overall ? (
             <>
-              <div className="budget-hero-amounts">
-                <strong>{currency.format(overall.spent)}</strong>
-                <span>of {currency.format(overall.limit)} ({overall.percent}%)</span>
+              <span className={`budget-hero-label${overall.remaining < 0 ? " over" : ""}`}>
+                {overall.remaining >= 0 ? "Left to spend" : "Over budget"}
+                {summary.overallMode === "auto" ? " · Auto sum" : ""}
+              </span>
+
+              <div className="budget-hero-value-row">
+                <strong className={overall.remaining < 0 ? "over" : ""}>
+                  {mask(formatCurrency(Math.abs(overall.remaining)))}
+                </strong>
+                <button
+                  type="button"
+                  className="budget-eye-btn"
+                  aria-label={hideAmounts ? "Show amounts" : "Hide amounts"}
+                  onClick={() => setHideAmounts((prev) => !prev)}
+                >
+                  {hideAmounts ? <EyeOff /> : <Eye />}
+                </button>
               </div>
-              <div className="budget-progress-track hero-track" aria-hidden="true">
+
+              <p className="budget-hero-daily">
+                {overall.remaining >= 0
+                  ? `${mask(formatCompactRp(summary.safeDailySpend ?? 0))} a day until ${period.endShort}`
+                  : `Exceeded by ${mask(formatCompactRp(Math.abs(overall.remaining)))} · resets on 1st`}
+              </p>
+
+              <div className="budget-pace-track" aria-hidden="true">
                 <div
-                  className={`budget-progress-fill ${overall.status}`}
+                  className={`budget-pace-fill ${overallBarTone}`}
                   style={{ width: `${Math.min(overall.percent, 100)}%` }}
                 />
+                <span className="budget-pace-marker" style={{ left: `${elapsedPercent}%` }} />
               </div>
-              <div className="budget-hero-metrics">
-                <div>
-                  <span>{overall.remaining >= 0 ? "Remaining" : "Over budget"}</span>
-                  <b>{currency.format(Math.abs(overall.remaining))}</b>
-                </div>
-                <div>
-                  <span>Safe to spend / day</span>
-                  <b>
-                    {currency.format(summary.safeDailySpend ?? 0)}
-                    <small> · {summary.remainingDays} days left</small>
-                  </b>
-                </div>
+
+              <div className="budget-hero-caption">
+                <span>
+                  {mask(formatCompactRp(overall.spent))} spent of {mask(formatCompactRp(overall.limit))}
+                  {overall.spent > 0 ? ` · on pace for ${mask(formatCompactRp(projectedOverall))} by the end` : ""}
+                </span>
               </div>
             </>
           ) : (
-            <div className="budget-hero-empty">
-              <strong>{currency.format(summary.totalSpent)}</strong>
-              <p>
+            <>
+              <span className="budget-hero-label">
                 {summary.overallMode === "auto"
-                  ? "Auto mode is active — add at least one category budget below to calculate your overall monthly limit automatically."
-                  : "Spent so far this month. Set a custom overall cap or auto-sum from your category budgets."}
+                  ? "Auto sum active · Add categories below"
+                  : "Spent this month"}
+              </span>
+
+              <div className="budget-hero-value-row">
+                <strong>{mask(formatCurrency(summary.totalSpent))}</strong>
+                <button
+                  type="button"
+                  className="budget-eye-btn"
+                  aria-label={hideAmounts ? "Show amounts" : "Hide amounts"}
+                  onClick={() => setHideAmounts((prev) => !prev)}
+                >
+                  {hideAmounts ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+
+              <p className="budget-hero-daily">
+                Set an overall monthly cap (custom or auto-sum from categories) to track your daily pace.
               </p>
+            </>
+          )}
+        </div>
+
+        <aside className="budget-quick-panel">
+          <h3>Quick add</h3>
+          <p>
+            {unbudgetedCategories.length > 0
+              ? "Set a monthly limit for another category in one click."
+              : "All standard categories already have a monthly budget."}
+          </p>
+          {unbudgetedCategories.length > 0 && (
+            <div className="budget-quick-chips">
+              {unbudgetedCategories.map((cat) => (
+                <button type="button" key={cat} onClick={() => openCreateModal(cat)}>
+                  <Plus /> {translateCategory(cat)}
+                </button>
+              ))}
             </div>
           )}
-        </article>
-
-        <article className="card budget-summary-card">
-          <div className="budget-summary-head">
-            <div>
-              <span>Monthly Status</span>
-              <h2>Overview</h2>
-            </div>
-            <Target />
-          </div>
-          <dl className="budget-summary-stats">
-            <div>
-              <dt>Total spent this month</dt>
-              <dd>{currency.format(summary.totalSpent)}</dd>
-            </div>
-            <div>
-              <dt>Active category budgets</dt>
-              <dd>{summary.categories.length}</dd>
-            </div>
-            <div>
-              <dt>Alerts (warning / over)</dt>
-              <dd className={summary.alerts.length ? "has-alerts" : ""}>
-                {summary.alerts.length}
-              </dd>
-            </div>
-          </dl>
-          <p className="budget-reset-note">
-            <CalendarClock /> Resets on 1st of every month · WIB ({summary.remainingDays} days remaining)
-          </p>
-        </article>
+        </aside>
       </section>
 
-      <section className="budget-section-head">
-        <div>
-          <span>By Category</span>
-          <h2>Category limits</h2>
+      <section className="budget-categories-section">
+        <div className="budget-categories-head">
+          <h2>By category</h2>
+          <p>The marker shows how far into the period you are</p>
         </div>
-        {unbudgetedCategories.length > 0 && summary.categories.length > 0 && (
-          <div className="budget-quick-chips">
-            {unbudgetedCategories.slice(0, 4).map((cat) => (
-              <button key={cat} type="button" onClick={() => openCreateModal(cat)}>
-                <Plus /> {translateCategory(cat)}
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
 
-      {summary.categories.length > 0 ? (
-        <section className="budget-grid">
-          {summary.categories.map((item) => (
-            <article className={`card budget-item-card ${item.status}`} key={item.kategori}>
-              <div className="budget-item-head">
-                <div>
-                  <h3>{translateCategory(item.kategori)}</h3>
-                  <small>Alert at {item.threshold}%</small>
-                </div>
-                <span className={`budget-status-pill ${item.status}`}>
-                  {item.status === "ok" ? <CheckCircle2 /> : <AlertTriangle />}
-                  {STATUS_LABELS[item.status]} · {item.percent}%
-                </span>
-              </div>
+        <div className="budget-main-grid">
+          {summary.categories.length > 0 ? (
+            <div className="budget-list-panel">
+              {summary.categories.map((item) => {
+                const Icon = getCategoryIcon(item.kategori);
+                const isOver = item.status === "exceeded";
+                const isAhead = !isOver && item.spent > 0 && item.percent > elapsedPercent;
+                const isNear = !isOver && item.status === "warning";
+                const barTone = isOver ? "exceeded" : isAhead || isNear ? "warning" : "ok";
+                const paceText = isOver
+                  ? "Over budget"
+                  : isAhead
+                    ? "Ahead of pace"
+                    : isNear
+                      ? "Near limit"
+                      : null;
 
-              <div className="budget-item-amounts">
-                <strong>{currency.format(item.spent)}</strong>
-                <span>/ {currency.format(item.limit)}</span>
-              </div>
-
-              <div className="budget-progress-track" aria-hidden="true">
-                <div
-                  className={`budget-progress-fill ${item.status}`}
-                  style={{ width: `${Math.min(item.percent, 100)}%` }}
-                />
-              </div>
-
-              <div className="budget-item-footer">
-                <span className={item.remaining < 0 ? "over-text" : ""}>
-                  {item.remaining >= 0
-                    ? `${currency.format(item.remaining)} left`
-                    : `Over by ${currency.format(Math.abs(item.remaining))}`}
-                </span>
-                <div className="budget-item-actions">
-                  <Link
-                    href={{
-                      pathname: "/transactions",
-                      query: {
-                        category: item.kategori,
-                        from: summary.fromDate,
-                        to: summary.toDate,
-                      },
-                    }}
-                    aria-label={`View ${item.kategori} transactions this month`}
-                    title="View transactions"
-                  >
-                    <ArrowUpRight />
-                  </Link>
+                return (
                   <button
                     type="button"
-                    aria-label={`Edit ${item.kategori} budget`}
+                    className="budget-list-row"
+                    key={item.kategori}
                     onClick={() => openEditModal(item)}
                   >
-                    <Pencil />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${item.kategori} budget`}
-                    onClick={() => {
-                      setDeleteError(null);
-                      setDeleting(item);
-                    }}
-                  >
-                    <Trash2 />
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </section>
-      ) : (
-        <article className="card budget-empty-card">
-          <Target />
-          <h3>No category budgets yet</h3>
-          <p>
-            Pick the categories you want to watch most closely—like Cafe, Makanan &amp; Minuman, or Transportasi—and Expanse will warn you here and in Telegram.
-          </p>
-          <div className="budget-empty-chips">
-            {unbudgetedCategories.slice(0, 6).map((cat) => (
-              <button key={cat} type="button" onClick={() => openCreateModal(cat)}>
-                <Plus /> {translateCategory(cat)}
-              </button>
-            ))}
-          </div>
-        </article>
-      )}
+                    <div className="budget-row-icon" aria-hidden="true">
+                      <Icon />
+                    </div>
 
-      {modal && (
-        <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="budget-form-title">
-          <form action={handleSave}>
+                    <div className="budget-row-main">
+                      <div className="budget-row-top">
+                        <strong>{translateCategory(item.kategori)}</strong>
+                        <span className={`budget-row-left${isOver ? " over" : ""}`}>
+                          {item.remaining >= 0
+                            ? `${mask(formatCompactRp(item.remaining))} left`
+                            : `${mask(formatCompactRp(Math.abs(item.remaining)))} over`}
+                        </span>
+                      </div>
+
+                      <div className="budget-pace-track" aria-hidden="true">
+                        <div
+                          className={`budget-pace-fill ${barTone}`}
+                          style={{ width: `${Math.min(item.percent, 100)}%` }}
+                        />
+                        <span className="budget-pace-marker" style={{ left: `${elapsedPercent}%` }} />
+                      </div>
+
+                      <div className="budget-row-bottom">
+                        <span className={`budget-row-meta ${barTone}`}>
+                          {mask(formatCurrency(item.spent))} / {mask(formatCurrency(item.limit))}
+                          {paceText ? ` · ${paceText}` : ""}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="budget-empty-panel">
+              <strong>No category budgets yet</strong>
+              <p>Add monthly limits for categories like Food, Coffee, or Transport to track spending pace.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {modal && (() => {
+        const isCategoryDetail = modal.isEdit && modal.kategori !== OVERALL_BUDGET_KEY;
+        const DetailIcon = getCategoryIcon(modal.kategori);
+        return (
+        <div
+          className="transaction-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="budget-modal-title"
+        >
+          <form className={isCategoryDetail ? "budget-detail-modal" : undefined} action={handleSave}>
             <header>
-              <h2 id="budget-form-title">{modal.isEdit ? "Edit budget" : "Set budget"}</h2>
+              <h2 id="budget-modal-title">
+                {modal.kategori === OVERALL_BUDGET_KEY
+                  ? modal.isEdit
+                    ? "Edit overall budget"
+                    : "Set overall budget"
+                  : modal.isEdit
+                    ? "Edit category"
+                    : "Add category budget"}
+              </h2>
               <button type="button" aria-label="Close" onClick={() => setModal(null)}>
                 <X />
               </button>
             </header>
 
-            <label>
-              <span>Target</span>
-              {modal.isEdit ? (
-                <>
-                  <input type="hidden" name="kategori" value={modal.kategori} />
-                  <input
-                    readOnly
-                    value={modal.kategori === OVERALL_BUDGET_KEY ? "Overall Monthly Budget" : translateCategory(modal.kategori)}
-                  />
-                </>
-              ) : (
+            {isCategoryDetail && (
+              <div className="budget-detail-hero">
+                <div className="budget-detail-icon" aria-hidden="true">
+                  <DetailIcon />
+                </div>
+                <div className="budget-detail-name">
+                  <span>Category name</span>
+                  <div>{translateCategory(modal.kategori)}</div>
+                </div>
+              </div>
+            )}
+
+            {modal.isEdit || modal.kategori === OVERALL_BUDGET_KEY ? (
+              <input type="hidden" name="kategori" value={modal.kategori} />
+            ) : (
+              <label>
+                <span>Category</span>
                 <select
+                  required
                   name="kategori"
                   value={modal.kategori}
                   onChange={(event) => setModal({ ...modal, kategori: event.target.value })}
                 >
-                  <option value={OVERALL_BUDGET_KEY}>Overall Monthly Budget</option>
                   {modalCategories.map((cat) => (
                     <option value={cat} key={cat}>
                       {translateCategory(cat)}
                     </option>
                   ))}
                 </select>
-              )}
-            </label>
+              </label>
+            )}
 
             {modal.kategori === OVERALL_BUDGET_KEY && (
               <>
@@ -440,15 +487,7 @@ export function BudgetManager({
                     <button
                       type="button"
                       className={modal.overallMode === "custom" ? "active" : ""}
-                      onClick={() =>
-                        setModal({
-                          ...modal,
-                          overallMode: "custom",
-                          amount:
-                            modal.amount ||
-                            (summary.categoryBudgetTotal > 0 ? String(summary.categoryBudgetTotal) : ""),
-                        })
-                      }
+                      onClick={() => setModal({ ...modal, overallMode: "custom" })}
                     >
                       Custom amount
                     </button>
@@ -466,25 +505,24 @@ export function BudgetManager({
 
             {modal.kategori === OVERALL_BUDGET_KEY && modal.overallMode === "auto" ? (
               <div className="budget-auto-preview">
-                <span>
-                  Total from {summary.categories.length} category{" "}
-                  {summary.categories.length === 1 ? "budget" : "budgets"}
-                </span>
-                <strong>{currency.format(summary.categoryBudgetTotal)}</strong>
+                <span>Current total from {summary.categories.length} categories</span>
+                <strong>{formatCurrency(summary.categoryBudgetTotal)}</strong>
                 <small>
-                  Updates automatically whenever you add, edit, or remove category budgets.
+                  {summary.categories.length > 0
+                    ? "Updates automatically whenever you add, edit, or remove a category budget."
+                    : "Add at least one category budget so the overall limit calculates automatically."}
                 </small>
               </div>
             ) : (
               <label>
-                <span>Monthly limit (IDR)</span>
+                <span>Monthly budget (IDR)</span>
                 <input
                   required
                   min="1"
                   step="1"
                   type="number"
                   name="amount"
-                  placeholder="e.g. 500000"
+                  placeholder="e.g. 1500000"
                   value={modal.amount}
                   onChange={(event) => setModal({ ...modal, amount: event.target.value })}
                 />
@@ -500,24 +538,68 @@ export function BudgetManager({
                 step="1"
                 type="number"
                 name="alert_threshold"
-                defaultValue={modal.threshold}
+                value={modal.threshold}
+                onChange={(event) => setModal({ ...modal, threshold: event.target.value })}
               />
             </label>
 
+            {isCategoryDetail && (
+              <Link
+                className="budget-detail-tx-link"
+                href={{
+                  pathname: "/transactions",
+                  query: {
+                    category: modal.kategori,
+                    from: summary.fromDate,
+                    to: summary.toDate,
+                  },
+                }}
+                onClick={() => setModal(null)}
+              >
+                <span>View transactions ({period.full})</span>
+                <ArrowUpRight />
+              </Link>
+            )}
+
             {formError && <p className="budget-modal-error">{formError}</p>}
 
-            <div className="transaction-modal-actions">
-              <button type="button" onClick={() => setModal(null)}>
-                Cancel
-              </button>
-              <TransactionSubmitButton>Save budget</TransactionSubmitButton>
-            </div>
+            {isCategoryDetail && modal.progress ? (
+              <div className="budget-detail-actions">
+                <button
+                  type="button"
+                  className="budget-detail-delete"
+                  aria-label={`Delete ${translateCategory(modal.kategori)} budget`}
+                  onClick={() => {
+                    const target = modal.progress;
+                    setModal(null);
+                    setDeleteError(null);
+                    if (target) setDeleting(target);
+                  }}
+                >
+                  <Trash2 />
+                </button>
+                <TransactionSubmitButton>Save changes</TransactionSubmitButton>
+              </div>
+            ) : (
+              <div className="transaction-modal-actions">
+                <button type="button" onClick={() => setModal(null)}>
+                  Cancel
+                </button>
+                <TransactionSubmitButton>Save budget</TransactionSubmitButton>
+              </div>
+            )}
           </form>
         </div>
-      )}
+        );
+      })()}
 
       {deleting && (
-        <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="delete-budget-title">
+        <div
+          className="transaction-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-budget-title"
+        >
           <form className="delete-transaction-modal" action={handleDelete}>
             <header>
               <h2 id="delete-budget-title">Remove budget?</h2>
@@ -526,13 +608,13 @@ export function BudgetManager({
               </button>
             </header>
             <p>
-              <strong>{deleting.label}</strong>
+              <strong>{deleting.isOverall ? "Overall Monthly Budget" : translateCategory(deleting.kategori)}</strong>
               <span>
                 {deleting.limit > 0
-                  ? `Monthly limit: ${currency.format(deleting.limit)}`
-                  : "Auto-calculated from category budgets"}
+                  ? `Monthly limit: ${formatCurrency(deleting.limit)}`
+                  : "Auto-sum from category budgets"}
               </span>
-              Your transactions will not be affected.
+              Your existing transactions will not be deleted.
             </p>
             <input type="hidden" name="kategori" value={deleting.kategori} />
             {deleteError && <p className="budget-modal-error">{deleteError}</p>}
@@ -545,6 +627,6 @@ export function BudgetManager({
           </form>
         </div>
       )}
-    </>
+    </div>
   );
 }

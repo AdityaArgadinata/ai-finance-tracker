@@ -206,7 +206,7 @@ function isLeapYear(year: number): boolean {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
-interface PeriodWindow {
+export interface PeriodWindow {
   periodName: "week" | "month" | "year";
   startMs: number;
   endMs: number;
@@ -225,7 +225,7 @@ interface PeriodWindow {
   month: number;
 }
 
-function getPeriodWindow(period: AnalyticsPeriod, now: Date): PeriodWindow {
+export function getPeriodWindow(period: AnalyticsPeriod, now = new Date()): PeriodWindow {
   const { year, month, day } = wibParts(now);
   const todayEndMs = wibDayStartUtcMs(year, month, day + 1);
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -321,7 +321,7 @@ function sumByType(rows: { tx: AnalyticsTransaction; ms: number }[], type: "pema
   return total;
 }
 
-function buildFlowBuckets(
+export function buildFlowBuckets(
   period: AnalyticsPeriod,
   window: PeriodWindow,
   currentRows: { tx: AnalyticsTransaction; ms: number }[],

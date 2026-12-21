@@ -1,0 +1,619 @@
+/* ==========================================================================
+   Wealth Page — Clean Oyenza Light styling for Savings & Investments
+   ========================================================================== */
+
+.wealth-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.wealth-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+}
+
+.wealth-header h1 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.wealth-header p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.wealth-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: rgba(30, 158, 74, 0.1);
+  color: #146c32;
+  font-size: 13px;
+}
+
+.wealth-notice.error {
+  background: rgba(229, 72, 77, 0.1);
+  color: #b42328;
+}
+
+.wealth-notice button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(23, 23, 23, 0.08);
+  color: inherit;
+}
+
+.wealth-notice button svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Summary Strip */
+.wealth-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wealth-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  background: #f5f5f7;
+  border-radius: 22px;
+}
+
+.wealth-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wealth-summary-head span {
+  color: #6b6b70;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wealth-summary-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #171717;
+}
+
+.wealth-summary-icon.profit {
+  background: rgba(30, 158, 74, 0.12);
+  color: #1e9e4a;
+}
+
+.wealth-summary-icon.loss {
+  background: rgba(229, 72, 77, 0.12);
+  color: #e5484d;
+}
+
+.wealth-summary-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.wealth-summary-card strong {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wealth-summary-card strong.profit {
+  color: #1e9e4a;
+}
+
+.wealth-summary-card strong.loss {
+  color: #e5484d;
+}
+
+.wealth-summary-card small {
+  color: #6b6b70;
+  font-size: 12px;
+}
+
+/* Main 2-Column Layout */
+.wealth-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.wealth-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.wealth-col-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wealth-col-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.wealth-col-head p {
+  margin: 3px 0 0;
+  color: #6b6b70;
+  font-size: 12px;
+}
+
+.wealth-filter-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f5f5f7;
+}
+
+.wealth-filter-seg button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: transparent;
+  color: #6b6b70;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.wealth-filter-seg button.active {
+  background: #ffffff;
+  color: #171717;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Accounts Panel */
+.wealth-panel {
+  display: flex;
+  flex-direction: column;
+  background: #f5f5f7;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.wealth-account-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e3e3e7;
+}
+
+.wealth-account-row:last-child {
+  border-bottom: 0;
+}
+
+.wealth-account-top {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.wealth-account-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #171717;
+}
+
+.wealth-account-icon.investment {
+  background: rgba(30, 158, 74, 0.12);
+  color: #1e9e4a;
+}
+
+.wealth-account-icon.savings {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0284c7;
+}
+
+.wealth-account-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.wealth-account-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.wealth-account-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.wealth-account-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  color: #171717;
+}
+
+.wealth-type-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #6b6b70;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.wealth-account-info small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #6b6b70;
+  font-size: 12px;
+}
+
+.wealth-account-figures {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.wealth-account-figures strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 650;
+  color: #171717;
+  font-variant-numeric: tabular-nums;
+}
+
+.wealth-account-figures small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.wealth-account-figures small.profit {
+  color: #1e9e4a;
+}
+
+.wealth-account-figures small.loss {
+  color: #e5484d;
+}
+
+.wealth-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 54px;
+}
+
+.wealth-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wealth-row-btn {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #171717;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.wealth-row-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.wealth-row-btn:hover:not(:disabled) {
+  background: #eaeaed;
+}
+
+.wealth-row-btn.primary {
+  background: #171717;
+  color: #ffffff;
+}
+
+.wealth-row-btn.primary:hover:not(:disabled) {
+  background: #2c2c2e;
+}
+
+.wealth-row-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.wealth-icon-btn {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #6b6b70;
+  cursor: pointer;
+}
+
+.wealth-icon-btn:hover {
+  background: #eaeaed;
+  color: #171717;
+}
+
+.wealth-icon-btn.danger:hover {
+  background: rgba(229, 72, 77, 0.12);
+  color: #e5484d;
+}
+
+.wealth-icon-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* History Panel */
+.wealth-history-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e3e3e7;
+}
+
+.wealth-history-row:last-child {
+  border-bottom: 0;
+}
+
+.wealth-history-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #171717;
+}
+
+.wealth-history-icon.profit {
+  background: rgba(30, 158, 74, 0.12);
+  color: #1e9e4a;
+}
+
+.wealth-history-icon.loss {
+  background: rgba(229, 72, 77, 0.12);
+  color: #e5484d;
+}
+
+.wealth-history-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.wealth-history-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wealth-history-meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
+}
+
+.wealth-history-meta small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #6b6b70;
+  font-size: 12px;
+}
+
+.wealth-history-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.wealth-history-right b {
+  font-size: 14px;
+  font-weight: 650;
+  color: #171717;
+  font-variant-numeric: tabular-nums;
+}
+
+.wealth-pnl-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.wealth-pnl-pill.profit {
+  background: rgba(30, 158, 74, 0.12);
+  color: #1e9e4a;
+}
+
+.wealth-pnl-pill.loss {
+  background: rgba(229, 72, 77, 0.12);
+  color: #e5484d;
+}
+
+.wealth-pnl-pill.even {
+  background: #eaeaed;
+  color: #6b6b70;
+}
+
+.wealth-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 38px 20px;
+  text-align: center;
+  color: #6b6b70;
+}
+
+.wealth-empty svg {
+  width: 26px;
+  height: 26px;
+  opacity: 0.7;
+}
+
+.wealth-empty strong {
+  color: #171717;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wealth-empty p {
+  margin: 0;
+  max-width: 300px;
+  font-size: 13px;
+}
+
+/* Modal Helpers */
+.wealth-seg-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  background: #f5f5f7;
+  border-radius: 14px;
+}
+
+.wealth-seg-toggle button {
+  min-height: 40px;
+  border-radius: 10px;
+  background: transparent;
+  color: #6b6b70;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.wealth-seg-toggle button.active {
+  background: #ffffff;
+  color: #171717;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.wealth-pnl-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #f5f5f7;
+  font-size: 13px;
+}
+
+.wealth-pnl-preview.profit {
+  background: rgba(30, 158, 74, 0.1);
+  color: #146c32;
+}
+
+.wealth-pnl-preview.loss {
+  background: rgba(229, 72, 77, 0.1);
+  color: #b42328;
+}
+
+.wealth-pnl-preview strong {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.wealth-modal-info {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f5f5f7;
+  font-size: 13px;
+  color: #6b6b70;
+}
+
+.wealth-modal-info strong {
+  display: block;
+  color: #171717;
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+
+@media (max-width: 960px) {
+  .wealth-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .wealth-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wealth-account-actions {
+    padding-left: 0;
+  }
+}

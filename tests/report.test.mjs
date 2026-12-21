@@ -34,6 +34,7 @@ function load(file) {
     "./report.css": {},
     "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
     "@/lib/budget": budgetModule,
+    "@/lib/category-icon": { getCategoryIcon: () => () => null },
     "@/lib/supabase": { getTransactions: async () => rows, getBudgets: async () => budgets },
     "@/lib/utils": { translateCategory: (value) => value },
     "@/app/components/AppHeader": { AppHeader: () => null },

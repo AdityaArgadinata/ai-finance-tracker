@@ -1,0 +1,457 @@
+.rdp-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.rdp-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 156px;
+  height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: var(--color-text);
+  background: var(--color-card-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 450;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.rdp-trigger.modal {
+  height: 44px;
+  padding: 0 12px;
+  background: #292929;
+  border-color: #383838;
+  border-radius: 11px;
+}
+
+.rdp-trigger:hover {
+  border-color: #4b4b4b;
+}
+
+.rdp-trigger.open,
+.rdp-trigger:focus-visible {
+  outline: none;
+  border-color: var(--lime);
+}
+
+.rdp-trigger-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.rdp-trigger-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rdp-trigger-label.placeholder {
+  color: var(--muted);
+}
+
+.rdp-clear-btn {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rdp-clear-btn:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.rdp-clear-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Popover Container */
+.rdp-popover {
+  position: fixed;
+  z-index: 220;
+  width: min(312px, calc(100vw - 24px));
+  padding: 14px;
+  color: var(--color-text);
+  background: #1b1b1b;
+  border: 1px solid #323232;
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
+  animation: rdp-pop-in 0.14s ease-out;
+}
+
+@keyframes rdp-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* React DayPicker v9 Theme Overrides */
+.rdp-popover .rdp-root {
+  --rdp-accent-color: var(--lime);
+  --rdp-accent-background-color: rgba(var(--color-accent-rgb), 0.15);
+  --rdp-day-height: 36px;
+  --rdp-day-width: 36px;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-border-radius: 10px;
+  --rdp-selected-border: 0;
+  --rdp-today-color: var(--lime);
+  --rdp-outside-opacity: 0.35;
+  --rdp-disabled-opacity: 0.25;
+  --rdp-nav_button-height: 30px;
+  --rdp-nav_button-width: 30px;
+  width: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+
+.rdp-popover .rdp-months {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+
+.rdp-popover .rdp-month {
+  width: 100%;
+}
+
+.rdp-popover .rdp-month_caption {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 34px;
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rdp-popover .rdp-dropdowns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rdp-popover .rdp-dropdown_root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.rdp-popover .rdp-caption_label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: #262626;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rdp-popover .rdp-dropdown {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.rdp-popover .rdp-nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rdp-popover .rdp-button_previous,
+.rdp-popover .rdp-button_next {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: #262626;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rdp-popover .rdp-button_previous:hover,
+.rdp-popover .rdp-button_next:hover {
+  background: #333333;
+}
+
+.rdp-popover .rdp-chevron {
+  fill: currentColor;
+  width: 14px;
+  height: 14px;
+}
+
+.rdp-popover .rdp-month_grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.rdp-popover .rdp-weekday {
+  width: auto;
+  padding: 4px 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.rdp-popover .rdp-day {
+  width: auto;
+  height: 38px;
+  padding: 1px;
+  text-align: center;
+}
+
+.rdp-popover .rdp-day_button {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.rdp-popover .rdp-day_button:hover:not(:disabled) {
+  background: #2b2b2b;
+}
+
+.rdp-popover .rdp-today:not(.rdp-selected) .rdp-day_button {
+  border-color: rgba(var(--color-accent-rgb), 0.5);
+  color: var(--lime);
+  font-weight: 650;
+}
+
+.rdp-popover .rdp-selected .rdp-day_button {
+  background: var(--lime);
+  color: #111111;
+  font-weight: 700;
+}
+
+.rdp-popover .rdp-outside .rdp-day_button {
+  color: var(--muted);
+  opacity: 0.4;
+}
+
+.rdp-popover .rdp-disabled .rdp-day_button {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* Time Row + Footer */
+.rdp-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #2b2b2b;
+}
+
+.rdp-time-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.rdp-time-label svg {
+  width: 14px;
+  height: 14px;
+}
+
+.rdp-time-input {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #353535;
+  border-radius: 10px;
+  background: #262626;
+  color: var(--color-text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+  outline: none;
+}
+
+.rdp-time-input:focus {
+  border-color: var(--lime);
+}
+
+.rdp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #2b2b2b;
+}
+
+.rdp-footer-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #262626;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rdp-footer-btn:hover {
+  background: #333333;
+}
+
+.rdp-footer-btn.primary {
+  background: var(--lime);
+  color: #111111;
+  font-weight: 650;
+}
+
+/* ── Normiuz Light (Oyenza) Theme Overrides ───────────────────────────────── */
+
+html[data-theme="normiuz-light"] .rdp-trigger {
+  height: 44px;
+  background: #f5f5f7;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: #171717;
+  font-size: 14px;
+}
+
+html[data-theme="normiuz-light"] .rdp-trigger.modal {
+  height: 50px;
+  padding: 0 14px;
+  background: #f5f5f7;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  font-size: 15px;
+}
+
+html[data-theme="normiuz-light"] .rdp-trigger:hover {
+  background: #eaeaed;
+  border-color: transparent;
+}
+
+html[data-theme="normiuz-light"] .rdp-trigger.open,
+html[data-theme="normiuz-light"] .rdp-trigger:focus-visible {
+  background: #ffffff;
+  border-color: #171717;
+}
+
+html[data-theme="normiuz-light"] .rdp-clear-btn:hover {
+  background: rgba(23, 23, 23, 0.08);
+  color: #171717;
+}
+
+html[data-theme="normiuz-light"] .rdp-popover {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.14);
+  color: #171717;
+}
+
+html[data-theme="normiuz-light"] .rdp-popover .rdp-caption_label,
+html[data-theme="normiuz-light"] .rdp-popover .rdp-button_previous,
+html[data-theme="normiuz-light"] .rdp-popover .rdp-button_next {
+  background: #f5f5f7;
+  color: #171717;
+}
+
+html[data-theme="normiuz-light"] .rdp-popover .rdp-dropdown {
+  color-scheme: light;
+}
+
+html[data-theme="normiuz-light"] .rdp-popover .rdp-button_previous:hover,
+html[data-theme="normiuz-light"] .rdp-popover .rdp-button_next:hover,
+html[data-theme="normiuz-light"] .rdp-popover .rdp-day_button:hover:not(:disabled) {
+  background: #eaeaed;
+}
+
+html[data-theme="normiuz-light"] .rdp-popover .rdp-today:not(.rdp-selected) .rdp-day_button {
+  border-color: #171717;
+  color: #171717;
+}
+
+html[data-theme="normiuz-light"] .rdp-popover .rdp-selected .rdp-day_button {
+  background: #171717;
+  color: #ffffff;
+}
+
+html[data-theme="normiuz-light"] .rdp-time-row,
+html[data-theme="normiuz-light"] .rdp-footer {
+  border-top-color: #e3e3e7;
+}
+
+html[data-theme="normiuz-light"] .rdp-time-input {
+  background: #f5f5f7;
+  border: 0;
+  color: #171717;
+  color-scheme: light;
+}
+
+html[data-theme="normiuz-light"] .rdp-footer-btn {
+  background: #f5f5f7;
+  color: #171717;
+}
+
+html[data-theme="normiuz-light"] .rdp-footer-btn:hover {
+  background: #eaeaed;
+}
+
+html[data-theme="normiuz-light"] .rdp-footer-btn.primary {
+  background: #171717;
+  color: #ffffff;
+}

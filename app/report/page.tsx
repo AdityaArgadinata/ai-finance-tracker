@@ -56,21 +56,43 @@ export default async function ReportPage() {
                 : "";
               return (
                 <tr className="report-row" key={month}>
-                  <th scope="row"><Link className="report-row-link" href={`/report/${month}`}>{monthLabel.format(new Date(`${month}-01T00:00:00+07:00`))}</Link></th>
-                  <td>{totals.count}</td>
-                  <td className="positive">{currency.format(totals.income)}</td>
-                  <td className="negative">{currency.format(totals.expense)}</td>
+                  <th scope="row">
+                    <Link className="report-row-link" href={`/report/${month}`}>
+                      {monthLabel.format(new Date(`${month}-01T00:00:00+07:00`))}
+                    </Link>
+                  </th>
+                  <td>
+                    <Link className="report-cell-link" href={`/report/${month}`} tabIndex={-1}>
+                      {totals.count}
+                    </Link>
+                  </td>
+                  <td className="positive">
+                    <Link className="report-cell-link" href={`/report/${month}`} tabIndex={-1}>
+                      {currency.format(totals.income)}
+                    </Link>
+                  </td>
+                  <td className="negative">
+                    <Link className="report-cell-link" href={`/report/${month}`} tabIndex={-1}>
+                      {currency.format(totals.expense)}
+                    </Link>
+                  </td>
                   {showBudgetColumn && (
                     <td className={budgetClass}>
-                      {overall ? (
-                        <div className="report-budget-cell">
-                          <strong>{overall.percent}%</strong>
-                          <small>{currency.format(overall.spent)} / {currency.format(overall.limit)}</small>
-                        </div>
-                      ) : "—"}
+                      <Link className="report-cell-link" href={`/report/${month}`} tabIndex={-1}>
+                        {overall ? (
+                          <div className="report-budget-cell">
+                            <strong>{overall.percent}%</strong>
+                            <small>{currency.format(overall.spent)} / {currency.format(overall.limit)}</small>
+                          </div>
+                        ) : "—"}
+                      </Link>
                     </td>
                   )}
-                  <td className={totals.income >= totals.expense ? "positive" : "negative"}>{currency.format(totals.income - totals.expense)}</td>
+                  <td className={totals.income >= totals.expense ? "positive" : "negative"}>
+                    <Link className="report-cell-link" href={`/report/${month}`} tabIndex={-1}>
+                      {currency.format(totals.income - totals.expense)}
+                    </Link>
+                  </td>
                 </tr>
               );
             })}</tbody>
