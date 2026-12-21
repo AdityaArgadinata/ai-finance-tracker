@@ -1,9 +1,9 @@
 "use client";
 
 import "./app-sidebar.css";
+import { useEffect, useState } from "react";
 import {
   Bell,
-  BookOpen,
   ChevronRight,
   CircleUserRound,
   FileText,
@@ -11,9 +11,11 @@ import {
   LayoutGrid,
   List,
   LogOut,
+  Menu,
   PiggyBank,
   Plus,
   Target,
+  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -37,8 +39,8 @@ const navGroups = [
   {
     title: "General",
     items: [
-      { label: "Accounts", href: "/accounts", icon: CircleUserRound },
-      { label: "Tutorial", href: "/tutorial", icon: BookOpen },
+      { label: "Accounts", href: "/accounts", mascot: "/mascot/account.png" },
+      { label: "Tutorial", href: "/tutorial", mascot: "/mascot/tutorial.png" },
     ],
   },
 ] as const;
@@ -73,6 +75,21 @@ export function AppHeaderClient({
   alerts,
 }: AppHeaderClientProps) {
   const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
   if (!pathname || pathname === "/login" || pathname.startsWith("/auth/")) {
     return null;
   }
@@ -175,12 +192,31 @@ export function AppHeaderClient({
 
   return (
     <>
-      <aside className="app-sidebar" aria-label="Main sidebar">
+      {mobileOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`app-sidebar${mobileOpen ? " mobile-open" : ""}`}
+        aria-label="Main sidebar"
+      >
         <div className="sidebar-head">
-          <Link className="brand" href="/">
-            <Image src="/normiuz.png" alt="" width={30} height={30} priority unoptimized /> Normiuz
+          <Link className="brand" href="/" onClick={() => setMobileOpen(false)}>
+            <Image src="/mascot/main.png" alt="" width={30} height={30} priority unoptimized /> Normiuz
           </Link>
           {renderNotifications("sidebar")}
+          <button
+            type="button"
+            className="sidebar-close-btn"
+            aria-label="Close menu"
+            onClick={() => setMobileOpen(false)}
+          >
+            <X />
+          </button>
         </div>
 
         <nav className="sidebar-nav" aria-label="Main navigation">
@@ -189,7 +225,7 @@ export function AppHeaderClient({
               <span className="sidebar-group-title">{group.title}</span>
               <div className="sidebar-links">
                 {group.items.map((item) => {
-                  const Icon = item.icon;
+                  const Icon = "icon" in item ? item.icon : null;
                   const exact = "exact" in item && item.exact;
                   const isActive =
                     item.href === "/"
@@ -202,8 +238,13 @@ export function AppHeaderClient({
                       key={item.href}
                       href={item.href}
                       className={`sidebar-link${isActive ? " active" : ""}`}
+                      onClick={() => setMobileOpen(false)}
                     >
-                      <Icon />
+                      {"mascot" in item ? (
+                        <Image src={item.mascot} alt="" width={20} height={20} unoptimized />
+                      ) : (
+                        Icon && <Icon />
+                      )}
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -214,7 +255,7 @@ export function AppHeaderClient({
         </nav>
 
         <div className="sidebar-footer">
-          <Link className="sidebar-add-btn" href="/transactions?new=1">
+          <Link className="sidebar-add-btn" href="/transactions?new=1" onClick={() => setMobileOpen(false)}>
             <Plus />
             <span>Add transaction</span>
           </Link>
@@ -223,9 +264,20 @@ export function AppHeaderClient({
       </aside>
 
       <header className="mobile-topbar">
-        <Link className="brand" href="/">
-          <Image src="/normiuz.png" alt="" width={28} height={28} priority unoptimized /> Normiuz
-        </Link>
+        <div className="mobile-topbar-left">
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu />
+          </button>
+          <Link className="brand" href="/">
+            <Image src="/mascot/main.png" alt="" width={28} height={28} priority unoptimized /> Normiuz
+          </Link>
+        </div>
         <div className="actions">
           {renderNotifications("mobile")}
           {renderProfileMenu("mobile")}

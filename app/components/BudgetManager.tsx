@@ -5,28 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
-  Car,
-  Cigarette,
-  Coffee,
   Eye,
   EyeOff,
-  Film,
-  GraduationCap,
-  Heart,
-  HeartPulse,
   Plus,
-  Receipt,
-  Shirt,
-  ShoppingBag,
   SlidersHorizontal,
-  Sparkles,
   Trash2,
-  Utensils,
-  Wallet,
   X,
 } from "lucide-react";
 import { deleteBudget, saveBudget } from "@/app/actions/budgets";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
+import { getCategoryIcon } from "@/lib/category-icon";
 import {
   OVERALL_BUDGET_KEY,
   type BudgetProgress,
@@ -73,37 +61,6 @@ function formatCompactRp(amount: number): string {
     return `${sign}Rp${val}k`;
   }
   return `${sign}Rp${abs}`;
-}
-
-function getCategoryIcon(category: string) {
-  switch (category) {
-    case "Cafe":
-      return Coffee;
-    case "Makanan & Minuman":
-      return Utensils;
-    case "Transportasi":
-      return Car;
-    case "Belanja":
-      return ShoppingBag;
-    case "Skincare":
-      return Sparkles;
-    case "Laundry":
-      return Shirt;
-    case "Tagihan & Utilitas":
-      return Receipt;
-    case "Hiburan":
-      return Film;
-    case "Kesehatan":
-      return HeartPulse;
-    case "Pendidikan":
-      return GraduationCap;
-    case "Date":
-      return Heart;
-    case "Rokok":
-      return Cigarette;
-    default:
-      return Wallet;
-  }
 }
 
 export function BudgetManager({
