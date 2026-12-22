@@ -122,6 +122,23 @@ html[data-theme="normiuz-light"] .page-heading p {
   color: var(--oy-text-secondary);
 }
 
+@media (max-width: 640px) {
+  html[data-theme="normiuz-light"] .page-heading {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  html[data-theme="normiuz-light"] .page-heading > .add-transaction {
+    margin-left: auto;
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
+
 html[data-theme="normiuz-light"] .card {
   background: var(--oy-panel);
   border: 1px solid transparent;
@@ -1280,6 +1297,89 @@ html[data-theme="normiuz-light"] .debt-direction-pill.receivable {
 html[data-theme="normiuz-light"] .debt-status-pill {
   background: var(--oy-bg);
   color: var(--oy-text-secondary);
+}
+
+@media (max-width: 640px) {
+  html[data-theme="normiuz-light"] .debt-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+  }
+
+  html[data-theme="normiuz-light"] .debt-summary-grid .debt-summary-card:last-child {
+    grid-column: 1 / -1;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f3;
+  }
+
+  html[data-theme="normiuz-light"] .debt-summary-card strong {
+    font-size: clamp(20px, 5.4vw, 24px);
+    line-height: 1.12;
+  }
+
+  html[data-theme="normiuz-light"] .debt-summary-head span {
+    font-size: 12px;
+  }
+
+  html[data-theme="normiuz-light"] .debt-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  html[data-theme="normiuz-light"] .debt-filter-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  html[data-theme="normiuz-light"] .debt-pill-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  html[data-theme="normiuz-light"] .debt-pill-group button {
+    width: 100%;
+    padding: 7px 6px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  html[data-theme="normiuz-light"] .debt-search {
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-theme="normiuz-light"] .debt-card {
+    padding: 14px 16px;
+    border-radius: 0;
+    gap: 10px;
+  }
+
+  html[data-theme="normiuz-light"] .debt-card-amount strong {
+    font-size: 16px;
+  }
+
+  html[data-theme="normiuz-light"] .debt-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  html[data-theme="normiuz-light"] .debt-card-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  html[data-theme="normiuz-light"] .debt-card-actions .debt-icon-btn:first-of-type {
+    margin-left: auto;
+  }
 }
 
 html[data-theme="normiuz-light"] .debt-status-pill.paid {
