@@ -580,3 +580,170 @@
     height: 12px;
   }
 }
+
+/* ==========================================================================
+   Oyenza Open-Canvas Refinement (remove monotonous nested card wrappers)
+   ========================================================================== */
+
+html[data-theme="normiuz-light"] .report-detail {
+  gap: 28px;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-lifetime {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 44px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #ececef;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-total {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-total > svg {
+  display: none;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-total > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-total > div span {
+  color: #6b6b70;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-total > div small {
+  color: #8e8e93;
+  font-size: 12px;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-total > strong {
+  margin-top: 2px;
+  font-size: clamp(26px, 2.8vw, 34px);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-total.income > strong {
+  color: #1e9e4a;
+}
+
+html[data-theme="normiuz-light"] .report-detail .analytics-total.expense > strong {
+  color: #e5484d;
+}
+
+html[data-theme="normiuz-light"] .report-detail .comparison-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+html[data-theme="normiuz-light"] .report-detail .comparison-heading {
+  padding: 0 0 12px;
+  border-bottom: 0;
+  background: transparent;
+}
+
+html[data-theme="normiuz-light"] .report-detail .comparison-heading span {
+  font-size: 12px;
+  color: #6b6b70;
+}
+
+html[data-theme="normiuz-light"] .report-detail .comparison-heading h2 {
+  margin-top: 2px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .report-detail .report-budget-link {
+  background: #f5f5f7;
+  border: 0;
+  color: #171717;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .report-detail .report-budget-link:hover {
+  background: #eaeaed;
+  color: #171717;
+}
+
+html[data-theme="normiuz-light"] .report-detail .report-budget-body {
+  background: #f5f5f7;
+  border-radius: 22px;
+  overflow: hidden;
+  padding: 0 0 4px;
+}
+
+html[data-theme="normiuz-light"] .report-detail .report-budget-overall {
+  border-top: 0;
+}
+
+html[data-theme="normiuz-light"] .report-detail .report-category-group {
+  padding: 0;
+  margin-bottom: 14px;
+}
+
+html[data-theme="normiuz-light"] .report-detail .report-category-group:last-child {
+  margin-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] .report-detail .report-category-group h3 {
+  margin: 0 0 8px 4px;
+}
+
+html[data-theme="normiuz-light"] .report-detail .report-category-list {
+  background: #f5f5f7;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+html[data-theme="normiuz-light"] .report-detail .comparison-table-wrap,
+html[data-theme="normiuz-light"] .report-detail .report-tx-mobile-list,
+html[data-theme="normiuz-light"] .report-detail .empty-transactions {
+  background: #f5f5f7;
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+html[data-theme="normiuz-light"] .report-detail .report-pagination {
+  padding: 14px 4px 0;
+  background: transparent;
+  border-top: 0;
+}
+
+@media (max-width: 640px) {
+  html[data-theme="normiuz-light"] .report-detail {
+    gap: 22px;
+  }
+
+  html[data-theme="normiuz-light"] .report-detail .analytics-lifetime {
+    gap: 16px 20px;
+    padding-bottom: 18px;
+  }
+
+  html[data-theme="normiuz-light"] .report-detail .analytics-total > strong {
+    font-size: 22px;
+  }
+
+  html[data-theme="normiuz-light"] .report-detail .comparison-heading {
+    padding: 0 0 10px;
+  }
+}

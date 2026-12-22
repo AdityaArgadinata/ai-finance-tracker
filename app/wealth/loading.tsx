@@ -12,12 +12,15 @@ export default function WealthLoading() {
         </div>
       </div>
 
-      <section className="sk-debt-summary">
+      <section
+        className="sk-debt-summary"
+        style={{ paddingBottom: 24, borderBottom: "1px solid #ececef" }}
+      >
         {Array.from({ length: 3 }).map((_, index) => (
-          <div className="sk-panel sk-title-group" key={index}>
+          <div className="sk-dash-kpi" key={index}>
             <div className="skeleton-line" style={{ width: 110, height: 13 }} />
-            <div className="skeleton-line" style={{ width: 170, height: 28 }} />
-            <div className="skeleton-line" style={{ width: 145, height: 12 }} />
+            <div className="skeleton-line" style={{ width: 185, height: 32 }} />
+            <div className="skeleton-line" style={{ width: 150, height: 12 }} />
           </div>
         ))}
       </section>

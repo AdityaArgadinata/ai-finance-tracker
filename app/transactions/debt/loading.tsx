@@ -9,17 +9,20 @@ export default function DebtLoading() {
         <i className="skeleton" style={{ width: 130, height: 44, borderRadius: 14 }} />
       </div>
 
-      <section className="sk-debt-summary">
+      <section
+        className="sk-debt-summary"
+        style={{ paddingBottom: 24, borderBottom: "1px solid #ececef" }}
+      >
         {Array.from({ length: 3 }).map((_, i) => (
-          <div className="sk-panel sk-title-group" key={i} style={{ gap: 12 }}>
+          <div className="sk-dash-kpi" key={i}>
             <i className="skeleton" style={{ width: 80, height: 13 }} />
-            <i className="skeleton" style={{ width: 150, height: 28 }} />
-            <i className="skeleton" style={{ width: 110, height: 12 }} />
+            <i className="skeleton" style={{ width: 170, height: 32 }} />
+            <i className="skeleton" style={{ width: 120, height: 12 }} />
           </div>
         ))}
       </section>
 
-      <section className="sk-table-card" style={{ gap: 16 }}>
+      <section className="sk-stack" style={{ gap: 16 }}>
         <div className="sk-row">
           <div className="sk-pills">
             <i className="skeleton sk-pill" style={{ width: 180 }} />
@@ -27,9 +30,9 @@ export default function DebtLoading() {
           </div>
           <i className="skeleton sk-pill" style={{ width: 220 }} />
         </div>
-        <div className="sk-debt-cards">
+        <div className="sk-list-panel">
           {Array.from({ length: 4 }).map((_, i) => (
-            <i className="skeleton" key={i} style={{ height: 138, borderRadius: 18 }} />
+            <i className="skeleton sk-table-row" key={i} style={{ height: 78 }} />
           ))}
         </div>
       </section>

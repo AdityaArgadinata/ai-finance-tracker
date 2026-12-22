@@ -1143,44 +1143,46 @@ html[data-theme="normiuz-light"] .debt-notice.error {
 }
 
 html[data-theme="normiuz-light"] .debt-summary-grid {
-  gap: 12px;
+  gap: 20px 36px;
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #ececef;
 }
 
-html[data-theme="normiuz-light"] .debt-summary-card,
-html[data-theme="normiuz-light"] .debt-board {
-  padding: 18px;
-  background: var(--oy-panel);
+html[data-theme="normiuz-light"] .debt-summary-card {
+  gap: 6px;
+  padding: 0;
+  background: transparent;
   border: 0;
-  border-radius: var(--oy-r-panel);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] .debt-board {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   box-shadow: none;
 }
 
 html[data-theme="normiuz-light"] .debt-summary-head span {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
   color: var(--oy-text-secondary);
 }
 
 html[data-theme="normiuz-light"] .debt-summary-icon {
-  background: var(--oy-bg);
-  color: var(--oy-text);
-  border-radius: var(--oy-r-tile);
-}
-
-html[data-theme="normiuz-light"] .debt-summary-icon.payable {
-  background: var(--oy-expense-soft);
-  color: var(--oy-expense);
-}
-
-html[data-theme="normiuz-light"] .debt-summary-icon.receivable {
-  background: var(--oy-income-soft);
-  color: var(--oy-income);
+  display: none;
 }
 
 html[data-theme="normiuz-light"] .debt-summary-card strong {
+  font-size: clamp(26px, 2.8vw, 34px);
   font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
 
 html[data-theme="normiuz-light"] .debt-summary-card strong.payable,
@@ -1194,7 +1196,7 @@ html[data-theme="normiuz-light"] .debt-card-amount strong.receivable {
 }
 
 html[data-theme="normiuz-light"] .debt-pill-group {
-  background: var(--oy-elevated);
+  background: var(--oy-panel);
   border: 0;
 }
 
@@ -1217,20 +1219,45 @@ html[data-theme="normiuz-light"] .debt-pill-group button.active {
 
 html[data-theme="normiuz-light"] .debt-search input {
   height: 42px;
-  background: var(--oy-bg);
-  border: 0;
+  background: var(--oy-panel);
+  border: 1px solid transparent;
   color: var(--oy-text);
 }
 
-html[data-theme="normiuz-light"] .debt-card {
-  padding: 16px;
+html[data-theme="normiuz-light"] .debt-search input:focus {
   background: var(--oy-bg);
+  border-color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .debt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--oy-panel);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+html[data-theme="normiuz-light"] .debt-card {
+  padding: 16px 20px;
+  background: transparent;
   border: 0;
-  border-radius: 18px;
+  border-bottom: 1px solid #e3e3e7;
+  border-radius: 0;
+  transition: background 0.14s ease;
+}
+
+html[data-theme="normiuz-light"] .debt-card:last-child {
+  border-bottom: 0;
 }
 
 html[data-theme="normiuz-light"] .debt-card:hover {
-  background: #fafafa;
+  background: rgba(23, 23, 23, 0.03);
+}
+
+html[data-theme="normiuz-light"] .debt-empty {
+  background: var(--oy-panel);
+  border-radius: 22px;
 }
 
 html[data-theme="normiuz-light"] .debt-card-identity h3,
@@ -1251,7 +1278,7 @@ html[data-theme="normiuz-light"] .debt-direction-pill.receivable {
 }
 
 html[data-theme="normiuz-light"] .debt-status-pill {
-  background: var(--oy-panel);
+  background: var(--oy-bg);
   color: var(--oy-text-secondary);
 }
 

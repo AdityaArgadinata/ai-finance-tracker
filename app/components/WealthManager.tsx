@@ -12,9 +12,7 @@ import {
   PiggyBank,
   Plus,
   Trash2,
-  TrendingDown,
   TrendingUp,
-  Wallet,
   X,
 } from "lucide-react";
 import {
@@ -259,26 +257,16 @@ export function WealthManager({
       )}
 
       <section className="wealth-summary-grid" aria-label="Wealth overview">
-        <article className="wealth-summary-card">
-          <div className="wealth-summary-head">
-            <span>Active capital</span>
-            <i className="wealth-summary-icon">
-              <PiggyBank />
-            </i>
-          </div>
+        <div className="wealth-summary-item">
+          <span>Active capital</span>
           <strong>{formatCurrency(summary.activeCapital)}</strong>
           <small>
             Savings {formatCurrency(summary.savingsCapital)} · Invest {formatCurrency(summary.investmentCapital)}
           </small>
-        </article>
+        </div>
 
-        <article className="wealth-summary-card">
-          <div className="wealth-summary-head">
-            <span>Realized profit / loss</span>
-            <i className={`wealth-summary-icon ${pnlTone}`}>
-              {summary.totalRealizedPnl < 0 ? <TrendingDown /> : <TrendingUp />}
-            </i>
-          </div>
+        <div className="wealth-summary-item">
+          <span>Realized profit / loss</span>
           <strong className={pnlTone}>
             {summary.totalRealizedPnl > 0 ? "+ " : summary.totalRealizedPnl < 0 ? "− " : ""}
             {formatCurrency(Math.abs(summary.totalRealizedPnl))}
@@ -288,20 +276,15 @@ export function WealthManager({
               ? "No withdrawals recorded yet"
               : `From ${summary.withdrawCount} ${summary.withdrawCount === 1 ? "withdrawal" : "withdrawals"}`}
           </small>
-        </article>
+        </div>
 
-        <article className="wealth-summary-card">
-          <div className="wealth-summary-head">
-            <span>Total withdrawn</span>
-            <i className="wealth-summary-icon">
-              <Wallet />
-            </i>
-          </div>
+        <div className="wealth-summary-item">
+          <span>Total withdrawn</span>
           <strong>{formatCurrency(summary.totalWithdrawn)}</strong>
           <small>
             {summary.activeCount} active {summary.activeCount === 1 ? "account" : "accounts"}
           </small>
-        </article>
+        </div>
       </section>
 
       <section className="wealth-col">
