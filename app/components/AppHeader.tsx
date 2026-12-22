@@ -1,25 +1,17 @@
 import { AppHeaderClient } from "@/app/components/AppHeaderClient";
 import { computeMonthlyBudgetSummary, jakartaMonthRange } from "@/lib/budget";
-import { createAuthClient } from "@/lib/supabase-auth";
+import { getBudgets } from "@/lib/supabase";
+import { createAuthClient, getCurrentUser } from "@/lib/supabase-auth";
 
 export async function AppHeader() {
-  let supabase;
-  try {
-    supabase = await createAuthClient();
-  } catch {
-    return null;
-  }
-
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  const user = await getCurrentUser();
   const name = user?.user_metadata.full_name ?? user?.user_metadata.name ?? user?.email?.split("@")[0];
-  if (error || !user || !name) return null;
+  if (!user || !name) return null;
 
+  const supabase = await createAuthClient();
   const monthRange = jakartaMonthRange();
-  const [budgetsResult, expensesResult] = await Promise.all([
-    supabase.from("user_budgets").select("kategori, amount, alert_threshold"),
+  const [budgets, expensesResult] = await Promise.all([
+    getBudgets(),
     supabase
       .from("transactions")
       .select("kategori, nominal, jenis, created_at")
@@ -29,7 +21,7 @@ export async function AppHeader() {
   ]);
 
   const budgetSummary = computeMonthlyBudgetSummary(
-    budgetsResult.error ? [] : (budgetsResult.data ?? []),
+    budgets,
     expensesResult.error ? [] : (expensesResult.data ?? []),
   );
   const hasBudgets = Boolean(budgetSummary.overall || budgetSummary.categories.length > 0);

@@ -1,7 +1,7 @@
 import { BadgeCheck, CalendarDays, Clock3, KeyRound, Mail } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AccountAvatar } from "@/app/components/AccountAvatar";
-import { createAuthClient } from "@/lib/supabase-auth";
+import { createAuthClient, getCurrentUser } from "@/lib/supabase-auth";
 import { TelegramIntegration } from "@/app/components/TelegramIntegration";
 import { ResetAllData } from "@/app/components/ResetAllData";
 
@@ -11,8 +11,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const params = await searchParams;
   const aiStatus = params.ai;
   const aiReason = params.reason;
-  const supabase = await createAuthClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([createAuthClient(), getCurrentUser()]);
 
   if (!user) redirect("/login");
 

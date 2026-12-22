@@ -8,7 +8,7 @@ import { SpendingTrendChart, type SpendingTrendPoint } from "@/app/components/Sp
 import { buildFlowBuckets, getPeriodWindow, type AnalyticsPeriod } from "@/lib/analytics";
 import { getCategoryIcon } from "@/lib/category-icon";
 import { getTransactions } from "@/lib/supabase";
-import { createAuthClient } from "@/lib/supabase-auth";
+import { getCurrentUser } from "@/lib/supabase-auth";
 import { formatCurrency, translateCategory } from "@/lib/utils";
 
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -78,9 +78,8 @@ export default async function Home({
   const period: AnalyticsPeriod =
     requestedPeriod === "week" || requestedPeriod === "year" ? requestedPeriod : "month";
 
-  const supabase = await createAuthClient();
-  const [{ data: { user } }, allTransactions] = await Promise.all([
-    supabase.auth.getUser(),
+  const [user, allTransactions] = await Promise.all([
+    getCurrentUser(),
     getTransactions(),
   ]);
   if (!user) redirect("/login");

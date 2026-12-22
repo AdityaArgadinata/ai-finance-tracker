@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createAuthClient } from "@/lib/supabase-auth";
 import type { DebtRecord } from "@/lib/debt";
 import type { WealthAccount, WealthHistoryEntry } from "@/lib/wealth";
@@ -22,11 +23,11 @@ export interface Budget {
   updated_at: string;
 }
 
-export async function getTransactions(): Promise<Transaction[]> {
+export const getTransactions = cache(async (): Promise<Transaction[]> => {
   const supabase = await createAuthClient();
   const { data, error } = await supabase
     .from("transactions")
-    .select("*")
+    .select("id, created_at, jenis, kategori, item, nominal, user_id")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -35,13 +36,13 @@ export async function getTransactions(): Promise<Transaction[]> {
   }
 
   return data ?? [];
-}
+});
 
-export async function getBudgets(): Promise<Budget[]> {
+export const getBudgets = cache(async (): Promise<Budget[]> => {
   const supabase = await createAuthClient();
   const { data, error } = await supabase
     .from("user_budgets")
-    .select("*")
+    .select("id, user_id, kategori, amount, alert_threshold, created_at, updated_at")
     .order("kategori", { ascending: true });
 
   if (error) {
@@ -50,15 +51,15 @@ export async function getBudgets(): Promise<Budget[]> {
   }
 
   return data ?? [];
-}
+});
 
 export type Debt = DebtRecord;
 
-export async function getDebts(): Promise<{ debts: Debt[]; missingTable: boolean }> {
+export const getDebts = cache(async (): Promise<{ debts: Debt[]; missingTable: boolean }> => {
   const supabase = await createAuthClient();
   const { data, error } = await supabase
     .from("user_debts")
-    .select("*")
+    .select("id, user_id, direction, person, amount, paid_amount, note, due_date, status, created_at, updated_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -73,28 +74,34 @@ export async function getDebts(): Promise<{ debts: Debt[]; missingTable: boolean
   }
 
   return { debts: (data ?? []) as Debt[], missingTable: false };
-}
+});
 
-export async function getWealthData(): Promise<{
+const isWealthTableMissing = (err: { code?: string; message?: string } | null) =>
+  Boolean(
+    err &&
+      (err.code === "42P01" ||
+        err.code === "PGRST205" ||
+        (/user_wealth_/i.test(err.message ?? "") && /does not exist|could not find/i.test(err.message ?? ""))),
+  );
+
+export const getWealthData = cache(async (): Promise<{
   accounts: WealthAccount[];
   history: WealthHistoryEntry[];
   missingTable: boolean;
-}> {
+}> => {
   const supabase = await createAuthClient();
   const [accountsRes, historyRes] = await Promise.all([
-    supabase.from("user_wealth_accounts").select("*").order("created_at", { ascending: false }),
-    supabase.from("user_wealth_history").select("*").order("created_at", { ascending: false }),
+    supabase
+      .from("user_wealth_accounts")
+      .select("id, user_id, name, type, capital, total_deposited, total_withdrawn, realized_pnl, note, created_at, updated_at")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("user_wealth_history")
+      .select("id, user_id, account_id, account_name, action, capital_amount, received_amount, profit_loss, note, created_at")
+      .order("created_at", { ascending: false }),
   ]);
 
-  const checkMissing = (err: { code?: string; message?: string } | null) =>
-    Boolean(
-      err &&
-        (err.code === "42P01" ||
-          err.code === "PGRST205" ||
-          (/user_wealth_/i.test(err.message ?? "") && /does not exist|could not find/i.test(err.message ?? ""))),
-    );
-
-  if (checkMissing(accountsRes.error) || checkMissing(historyRes.error)) {
+  if (isWealthTableMissing(accountsRes.error) || isWealthTableMissing(historyRes.error)) {
     return { accounts: [], history: [], missingTable: true };
   }
 
@@ -106,4 +113,26 @@ export async function getWealthData(): Promise<{
     history: (historyRes.data ?? []) as WealthHistoryEntry[],
     missingTable: false,
   };
-}
+});
+
+export const getWealthHistory = cache(async (): Promise<{
+  history: WealthHistoryEntry[];
+  missingTable: boolean;
+}> => {
+  const supabase = await createAuthClient();
+  const historyRes = await supabase
+    .from("user_wealth_history")
+    .select("id, user_id, account_id, account_name, action, capital_amount, received_amount, profit_loss, note, created_at")
+    .order("created_at", { ascending: false });
+
+  if (isWealthTableMissing(historyRes.error)) {
+    return { history: [], missingTable: true };
+  }
+
+  if (historyRes.error) console.error("Error fetching wealth history:", historyRes.error);
+
+  return {
+    history: (historyRes.data ?? []) as WealthHistoryEntry[],
+    missingTable: false,
+  };
+});

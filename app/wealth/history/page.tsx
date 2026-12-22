@@ -1,9 +1,9 @@
 import "../wealth.css";
 import { WealthHistoryView } from "@/app/components/WealthHistoryView";
-import { getWealthData } from "@/lib/supabase";
+import { getWealthHistory } from "@/lib/supabase";
 
 export default async function WealthHistoryPage() {
-  const { history, missingTable } = await getWealthData();
+  const { history, missingTable } = await getWealthHistory();
 
   return (
     <main className="shell">

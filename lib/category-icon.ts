@@ -1,5 +1,4 @@
 import { createElement, type ComponentType } from "react";
-import { Emoji } from "emoji-picker-react";
 
 const CATEGORY_EMOJI: Record<string, string> = {
   Cafe: "2615",
@@ -19,9 +18,20 @@ const CATEGORY_EMOJI: Record<string, string> = {
   Bisnis: "1f4bc",
 };
 
+const APPLE_EMOJI_CDN = "https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64";
+
 const makeEmojiIcon = (unified: string): ComponentType => {
+  const src = `${APPLE_EMOJI_CDN}/${unified}.png`;
   const EmojiIcon = () =>
-    createElement(Emoji, { unified, emojiStyle: "apple", size: 18 });
+    createElement("img", {
+      src,
+      alt: "",
+      width: 18,
+      height: 18,
+      loading: "lazy",
+      decoding: "async",
+      style: { width: 18, height: 18, objectFit: "contain", display: "block" },
+    });
   EmojiIcon.displayName = `CategoryEmoji(${unified})`;
   return EmojiIcon;
 };
