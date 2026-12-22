@@ -188,10 +188,29 @@ export default async function ReportDetailPage({ params, searchParams }: { param
         </div>
         <article className="card comparison-card">
           <div className="comparison-heading"><div><span>{transactions.length} transactions</span><h2>Transactions</h2></div></div>
-          {!transactions.length ? <p className="empty-transactions">No transactions in this month.</p> : <div className="comparison-table-wrap"><table className="comparison-table">
-            <thead><tr><th scope="col">Description</th><th scope="col">Date (WIB)</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Amount</th></tr></thead>
-            <tbody>{rows.map((tx) => <tr key={tx.id}><th scope="row">{tx.item}</th><td>{date.format(new Date(tx.created_at))}</td><td>{translateCategory(tx.kategori)}</td><td className={tx.jenis === "pemasukan" ? "positive" : "negative"}>{tx.jenis === "pemasukan" ? "Income" : "Expense"}</td><td className={tx.jenis === "pemasukan" ? "positive" : "negative"}>{tx.jenis === "pemasukan" ? "+ " : "− "}{currency.format(tx.nominal)}</td></tr>)}</tbody>
-          </table></div>}
+          {!transactions.length ? <p className="empty-transactions">No transactions in this month.</p> : <>
+            <div className="comparison-table-wrap"><table className="comparison-table">
+              <thead><tr><th scope="col">Description</th><th scope="col">Date (WIB)</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Amount</th></tr></thead>
+              <tbody>{rows.map((tx) => <tr key={tx.id}><th scope="row">{tx.item}</th><td>{date.format(new Date(tx.created_at))}</td><td>{translateCategory(tx.kategori)}</td><td className={tx.jenis === "pemasukan" ? "positive" : "negative"}>{tx.jenis === "pemasukan" ? "Income" : "Expense"}</td><td className={tx.jenis === "pemasukan" ? "positive" : "negative"}>{tx.jenis === "pemasukan" ? "+ " : "− "}{currency.format(tx.nominal)}</td></tr>)}</tbody>
+            </table></div>
+            <ul className="report-tx-mobile-list">
+              {rows.map((tx) => {
+                const isIncome = tx.jenis === "pemasukan";
+                return (
+                  <li className="report-tx-mobile-item" key={tx.id}>
+                    <div className="report-tx-mobile-left">
+                      <strong>{tx.item}</strong>
+                      <small>{translateCategory(tx.kategori)} · {date.format(new Date(tx.created_at))}</small>
+                    </div>
+                    <div className={`report-tx-mobile-right ${isIncome ? "positive" : "negative"}`}>
+                      <b>{isIncome ? "+ " : "− "}{currency.format(tx.nominal)}</b>
+                      <span>{isIncome ? "Income" : "Expense"}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </>}
           {transactions.length > 0 && <footer className="table-pagination report-pagination">
             <span>Showing <b>{start + 1}–{Math.min(start + PAGE_SIZE, transactions.length)}</b> of {transactions.length}</span>
             <nav className="pagination-controls" aria-label="Report transactions pagination">

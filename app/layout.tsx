@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { AppHeader } from "@/app/components/AppHeader";
 import "./globals.css";
 import "./themes/normiuz-light.css";
@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "Normiuz",
   description: "Dashboard keuangan dengan analitik transaksi real-time",
   icons: { icon: "/mascot/main.png", apple: "/mascot/main.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({

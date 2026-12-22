@@ -207,9 +207,11 @@
   top: auto;
   bottom: calc(100% + 10px);
   left: 0;
-  right: auto;
-  width: 244px;
-  transform-origin: bottom left;
+  right: 0;
+  width: 100%;
+  transform: none;
+  transform-origin: bottom center;
+  animation: profile-in 0.15s ease-out;
 }
 
 .app-sidebar .sidebar-notification > .profile-popover {

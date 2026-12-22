@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PieChart } from "react-minimal-pie-chart";
 import { formatCurrency, translateCategory } from "@/lib/utils";
 
-const colors = ["#c5ff4a", "#72d6b9", "#f4c95d", "#f28b82", "#8ea7ff", "#c79af2", "#66c7e8", "#e8e3d5", "#9cb56b", "#d98ca3"];
+const colors = ["#93C5FD", "#F9A8D4", "#86EFAC", "#FDE08D", "#C4B5FD", "#FDBA74", "#7DD3FC", "#FCA5A5", "#99F6E4", "#D8B4FE"];
 
 export function SpendingCategories({ categories, expense, from, to }: { categories: [string, number][]; expense: number; from?: string; to?: string }) {
   const [hovered, setHovered] = useState<number | null>(null);

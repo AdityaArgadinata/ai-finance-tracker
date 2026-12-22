@@ -8,16 +8,16 @@ import { getCategoryIcon } from "@/lib/category-icon";
 import { formatCurrency, translateCategory } from "@/lib/utils";
 
 const SLICE_COLORS = [
-  "#0EA5E9",
-  "#B07A4F",
-  "#6366F1",
-  "#22C55E",
-  "#F59E0B",
-  "#F2555A",
-  "#EC4899",
-  "#14B8A6",
-  "#8B5CF6",
-  "#A1A1AA",
+  "#93C5FD",
+  "#F9A8D4",
+  "#86EFAC",
+  "#FDE08D",
+  "#C4B5FD",
+  "#FDBA74",
+  "#7DD3FC",
+  "#FCA5A5",
+  "#99F6E4",
+  "#D8B4FE",
 ];
 
 function formatCompactRp(amount: number): string {
@@ -129,7 +129,7 @@ export function DashboardDonut({
                 >
                   <span
                     className="dash-cat-icon"
-                    style={{ background: `${color}1f`, color }}
+                    style={{ background: `${color}40`, color }}
                     aria-hidden="true"
                   >
                     <Icon />

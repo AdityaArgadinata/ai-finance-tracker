@@ -56,6 +56,7 @@ html[data-theme="normiuz-light"] {
   --oy-r-panel: 24px;
   --oy-r-control: 14px;
   --oy-r-tile: 14px;
+  background: #ffffff;
   color-scheme: light;
 }
 
@@ -97,7 +98,7 @@ html[data-theme="normiuz-light"] .welcome span {
 }
 
 html[data-theme="normiuz-light"] .page-heading {
-  padding: 28px 0 18px;
+  padding: 12px 0 20px;
 }
 
 html[data-theme="normiuz-light"] .page-heading span {
