@@ -23,6 +23,7 @@ import {
   toggleDebtStatus,
   updateDebt,
 } from "@/app/actions/debts";
+import { IosModal } from "@/app/components/IosModal";
 import { DatePicker } from "@/app/components/DatePicker";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import type { DebtDirection, DebtItemView, DebtSummary } from "@/lib/debt";
@@ -374,33 +375,33 @@ export function DebtManager({
         )}
       </section>
 
-      {editing !== undefined && (
-        <div
-          className="transaction-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="debt-form-title"
-        >
+      <IosModal
+        open={editing !== undefined}
+        data={editing}
+        onClose={() => setEditing(undefined)}
+        ariaLabelledBy="debt-form-title"
+      >
+        {(currentEditing) => (
           <form
             action={async (formData) => {
               setNotice(undefined);
-              const result = editing ? await updateDebt(formData) : await createDebt(formData);
+              const result = currentEditing ? await updateDebt(formData) : await createDebt(formData);
               if (result.error) {
                 setNotice({ message: result.error, error: true });
                 return;
               }
               setEditing(undefined);
-              setNotice({ message: editing ? "Debt updated." : "Debt added." });
+              setNotice({ message: currentEditing ? "Debt updated." : "Debt added." });
             }}
           >
             <header>
-              <h2 id="debt-form-title">{editing ? "Edit debt" : "Add debt"}</h2>
+              <h2 id="debt-form-title">{currentEditing ? "Edit debt" : "Add debt"}</h2>
               <button type="button" aria-label="Close" onClick={() => setEditing(undefined)}>
                 <X />
               </button>
             </header>
 
-            {editing && <input type="hidden" name="id" value={editing.id} />}
+            {currentEditing && <input type="hidden" name="id" value={currentEditing.id} />}
             <input type="hidden" name="direction" value={formDirection} />
 
             <div className="debt-direction-toggle" role="group" aria-label="Debt direction">
@@ -429,7 +430,7 @@ export function DebtManager({
                 maxLength={100}
                 name="person"
                 placeholder="e.g. Budi"
-                defaultValue={editing?.person ?? ""}
+                defaultValue={currentEditing?.person ?? ""}
               />
             </label>
 
@@ -442,11 +443,11 @@ export function DebtManager({
                 type="number"
                 name="amount"
                 placeholder="100000"
-                defaultValue={editing?.amount ?? ""}
+                defaultValue={currentEditing?.amount ?? ""}
               />
             </label>
 
-            {editing && (
+            {currentEditing && (
               <label>
                 <span>Already paid (IDR)</span>
                 <input
@@ -454,7 +455,7 @@ export function DebtManager({
                   step="1"
                   type="number"
                   name="paid_amount"
-                  defaultValue={editing.paid_amount}
+                  defaultValue={currentEditing.paid_amount}
                 />
               </label>
             )}
@@ -462,9 +463,9 @@ export function DebtManager({
             <label>
               <span>Due date (optional)</span>
               <DatePicker
-                key={editing ? `due-${editing.id}` : "due-new"}
+                key={currentEditing ? `due-${currentEditing.id}` : "due-new"}
                 name="due_date"
-                defaultValue={editing?.due_date ?? ""}
+                defaultValue={currentEditing?.due_date ?? ""}
                 placeholder="No due date"
                 clearable
                 variant="modal"
@@ -478,7 +479,7 @@ export function DebtManager({
                 maxLength={200}
                 name="note"
                 placeholder="e.g. Split dinner bill"
-                defaultValue={editing?.note ?? ""}
+                defaultValue={currentEditing?.note ?? ""}
               />
             </label>
 
@@ -487,116 +488,120 @@ export function DebtManager({
                 Cancel
               </button>
               <TransactionSubmitButton>
-                {editing ? "Save changes" : "Save debt"}
+                {currentEditing ? "Save changes" : "Save debt"}
               </TransactionSubmitButton>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </IosModal>
 
-      {paying && (
-        <div
-          className="transaction-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pay-debt-title"
-        >
-          <form
-            action={async (formData) => {
-              setNotice(undefined);
-              const result = await recordDebtPayment(formData);
-              if (result.error) {
-                setNotice({ message: result.error, error: true });
-                return;
-              }
-              setPaying(null);
-              setNotice({ message: `Payment recorded for ${paying.person}.` });
-            }}
-          >
-            <header>
-              <h2 id="pay-debt-title">Record payment</h2>
-              <button type="button" aria-label="Close" onClick={() => setPaying(null)}>
-                <X />
-              </button>
-            </header>
+      <IosModal
+        open={Boolean(paying)}
+        data={paying}
+        onClose={() => setPaying(null)}
+        ariaLabelledBy="pay-debt-title"
+      >
+        {(currentPaying) =>
+          currentPaying ? (
+            <form
+              action={async (formData) => {
+                setNotice(undefined);
+                const result = await recordDebtPayment(formData);
+                if (result.error) {
+                  setNotice({ message: result.error, error: true });
+                  return;
+                }
+                setPaying(null);
+                setNotice({ message: `Payment recorded for ${currentPaying.person}.` });
+              }}
+            >
+              <header>
+                <h2 id="pay-debt-title">Record payment</h2>
+                <button type="button" aria-label="Close" onClick={() => setPaying(null)}>
+                  <X />
+                </button>
+              </header>
 
-            <div className="debt-modal-meta">
-              <strong>{paying.person}</strong>
-              <span>
-                {paying.direction === "payable" ? "I owe" : "Owed to me"} · Remaining{" "}
-                {formatCurrency(paying.remaining)}
-              </span>
-            </div>
+              <div className="debt-modal-meta">
+                <strong>{currentPaying.person}</strong>
+                <span>
+                  {currentPaying.direction === "payable" ? "I owe" : "Owed to me"} · Remaining{" "}
+                  {formatCurrency(currentPaying.remaining)}
+                </span>
+              </div>
 
-            <input type="hidden" name="id" value={paying.id} />
+              <input type="hidden" name="id" value={currentPaying.id} />
 
-            <label>
-              <span>Payment amount (IDR)</span>
-              <input
-                required
-                min="1"
-                max={paying.remaining}
-                step="1"
-                type="number"
-                name="payment_amount"
-                defaultValue={paying.remaining}
-              />
-            </label>
+              <label>
+                <span>Payment amount (IDR)</span>
+                <input
+                  required
+                  min="1"
+                  max={currentPaying.remaining}
+                  step="1"
+                  type="number"
+                  name="payment_amount"
+                  defaultValue={currentPaying.remaining}
+                />
+              </label>
 
-            <div className="transaction-modal-actions">
-              <button type="button" onClick={() => setPaying(null)}>
-                Cancel
-              </button>
-              <TransactionSubmitButton>Record payment</TransactionSubmitButton>
-            </div>
-          </form>
-        </div>
-      )}
+              <div className="transaction-modal-actions">
+                <button type="button" onClick={() => setPaying(null)}>
+                  Cancel
+                </button>
+                <TransactionSubmitButton>Record payment</TransactionSubmitButton>
+              </div>
+            </form>
+          ) : null
+        }
+      </IosModal>
 
-      {deleting && (
-        <div
-          className="transaction-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-debt-title"
-        >
-          <form
-            className="delete-transaction-modal"
-            action={async (formData) => {
-              setNotice(undefined);
-              const result = await deleteDebt(formData);
-              if (result.error) {
-                setNotice({ message: result.error, error: true });
-                return;
-              }
-              setDeleting(null);
-              setNotice({ message: `Deleted debt for ${deleting.person}.` });
-            }}
-          >
-            <header>
-              <h2 id="delete-debt-title">Delete debt?</h2>
-              <button type="button" aria-label="Close" onClick={() => setDeleting(null)}>
-                <X />
-              </button>
-            </header>
-            <p>
-              <strong>{deleting.person}</strong>
-              <span>
-                {deleting.direction === "payable" ? "I owe" : "Owed to me"} ·{" "}
-                {formatCurrency(deleting.amount)}
-              </span>
-              This action cannot be undone.
-            </p>
-            <input type="hidden" name="id" value={deleting.id} />
-            <div className="transaction-modal-actions">
-              <button type="button" onClick={() => setDeleting(null)}>
-                Cancel
-              </button>
-              <TransactionSubmitButton>Delete debt</TransactionSubmitButton>
-            </div>
-          </form>
-        </div>
-      )}
+      <IosModal
+        open={Boolean(deleting)}
+        data={deleting}
+        onClose={() => setDeleting(null)}
+        ariaLabelledBy="delete-debt-title"
+      >
+        {(currentDeleting) =>
+          currentDeleting ? (
+            <form
+              className="delete-transaction-modal"
+              action={async (formData) => {
+                setNotice(undefined);
+                const result = await deleteDebt(formData);
+                if (result.error) {
+                  setNotice({ message: result.error, error: true });
+                  return;
+                }
+                setDeleting(null);
+                setNotice({ message: `Deleted debt for ${currentDeleting.person}.` });
+              }}
+            >
+              <header>
+                <h2 id="delete-debt-title">Delete debt?</h2>
+                <button type="button" aria-label="Close" onClick={() => setDeleting(null)}>
+                  <X />
+                </button>
+              </header>
+              <p>
+                <strong>{currentDeleting.person}</strong>
+                <span>
+                  {currentDeleting.direction === "payable" ? "I owe" : "Owed to me"} ·{" "}
+                  {formatCurrency(currentDeleting.amount)}
+                </span>
+                This action cannot be undone.
+              </p>
+              <input type="hidden" name="id" value={currentDeleting.id} />
+              <div className="transaction-modal-actions">
+                <button type="button" onClick={() => setDeleting(null)}>
+                  Cancel
+                </button>
+                <TransactionSubmitButton>Delete debt</TransactionSubmitButton>
+              </div>
+            </form>
+          ) : null
+        }
+      </IosModal>
     </>
   );
 }

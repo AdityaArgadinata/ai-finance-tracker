@@ -1,9 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import { AppHeader } from "@/app/components/AppHeader";
 import { PwaRegister } from "@/app/components/PwaRegister";
 import "./globals.css";
 import "./themes/normiuz-light.css";
+import "./themes/ios-native.css";
 import "./skeletons.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   title: "Normiuz",
@@ -20,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#f2f2f7",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -32,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" data-theme="normiuz-light" className="h-full antialiased">
+    <html lang="id" data-theme="normiuz-light" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <PwaRegister />
         <AppHeader />

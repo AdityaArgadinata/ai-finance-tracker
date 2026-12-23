@@ -31,6 +31,7 @@ import {
   withdrawWealth,
 } from "@/app/actions/wealth";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
+import { IosModal } from "@/app/components/IosModal";
 import {
   PRIMARY_BANKS,
   computeWithdrawPnl,
@@ -440,16 +441,14 @@ export function WealthManager({
       </section>
 
       {/* Main Balance Bank Picker Modal */}
-      {mainBankModalOpen && (
-        <div
-          className="transaction-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="wealth-main-bank-title"
-          onClick={(event) => {
-            if (event.target === event.currentTarget && !savingBank) setMainBankModalOpen(false);
-          }}
-        >
+      <IosModal
+        open={mainBankModalOpen}
+        data={mainBankModalOpen}
+        canClose={!savingBank}
+        onClose={() => setMainBankModalOpen(false)}
+        ariaLabelledBy="wealth-main-bank-title"
+      >
+        {() => (
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -610,32 +609,30 @@ export function WealthManager({
               </button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </IosModal>
 
       {/* Account Detail Modal */}
-      {selectedAccount && (
-        <div
-          className="transaction-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="wealth-detail-title"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setSelectedAccount(null);
-          }}
-        >
-          <div className="wealth-detail-sheet">
-            <header>
-              <div className="wealth-detail-brand">
-                <PlatformAvatar name={selectedAccount.name} type={selectedAccount.type} />
-                <div>
-                  <h2 id="wealth-detail-title">{selectedAccount.name}</h2>
-                  <span>
-                    {selectedAccount.type === "investment" ? "Investment" : "Savings"}
-                    {selectedAccount.note ? ` · ${selectedAccount.note}` : ""}
-                  </span>
+      <IosModal
+        open={Boolean(selectedAccount)}
+        data={selectedAccount}
+        onClose={() => setSelectedAccount(null)}
+        ariaLabelledBy="wealth-detail-title"
+      >
+        {(currentAccount) =>
+          currentAccount ? (
+            <div className="wealth-detail-sheet">
+              <header>
+                <div className="wealth-detail-brand">
+                  <PlatformAvatar name={currentAccount.name} type={currentAccount.type} />
+                  <div>
+                    <h2 id="wealth-detail-title">{currentAccount.name}</h2>
+                    <span>
+                      {currentAccount.type === "investment" ? "Investment" : "Savings"}
+                      {currentAccount.note ? ` · ${currentAccount.note}` : ""}
+                    </span>
+                  </div>
                 </div>
-              </div>
               <button
                 type="button"
                 aria-label="Close"
@@ -648,33 +645,33 @@ export function WealthManager({
             <div className="wealth-detail-stats">
               <div className="wealth-detail-stat">
                 <span>Active capital</span>
-                <strong>{formatCurrency(selectedAccount.capital)}</strong>
+                <strong>{formatCurrency(currentAccount.capital)}</strong>
               </div>
               <div className="wealth-detail-stat">
                 <span>Realized P/L</span>
                 <strong
                   className={
-                    selectedAccount.realized_pnl > 0
+                    currentAccount.realized_pnl > 0
                       ? "profit"
-                      : selectedAccount.realized_pnl < 0
+                      : currentAccount.realized_pnl < 0
                         ? "loss"
                         : ""
                   }
                 >
-                  {selectedAccount.realized_pnl > 0
-                    ? `+${formatCurrency(selectedAccount.realized_pnl)}`
-                    : selectedAccount.realized_pnl < 0
-                      ? `−${formatCurrency(Math.abs(selectedAccount.realized_pnl))}`
+                  {currentAccount.realized_pnl > 0
+                    ? `+${formatCurrency(currentAccount.realized_pnl)}`
+                    : currentAccount.realized_pnl < 0
+                      ? `−${formatCurrency(Math.abs(currentAccount.realized_pnl))}`
                       : formatCurrency(0)}
                 </strong>
               </div>
               <div className="wealth-detail-stat">
                 <span>Total deposited</span>
-                <strong>{formatCurrency(selectedAccount.total_deposited)}</strong>
+                <strong>{formatCurrency(currentAccount.total_deposited)}</strong>
               </div>
               <div className="wealth-detail-stat">
                 <span>Total withdrawn</span>
-                <strong>{formatCurrency(selectedAccount.total_withdrawn)}</strong>
+                <strong>{formatCurrency(currentAccount.total_withdrawn)}</strong>
               </div>
             </div>
 
@@ -683,7 +680,7 @@ export function WealthManager({
                 type="button"
                 className="wealth-detail-btn"
                 onClick={() => {
-                  const target = selectedAccount;
+                  const target = currentAccount;
                   setSelectedAccount(null);
                   openTopup(target);
                 }}
@@ -693,9 +690,9 @@ export function WealthManager({
               <button
                 type="button"
                 className="wealth-detail-btn primary"
-                disabled={selectedAccount.capital <= 0}
+                disabled={currentAccount.capital <= 0}
                 onClick={() => {
-                  const target = selectedAccount;
+                  const target = currentAccount;
                   setSelectedAccount(null);
                   openWithdraw(target);
                 }}
@@ -709,7 +706,7 @@ export function WealthManager({
                 type="button"
                 className="wealth-detail-link"
                 onClick={() => {
-                  const target = selectedAccount;
+                  const target = currentAccount;
                   setSelectedAccount(null);
                   openEditAccount(target);
                 }}
@@ -719,9 +716,9 @@ export function WealthManager({
               <button
                 type="button"
                 className="wealth-detail-delete"
-                aria-label={`Delete ${selectedAccount.name}`}
+                aria-label={`Delete ${currentAccount.name}`}
                 onClick={() => {
-                  const target = selectedAccount;
+                  const target = currentAccount;
                   setSelectedAccount(null);
                   setDeleting(target);
                 }}
@@ -730,16 +727,22 @@ export function WealthManager({
               </button>
             </div>
           </div>
-        </div>
-      )}
+          ) : null
+        }
+      </IosModal>
 
       {/* Add / Edit Account Modal */}
-      {accountModal !== undefined && (
-        <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="wealth-account-title">
+      <IosModal
+        open={accountModal !== undefined}
+        data={accountModal}
+        onClose={() => setAccountModal(undefined)}
+        ariaLabelledBy="wealth-account-title"
+      >
+        {(currentAccountModal) => (
           <form
             action={async (formData) => {
               setNotice(undefined);
-              const result = accountModal
+              const result = currentAccountModal
                 ? await updateWealthAccount(formData)
                 : await createWealthAccount(formData);
               if (result.error) {
@@ -747,17 +750,17 @@ export function WealthManager({
                 return;
               }
               setAccountModal(undefined);
-              setNotice({ message: accountModal ? "Account updated." : "Account added." });
+              setNotice({ message: currentAccountModal ? "Account updated." : "Account added." });
             }}
           >
             <header>
-              <h2 id="wealth-account-title">{accountModal ? "Edit account" : "Add savings / investment"}</h2>
+              <h2 id="wealth-account-title">{currentAccountModal ? "Edit account" : "Add savings / investment"}</h2>
               <button type="button" aria-label="Close" onClick={() => setAccountModal(undefined)}>
                 <X />
               </button>
             </header>
 
-            {accountModal && <input type="hidden" name="id" value={accountModal.id} />}
+            {currentAccountModal && <input type="hidden" name="id" value={currentAccountModal.id} />}
             <input type="hidden" name="type" value={accountType} />
             <input type="hidden" name="name" value={selectedPlatform} />
 
@@ -824,7 +827,7 @@ export function WealthManager({
               </div>
             </div>
 
-            {!accountModal && (
+            {!currentAccountModal && (
               <label>
                 <span>Total capital</span>
                 <MoneyInput
@@ -842,7 +845,7 @@ export function WealthManager({
                 maxLength={200}
                 name="note"
                 placeholder="e.g. US stocks, emergency fund"
-                defaultValue={accountModal?.note ?? ""}
+                defaultValue={currentAccountModal?.note ?? ""}
               />
             </label>
 
@@ -851,218 +854,239 @@ export function WealthManager({
                 Cancel
               </button>
               <TransactionSubmitButton>
-                {accountModal ? "Save changes" : "Save account"}
+                {currentAccountModal ? "Save changes" : "Save account"}
               </TransactionSubmitButton>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </IosModal>
 
       {/* Top Up Capital Modal */}
-      {depositing && (
-        <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="wealth-topup-title">
-          <form
-            action={async (formData) => {
-              setNotice(undefined);
-              const result = await depositWealth(formData);
-              if (result.error) {
-                setNotice({ message: result.error, error: true });
-                return;
-              }
-              setDepositing(null);
-              setNotice({ message: `Added capital to ${depositing.name}.` });
-            }}
-          >
-            <header>
-              <h2 id="wealth-topup-title">Top up capital</h2>
-              <button type="button" aria-label="Close" onClick={() => setDepositing(null)}>
-                <X />
-              </button>
-            </header>
+      <IosModal
+        open={Boolean(depositing)}
+        data={depositing}
+        onClose={() => setDepositing(null)}
+        ariaLabelledBy="wealth-topup-title"
+      >
+        {(currentDepositing) =>
+          currentDepositing ? (
+            <form
+              action={async (formData) => {
+                setNotice(undefined);
+                const result = await depositWealth(formData);
+                if (result.error) {
+                  setNotice({ message: result.error, error: true });
+                  return;
+                }
+                setDepositing(null);
+                setNotice({ message: `Added capital to ${currentDepositing.name}.` });
+              }}
+            >
+              <header>
+                <h2 id="wealth-topup-title">Top up capital</h2>
+                <button type="button" aria-label="Close" onClick={() => setDepositing(null)}>
+                  <X />
+                </button>
+              </header>
 
-            <div className="wealth-modal-info wealth-modal-info-row">
-              <PlatformAvatar name={depositing.name} type={depositing.type} size="sm" />
-              <div>
-                <strong>{depositing.name}</strong>
-                <span>Current active capital: {formatCurrency(depositing.capital)}</span>
+              <div className="wealth-modal-info wealth-modal-info-row">
+                <PlatformAvatar name={currentDepositing.name} type={currentDepositing.type} size="sm" />
+                <div>
+                  <strong>{currentDepositing.name}</strong>
+                  <span>Current active capital: {formatCurrency(currentDepositing.capital)}</span>
+                </div>
               </div>
-            </div>
 
-            <input type="hidden" name="id" value={depositing.id} />
+              <input type="hidden" name="id" value={currentDepositing.id} />
 
-            <label>
-              <span>Additional capital</span>
-              <MoneyInput
-                name="amount"
-                value={topupAmountInput}
-                onChange={setTopupAmountInput}
-                placeholder="500.000"
-              />
-            </label>
-
-            <label>
-              <span>Note (optional)</span>
-              <input maxLength={200} name="note" placeholder="e.g. Monthly DCA" />
-            </label>
-
-            <div className="transaction-modal-actions">
-              <button type="button" onClick={() => setDepositing(null)}>
-                Cancel
-              </button>
-              <TransactionSubmitButton>Add capital</TransactionSubmitButton>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* Withdraw Modal with Live Profit / Loss Calculation */}
-      {withdrawing && (
-        <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="wealth-withdraw-title">
-          <form
-            action={async (formData) => {
-              setNotice(undefined);
-              const result = await withdrawWealth(formData);
-              if (result.error) {
-                setNotice({ message: result.error, error: true });
-                return;
-              }
-              setWithdrawing(null);
-              setNotice({ message: `Withdrawal recorded for ${withdrawing.name}.` });
-            }}
-          >
-            <header>
-              <h2 id="wealth-withdraw-title">Withdraw funds</h2>
-              <button type="button" aria-label="Close" onClick={() => setWithdrawing(null)}>
-                <X />
-              </button>
-            </header>
-
-            <div className="wealth-modal-info wealth-modal-info-row">
-              <PlatformAvatar name={withdrawing.name} type={withdrawing.type} size="sm" />
-              <div>
-                <strong>{withdrawing.name}</strong>
-                <span>Active capital: {formatCurrency(withdrawing.capital)}</span>
-              </div>
-            </div>
-
-            <input type="hidden" name="id" value={withdrawing.id} />
-            <input type="hidden" name="mode" value={withdrawMode} />
-
-            <div className="wealth-seg-toggle" style={{ marginTop: 12 }} role="group" aria-label="Withdraw mode">
-              <button
-                type="button"
-                className={withdrawMode === "full" ? "active" : ""}
-                onClick={() => {
-                  setWithdrawMode("full");
-                  setCapitalInput(String(withdrawing.capital));
-                }}
-              >
-                Withdraw all
-              </button>
-              <button
-                type="button"
-                className={withdrawMode === "partial" ? "active" : ""}
-                onClick={() => setWithdrawMode("partial")}
-              >
-                Partial
-              </button>
-            </div>
-
-            {withdrawMode === "partial" && (
               <label>
-                <span>Capital withdrawn</span>
+                <span>Additional capital</span>
                 <MoneyInput
-                  name="capital_withdrawn"
-                  value={capitalInput}
-                  onChange={setCapitalInput}
-                  placeholder="1.000.000"
-                  max={withdrawing.capital}
+                  name="amount"
+                  value={topupAmountInput}
+                  onChange={setTopupAmountInput}
+                  placeholder="500.000"
                 />
               </label>
-            )}
 
-            <label>
-              <span>Amount received</span>
-              <MoneyInput
-                name="received_amount"
-                value={receivedInput}
-                onChange={setReceivedInput}
-                placeholder="Enter actual withdrawn amount"
-                allowZero
-              />
-            </label>
+              <label>
+                <span>Note (optional)</span>
+                <input maxLength={200} name="note" placeholder="e.g. Monthly DCA" />
+              </label>
 
-            {liveWithdrawPreview && (
-              <div className={`wealth-pnl-preview ${liveWithdrawPreview.tone}`}>
-                <span>
-                  {liveWithdrawPreview.tone === "profit"
-                    ? "Estimated profit"
-                    : liveWithdrawPreview.tone === "loss"
-                      ? "Estimated loss"
-                      : "Result"}
-                </span>
-                <strong>
-                  {liveWithdrawPreview.tone === "profit"
-                    ? `+${formatCurrency(liveWithdrawPreview.profitLoss)} (+${liveWithdrawPreview.percent}%)`
-                    : liveWithdrawPreview.tone === "loss"
-                      ? `−${formatCurrency(Math.abs(liveWithdrawPreview.profitLoss))} (${liveWithdrawPreview.percent}%)`
-                      : "Break even (0%)"}
-                </strong>
+              <div className="transaction-modal-actions">
+                <button type="button" onClick={() => setDepositing(null)}>
+                  Cancel
+                </button>
+                <TransactionSubmitButton>Add capital</TransactionSubmitButton>
               </div>
-            )}
+            </form>
+          ) : null
+        }
+      </IosModal>
 
-            <label>
-              <span>Note (optional)</span>
-              <input maxLength={200} name="note" placeholder="e.g. Take profit" />
-            </label>
+      {/* Withdraw Modal with Live Profit / Loss Calculation */}
+      <IosModal
+        open={Boolean(withdrawing)}
+        data={withdrawing}
+        onClose={() => setWithdrawing(null)}
+        ariaLabelledBy="wealth-withdraw-title"
+      >
+        {(currentWithdrawing) =>
+          currentWithdrawing ? (
+            <form
+              action={async (formData) => {
+                setNotice(undefined);
+                const result = await withdrawWealth(formData);
+                if (result.error) {
+                  setNotice({ message: result.error, error: true });
+                  return;
+                }
+                setWithdrawing(null);
+                setNotice({ message: `Withdrawal recorded for ${currentWithdrawing.name}.` });
+              }}
+            >
+              <header>
+                <h2 id="wealth-withdraw-title">Withdraw funds</h2>
+                <button type="button" aria-label="Close" onClick={() => setWithdrawing(null)}>
+                  <X />
+                </button>
+              </header>
 
-            <div className="transaction-modal-actions">
-              <button type="button" onClick={() => setWithdrawing(null)}>
-                Cancel
-              </button>
-              <TransactionSubmitButton>Confirm withdraw</TransactionSubmitButton>
-            </div>
-          </form>
-        </div>
-      )}
+              <div className="wealth-modal-info wealth-modal-info-row">
+                <PlatformAvatar name={currentWithdrawing.name} type={currentWithdrawing.type} size="sm" />
+                <div>
+                  <strong>{currentWithdrawing.name}</strong>
+                  <span>Active capital: {formatCurrency(currentWithdrawing.capital)}</span>
+                </div>
+              </div>
+
+              <input type="hidden" name="id" value={currentWithdrawing.id} />
+              <input type="hidden" name="mode" value={withdrawMode} />
+
+              <div className="wealth-seg-toggle" style={{ marginTop: 12 }} role="group" aria-label="Withdraw mode">
+                <button
+                  type="button"
+                  className={withdrawMode === "full" ? "active" : ""}
+                  onClick={() => {
+                    setWithdrawMode("full");
+                    setCapitalInput(String(currentWithdrawing.capital));
+                  }}
+                >
+                  Withdraw all
+                </button>
+                <button
+                  type="button"
+                  className={withdrawMode === "partial" ? "active" : ""}
+                  onClick={() => setWithdrawMode("partial")}
+                >
+                  Partial
+                </button>
+              </div>
+
+              {withdrawMode === "partial" && (
+                <label>
+                  <span>Capital withdrawn</span>
+                  <MoneyInput
+                    name="capital_withdrawn"
+                    value={capitalInput}
+                    onChange={setCapitalInput}
+                    placeholder="1.000.000"
+                    max={currentWithdrawing.capital}
+                  />
+                </label>
+              )}
+
+              <label>
+                <span>Amount received</span>
+                <MoneyInput
+                  name="received_amount"
+                  value={receivedInput}
+                  onChange={setReceivedInput}
+                  placeholder="Enter actual withdrawn amount"
+                  allowZero
+                />
+              </label>
+
+              {liveWithdrawPreview && (
+                <div className={`wealth-pnl-preview ${liveWithdrawPreview.tone}`}>
+                  <span>
+                    {liveWithdrawPreview.tone === "profit"
+                      ? "Estimated profit"
+                      : liveWithdrawPreview.tone === "loss"
+                        ? "Estimated loss"
+                        : "Result"}
+                  </span>
+                  <strong>
+                    {liveWithdrawPreview.tone === "profit"
+                      ? `+${formatCurrency(liveWithdrawPreview.profitLoss)} (+${liveWithdrawPreview.percent}%)`
+                      : liveWithdrawPreview.tone === "loss"
+                        ? `−${formatCurrency(Math.abs(liveWithdrawPreview.profitLoss))} (${liveWithdrawPreview.percent}%)`
+                        : "Break even (0%)"}
+                  </strong>
+                </div>
+              )}
+
+              <label>
+                <span>Note (optional)</span>
+                <input maxLength={200} name="note" placeholder="e.g. Take profit" />
+              </label>
+
+              <div className="transaction-modal-actions">
+                <button type="button" onClick={() => setWithdrawing(null)}>
+                  Cancel
+                </button>
+                <TransactionSubmitButton>Confirm withdraw</TransactionSubmitButton>
+              </div>
+            </form>
+          ) : null
+        }
+      </IosModal>
 
       {/* Delete Account Modal */}
-      {deleting && (
-        <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="wealth-delete-title">
-          <form
-            className="delete-transaction-modal"
-            action={async (formData) => {
-              setNotice(undefined);
-              const result = await deleteWealthAccount(formData);
-              if (result.error) {
-                setNotice({ message: result.error, error: true });
-                return;
-              }
-              setDeleting(null);
-              setNotice({ message: `Deleted ${deleting.name}.` });
-            }}
-          >
-            <header>
-              <h2 id="wealth-delete-title">Delete account?</h2>
-              <button type="button" aria-label="Close" onClick={() => setDeleting(null)}>
-                <X />
-              </button>
-            </header>
-            <p>
-              <strong>{deleting.name}</strong>
-              <span>Active capital: {formatCurrency(deleting.capital)}</span>
-              This will also remove its deposit and withdrawal history.
-            </p>
-            <input type="hidden" name="id" value={deleting.id} />
-            <div className="transaction-modal-actions">
-              <button type="button" onClick={() => setDeleting(null)}>
-                Cancel
-              </button>
-              <TransactionSubmitButton>Delete account</TransactionSubmitButton>
-            </div>
-          </form>
-        </div>
-      )}
+      <IosModal
+        open={Boolean(deleting)}
+        data={deleting}
+        onClose={() => setDeleting(null)}
+        ariaLabelledBy="wealth-delete-title"
+      >
+        {(currentDeleting) =>
+          currentDeleting ? (
+            <form
+              className="delete-transaction-modal"
+              action={async (formData) => {
+                setNotice(undefined);
+                const result = await deleteWealthAccount(formData);
+                if (result.error) {
+                  setNotice({ message: result.error, error: true });
+                  return;
+                }
+                setDeleting(null);
+                setNotice({ message: `Deleted ${currentDeleting.name}.` });
+              }}
+            >
+              <header>
+                <h2 id="wealth-delete-title">Delete account?</h2>
+                <button type="button" aria-label="Close" onClick={() => setDeleting(null)}>
+                  <X />
+                </button>
+              </header>
+              <p>
+                <strong>{currentDeleting.name}</strong>
+                <span>Active capital: {formatCurrency(currentDeleting.capital)}</span>
+                This will also remove its deposit and withdrawal history.
+              </p>
+              <input type="hidden" name="id" value={currentDeleting.id} />
+              <div className="transaction-modal-actions">
+                <button type="button" onClick={() => setDeleting(null)}>
+                  Cancel
+                </button>
+                <TransactionSubmitButton>Delete account</TransactionSubmitButton>
+              </div>
+            </form>
+          ) : null
+        }
+      </IosModal>
     </div>
   );
 }

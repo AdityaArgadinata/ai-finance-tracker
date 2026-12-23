@@ -8,6 +8,14 @@ export async function AppHeader() {
   const name = user?.user_metadata.full_name ?? user?.user_metadata.name ?? user?.email?.split("@")[0];
   if (!user || !name) return null;
 
+  const identityData = user.identities?.[0]?.identity_data as Record<string, unknown> | undefined;
+  const avatarUrl =
+    (typeof user.user_metadata.avatar_url === "string" && user.user_metadata.avatar_url) ||
+    (typeof user.user_metadata.picture === "string" && user.user_metadata.picture) ||
+    (typeof identityData?.avatar_url === "string" && identityData.avatar_url) ||
+    (typeof identityData?.picture === "string" && identityData.picture) ||
+    undefined;
+
   const supabase = await createAuthClient();
   const monthRange = jakartaMonthRange();
   const [budgets, expensesResult] = await Promise.all([
@@ -30,6 +38,7 @@ export async function AppHeader() {
     <AppHeaderClient
       name={name}
       email={user.email}
+      avatarUrl={avatarUrl}
       monthLabel={budgetSummary.monthLabel}
       fromDate={budgetSummary.fromDate}
       toDate={budgetSummary.toDate}

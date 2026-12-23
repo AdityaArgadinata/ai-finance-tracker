@@ -1,0 +1,1243 @@
+/* ==========================================================================
+   iOS Native Design System (Human Interface Guidelines)
+   - SF Pro Display / SF Pro Text typography & HIG scale
+   - iOS Grouped Inset background (#F2F2F7) + elevated white surfaces (#FFFFFF)
+   - System semantic colors (#007AFF, #34C759, #FF3B30, #FF9500)
+   - iOS Segmented Controls, Search Bars, Inset Separators, and Bottom Sheets
+   - Native PWA touch feel & safe-area-inset support
+   ========================================================================== */
+
+html[data-theme="normiuz-light"] {
+  /* iOS System Tokens */
+  --ios-bg: #f2f2f7;
+  --ios-surface: #ffffff;
+  --ios-surface-secondary: #f9f9fb;
+  --ios-fill: rgba(118, 118, 128, 0.12);
+  --ios-fill-secondary: rgba(118, 118, 128, 0.08);
+  --ios-separator: rgba(60, 60, 67, 0.12);
+  --ios-separator-strong: rgba(60, 60, 67, 0.2);
+
+  --ios-label: #000000;
+  --ios-secondary-label: rgba(60, 60, 67, 0.65);
+  --ios-tertiary-label: rgba(60, 60, 67, 0.38);
+
+  --ios-accent: #171717;
+  --ios-accent-hover: #2c2c2e;
+  --ios-accent-soft: rgba(0, 0, 0, 0.06);
+  --ios-accent-ring: rgba(0, 0, 0, 0.12);
+  --ios-green: #1e9e4a;
+  --ios-green-bright: #34c759;
+  --ios-green-soft: rgba(52, 199, 89, 0.14);
+  --ios-red: #ff3b30;
+  --ios-red-text: #d70015;
+  --ios-red-soft: rgba(255, 59, 48, 0.12);
+  --ios-orange: #ff9500;
+  --ios-orange-text: #c93400;
+
+  --font-ios-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), "Helvetica Neue", system-ui, sans-serif;
+  --font-ios-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Helvetica Neue", system-ui, sans-serif;
+
+  /* Map legacy app tokens to iOS system palette */
+  --color-page: var(--ios-bg);
+  --color-bg: var(--ios-bg);
+  --color-card: var(--ios-surface);
+  --color-card-soft: var(--ios-surface-secondary);
+  --color-line: var(--ios-separator);
+  --color-topbar-border: var(--ios-separator);
+  --color-text: var(--ios-label);
+  --color-muted: var(--ios-secondary-label);
+  --font-ui: var(--font-ios-text);
+
+  --oy-bg: var(--ios-bg);
+  --oy-panel: var(--ios-surface);
+  --oy-elevated: #e5e5ea;
+  --oy-tab-active: var(--ios-surface);
+  --oy-border: var(--ios-separator);
+  --oy-track: rgba(118, 118, 128, 0.16);
+  --oy-text: var(--ios-label);
+  --oy-text-secondary: var(--ios-secondary-label);
+  --oy-text-tertiary: var(--ios-tertiary-label);
+  --oy-income: var(--ios-green);
+  --oy-expense: var(--ios-red);
+}
+
+/* Native iOS Base Feel */
+html[data-theme="normiuz-light"],
+html[data-theme="normiuz-light"] body {
+  background: var(--ios-bg);
+  color: var(--ios-label);
+  font-family: var(--font-ios-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+html[data-theme="normiuz-light"] button,
+html[data-theme="normiuz-light"] a,
+html[data-theme="normiuz-light"] summary,
+html[data-theme="normiuz-light"] nav,
+html[data-theme="normiuz-light"] header {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* SF Pro Display Headings & Tabular Numbers */
+html[data-theme="normiuz-light"] h1,
+html[data-theme="normiuz-light"] .dash-header h1,
+html[data-theme="normiuz-light"] .page-heading h1,
+html[data-theme="normiuz-light"] .budget-header h1,
+html[data-theme="normiuz-light"] .wealth-header h1,
+html[data-theme="normiuz-light"] .report-header h1 {
+  font-family: var(--font-ios-display);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  color: var(--ios-label);
+}
+
+html[data-theme="normiuz-light"] h2,
+html[data-theme="normiuz-light"] h3,
+html[data-theme="normiuz-light"] .dash-kpi-value,
+html[data-theme="normiuz-light"] .wealth-stat-value,
+html[data-theme="normiuz-light"] .debt-kpi-value,
+html[data-theme="normiuz-light"] .report-kpi-value {
+  font-family: var(--font-ios-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   iOS Primary CTA Buttons (Monochrome Black Accent)
+   ========================================================================== */
+
+html[data-theme="normiuz-light"] body .sidebar-add-btn,
+html[data-theme="normiuz-light"] body .add-transaction,
+html[data-theme="normiuz-light"] body .debt-add-btn,
+html[data-theme="normiuz-light"] body .wealth-add-btn,
+html[data-theme="normiuz-light"] body .budget-add-btn,
+html[data-theme="normiuz-light"] body .report-export-btn,
+html[data-theme="normiuz-light"] body .transaction-modal-actions button:last-child,
+html[data-theme="normiuz-light"] body .budget-detail-actions > button:last-child {
+  background: var(--ios-accent);
+  color: #ffffff;
+  border-color: transparent;
+  font-weight: 600;
+  transition: opacity 0.14s ease, transform 0.14s ease, background 0.14s ease;
+}
+
+html[data-theme="normiuz-light"] body .sidebar-add-btn:hover,
+html[data-theme="normiuz-light"] body .add-transaction:hover,
+html[data-theme="normiuz-light"] body .debt-add-btn:hover,
+html[data-theme="normiuz-light"] body .wealth-add-btn:hover,
+html[data-theme="normiuz-light"] body .budget-add-btn:hover,
+html[data-theme="normiuz-light"] body .report-export-btn:hover,
+html[data-theme="normiuz-light"] body .transaction-modal-actions button:last-child:hover,
+html[data-theme="normiuz-light"] body .budget-detail-actions > button:last-child:hover {
+  background: var(--ios-accent-hover);
+  opacity: 1;
+}
+
+html[data-theme="normiuz-light"] .sidebar-add-btn:active,
+html[data-theme="normiuz-light"] .add-transaction:active,
+html[data-theme="normiuz-light"] .debt-add-btn:active,
+html[data-theme="normiuz-light"] .wealth-add-btn:active,
+html[data-theme="normiuz-light"] .budget-add-btn:active,
+html[data-theme="normiuz-light"] .transaction-modal-actions button:active {
+  transform: scale(0.97);
+}
+
+html[data-theme="normiuz-light"] .delete-transaction-modal .transaction-modal-actions button:last-child {
+  background: var(--ios-red);
+  color: #ffffff;
+}
+
+html[data-theme="normiuz-light"] .delete-transaction-modal .transaction-modal-actions button:last-child:hover {
+  background: #e02d22;
+}
+
+/* ==========================================================================
+   iOS Segmented Controls
+   ========================================================================== */
+
+html[data-theme="normiuz-light"] body .dash-period-seg,
+html[data-theme="normiuz-light"] body .debt-tabs,
+html[data-theme="normiuz-light"] body .wealth-type-toggle {
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ios-fill);
+  gap: 2px;
+}
+
+html[data-theme="normiuz-light"] body .dash-period-seg a,
+html[data-theme="normiuz-light"] body .debt-tabs button,
+html[data-theme="normiuz-light"] body .wealth-type-toggle button {
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ios-label);
+  border: 0;
+  transition: background 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+html[data-theme="normiuz-light"] body .dash-period-seg a.active,
+html[data-theme="normiuz-light"] body .debt-tabs button.active,
+html[data-theme="normiuz-light"] body .wealth-type-toggle button.active {
+  background: var(--ios-surface);
+  color: var(--ios-label);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+}
+
+/* ==========================================================================
+   Dashboard — iOS Inset Grouped Cards on #F2F2F7
+   ========================================================================== */
+
+html[data-theme="normiuz-light"] .dash-page {
+  gap: 20px;
+}
+
+html[data-theme="normiuz-light"] .dash-left-col {
+  gap: 16px;
+}
+
+html[data-theme="normiuz-light"] .dash-hero-grid {
+  gap: 16px;
+}
+
+html[data-theme="normiuz-light"] .dash-pill-btn,
+html[data-theme="normiuz-light"] .dash-range-nav,
+html[data-theme="normiuz-light"] .dash-range-chip {
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-separator);
+  border-radius: 10px;
+  min-height: 36px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="normiuz-light"] .dash-pill-btn:hover,
+html[data-theme="normiuz-light"] .dash-range-step:hover:not(.disabled) {
+  background: var(--ios-fill-secondary);
+}
+
+html[data-theme="normiuz-light"] .dash-kpi-row,
+html[data-theme="normiuz-light"] .dash-heatmap-section,
+html[data-theme="normiuz-light"] .dash-trend-section,
+html[data-theme="normiuz-light"] .dash-cashflow-section,
+html[data-theme="normiuz-light"] .dash-list-section,
+html[data-theme="normiuz-light"] .dash-cat-card {
+  background: var(--ios-surface);
+  border-radius: 16px;
+  padding: 18px;
+  border: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="normiuz-light"] .dash-move-btn {
+  background: var(--ios-accent-soft);
+  color: var(--ios-accent);
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .dash-move-btn:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: var(--ios-accent);
+}
+
+html[data-theme="normiuz-light"] .dash-kpi-sub.positive {
+  color: var(--ios-green);
+}
+
+/* ==========================================================================
+   Transactions — iOS Grouped List & Search Bar
+   ========================================================================== */
+
+html[data-theme="normiuz-light"] .transactions-card {
+  background: var(--ios-surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="normiuz-light"] .tx-search-box {
+  background: var(--ios-fill);
+  border-color: transparent;
+  border-radius: 10px;
+}
+
+html[data-theme="normiuz-light"] .tx-search-box:focus-within {
+  background: var(--ios-surface);
+  border-color: var(--ios-accent);
+  box-shadow: 0 0 0 3px var(--ios-accent-ring);
+}
+
+html[data-theme="normiuz-light"] .transaction-row {
+  border-bottom-color: var(--ios-separator);
+}
+
+html[data-theme="normiuz-light"] .transaction-row .income {
+  color: var(--ios-green);
+}
+
+html[data-theme="normiuz-light"] .transaction-row .expense {
+  color: var(--ios-red);
+}
+
+html[data-theme="normiuz-light"] .table-pagination {
+  background: var(--ios-surface);
+  border-top-color: var(--ios-separator);
+}
+
+html[data-theme="normiuz-light"] .table-pagination button {
+  background: var(--ios-accent);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Debt, Budget, Wealth, Report, Accounts — iOS Inset Grouped Sections
+   ========================================================================== */
+
+html[data-theme="normiuz-light"] .debt-kpi-grid,
+html[data-theme="normiuz-light"] .debt-grid,
+html[data-theme="normiuz-light"] body .wealth-summary-grid,
+html[data-theme="normiuz-light"] .wealth-history-list,
+html[data-theme="normiuz-light"] .budget-overall-card,
+html[data-theme="normiuz-light"] .budget-cat-card,
+html[data-theme="normiuz-light"] .budget-quick-card,
+html[data-theme="normiuz-light"] .budget-hero-clean,
+html[data-theme="normiuz-light"] .budget-quick-panel,
+html[data-theme="normiuz-light"] .budget-list-panel,
+html[data-theme="normiuz-light"] .budget-empty-panel,
+html[data-theme="normiuz-light"] .report-table-card,
+html[data-theme="normiuz-light"] .report-detail-kpi-strip,
+html[data-theme="normiuz-light"] .report-budget-card,
+html[data-theme="normiuz-light"] .report-categories-card,
+html[data-theme="normiuz-light"] .acct-section,
+html[data-theme="normiuz-light"] .tutorial-card,
+html[data-theme="normiuz-light"] .tutorial-step {
+  background: var(--ios-surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="normiuz-light"] .budget-hero-clean,
+html[data-theme="normiuz-light"] .budget-quick-panel,
+html[data-theme="normiuz-light"] .budget-empty-panel {
+  padding: 20px;
+}
+
+html[data-theme="normiuz-light"] .budget-list-panel {
+  padding: 4px 0;
+  overflow: hidden;
+}
+
+html[data-theme="normiuz-light"] .debt-kpi-grid {
+  padding: 18px;
+}
+
+html[data-theme="normiuz-light"] .debt-grid {
+  padding: 4px 18px;
+}
+
+html[data-theme="normiuz-light"] body .wealth-summary-grid {
+  padding: 20px;
+  border-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] .report-detail-kpi-strip {
+  padding: 18px;
+  border-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] .acct-section {
+  padding: 20px;
+}
+
+html[data-theme="normiuz-light"] .report-mobile-card {
+  background: var(--ios-surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="normiuz-light"] body .wealth-bank-card.tone-white {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  border-color: rgba(60, 60, 67, 0.08);
+}
+
+html[data-theme="normiuz-light"] body .wealth-history-link,
+html[data-theme="normiuz-light"] .filter-toggle,
+html[data-theme="normiuz-light"] .excel-actions button {
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-separator);
+  color: var(--ios-label);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="normiuz-light"] body .wealth-history-link:hover {
+  background: var(--ios-surface-secondary);
+}
+
+html[data-theme="normiuz-light"] .filter-toggle.active {
+  background: var(--ios-accent);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* ==========================================================================
+   iOS Form Inputs & Custom Select Focus Rings
+   ========================================================================== */
+
+html[data-theme="normiuz-light"] .oy-select-trigger,
+html[data-theme="normiuz-light"] .oy-money-input,
+html[data-theme="normiuz-light"] .transaction-modal input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="normiuz-light"] .transaction-modal select,
+html[data-theme="normiuz-light"] .transaction-modal textarea {
+  border-radius: 12px;
+  background: var(--ios-fill-secondary);
+  border-color: transparent;
+}
+
+html[data-theme="normiuz-light"] .oy-select-trigger.open,
+html[data-theme="normiuz-light"] .oy-money-input:focus-within,
+html[data-theme="normiuz-light"] .transaction-modal input:focus,
+html[data-theme="normiuz-light"] .transaction-modal select:focus,
+html[data-theme="normiuz-light"] .transaction-modal textarea:focus {
+  background: var(--ios-surface);
+  border-color: var(--ios-accent);
+  box-shadow: 0 0 0 3px var(--ios-accent-ring);
+}
+
+/* Prevent iOS Safari auto-zoom on form inputs */
+@media (max-width: 900px) {
+  html[data-theme="normiuz-light"] input,
+  html[data-theme="normiuz-light"] select,
+  html[data-theme="normiuz-light"] textarea,
+  html[data-theme="normiuz-light"] .oy-select-trigger {
+    font-size: 16px;
+  }
+}
+
+/* ==========================================================================
+   iOS Modals (Desktop Dialog -> Mobile Native Bottom Sheet)
+   ========================================================================== */
+
+@keyframes ios-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ios-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ios-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ios-dialog-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+@keyframes ios-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ios-sheet-down {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+html[data-theme="normiuz-light"] .transaction-modal {
+  background: rgba(0, 0, 0, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: ios-backdrop-in 0.2s ease-out forwards;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal.closing {
+  pointer-events: none;
+  animation: ios-backdrop-out 0.22s ease-in forwards;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal > form,
+html[data-theme="normiuz-light"] .transaction-modal > div {
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-separator);
+  border-radius: 22px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  animation: ios-dialog-in 0.24s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal.closing > form,
+html[data-theme="normiuz-light"] .transaction-modal.closing > div {
+  animation: ios-dialog-out 0.2s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal h2 {
+  font-family: var(--font-ios-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="normiuz-light"] .transaction-modal header button {
+  width: 30px;
+  height: 30px;
+  background: var(--ios-fill);
+  color: var(--ios-secondary-label);
+}
+
+html[data-theme="normiuz-light"] .transaction-modal header button:hover {
+  background: rgba(118, 118, 128, 0.2);
+  color: var(--ios-label);
+}
+
+@media (max-width: 760px) {
+  html[data-theme="normiuz-light"] .transaction-modal {
+    align-items: end;
+    justify-items: stretch;
+    padding: 0;
+  }
+
+  html[data-theme="normiuz-light"] .transaction-modal > form,
+  html[data-theme="normiuz-light"] .transaction-modal > div {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    padding: 12px 20px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.16);
+    animation: ios-sheet-up 0.32s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  html[data-theme="normiuz-light"] .transaction-modal.closing > form,
+  html[data-theme="normiuz-light"] .transaction-modal.closing > div {
+    animation: ios-sheet-down 0.22s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  /* Native iOS Sheet Grabber Handle */
+  html[data-theme="normiuz-light"] .transaction-modal > form::before,
+  html[data-theme="normiuz-light"] .transaction-modal > div::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 5px;
+    margin: 0 auto 14px;
+    border-radius: 999px;
+    background: rgba(60, 60, 67, 0.24);
+  }
+}
+
+/* ==========================================================================
+   iOS Mobile Bottom Tab Bar & More Sheet
+   ========================================================================== */
+
+.ios-tabbar,
+.ios-more-backdrop,
+.ios-more-sheet {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  html[data-theme="normiuz-light"] body .mobile-topbar {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: 0.5px solid var(--ios-separator);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  }
+
+  /* Keep frosted glass on ::before so position:fixed popover backdrops aren't trapped inside the topbar */
+  html[data-theme="normiuz-light"] body .mobile-topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(242, 242, 247, 0.84);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    pointer-events: none;
+  }
+
+  /* Hide hamburger button on mobile since Bottom Tab Bar replaces it */
+  html[data-theme="normiuz-light"] body .mobile-menu-btn {
+    display: none;
+  }
+
+  /* Extra bottom clearance for fixed Bottom Tab Bar */
+  html[data-theme="normiuz-light"] body > main.shell {
+    padding: calc(66px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .ios-tabbar {
+    position: fixed;
+    z-index: 85;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(249, 249, 249, 0.88);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border-top: 0.5px solid rgba(60, 60, 67, 0.18);
+  }
+
+  .ios-tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 44px;
+    padding: 3px 2px;
+    border: 0;
+    background: transparent;
+    color: #8e8e93;
+    text-decoration: none;
+    font-family: var(--font-ios-text);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: color 0.14s ease, transform 0.12s ease;
+  }
+
+  .ios-tab-item:active {
+    transform: scale(0.92);
+  }
+
+  .ios-tab-item svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.85;
+  }
+
+  .ios-tab-item.active {
+    color: var(--ios-accent);
+    font-weight: 600;
+  }
+
+  .ios-tab-item.active svg {
+    stroke-width: 2.25;
+  }
+
+  .mobile-topbar .actions {
+    gap: 6px;
+  }
+
+  /* Native iOS UINavigationBar borderless icon actions (no heavy circles/shadows) */
+  html[data-theme="normiuz-light"] body .mobile-topbar .mobile-quick-add,
+  html[data-theme="normiuz-light"] body .mobile-topbar .notification-menu > summary,
+  html[data-theme="normiuz-light"] body .mobile-topbar .profile-menu > summary {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--ios-label);
+    text-decoration: none;
+    transition: opacity 0.14s ease, transform 0.12s ease, background 0.14s ease;
+  }
+
+  html[data-theme="normiuz-light"] body .mobile-topbar .mobile-quick-add:active,
+  html[data-theme="normiuz-light"] body .mobile-topbar .notification-menu > summary:active,
+  html[data-theme="normiuz-light"] body .mobile-topbar .profile-menu > summary:active {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+
+  html[data-theme="normiuz-light"] body .mobile-topbar .mobile-quick-add svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2;
+  }
+
+  html[data-theme="normiuz-light"] body .mobile-topbar .notification-menu > summary svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.85;
+  }
+
+  html[data-theme="normiuz-light"] body .mobile-topbar .notification-badge {
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    box-shadow: 0 0 0 2px var(--ios-bg);
+  }
+
+  html[data-theme="normiuz-light"] body .mobile-topbar .mobile-profile-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  }
+
+  /* iOS More Bottom Sheet */
+  .ios-more-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: block;
+    background: rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: ios-backdrop-in 0.18s ease-out forwards;
+  }
+
+  .ios-more-backdrop.closing {
+    pointer-events: none;
+    animation: ios-backdrop-out 0.2s ease-in forwards;
+  }
+
+  .ios-more-sheet {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 10px 16px calc(22px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    background: var(--ios-bg);
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+    animation: ios-sheet-up 0.28s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  .ios-more-sheet.closing {
+    pointer-events: none;
+    animation: ios-sheet-down 0.22s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  }
+
+  .ios-more-grabber {
+    width: 36px;
+    height: 5px;
+    margin: 0 auto 2px;
+    border-radius: 999px;
+    background: rgba(60, 60, 67, 0.24);
+  }
+
+  .ios-more-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+
+  .ios-more-head strong {
+    font-family: var(--font-ios-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ios-label);
+  }
+
+  .ios-more-close {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--ios-fill);
+    color: var(--ios-secondary-label);
+  }
+
+  .ios-more-close svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ios-more-group {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--ios-surface);
+  }
+
+  .ios-more-row {
+    position: relative;
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    color: var(--ios-label);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    border-bottom: 0;
+    transition: background 0.12s ease;
+  }
+
+  .ios-more-row::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 50px;
+    height: 0.5px;
+    background: var(--ios-separator);
+    pointer-events: none;
+  }
+
+  .ios-more-row:last-child::after {
+    display: none;
+  }
+
+  .ios-more-row:active {
+    background: var(--ios-fill-secondary);
+  }
+
+  .ios-more-row.active {
+    color: var(--ios-accent);
+    font-weight: 600;
+  }
+
+  .ios-more-row-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ios-more-row-left svg {
+    width: 20px;
+    height: 20px;
+    color: var(--ios-accent);
+  }
+
+  .ios-more-row-left img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+
+  .ios-more-chevron {
+    width: 17px;
+    height: 17px;
+    color: var(--ios-tertiary-label);
+  }
+}
+
+/* ==========================================================================
+   iPadOS / macOS Translucent Sidebar Polish (Desktop >= 901px)
+   ========================================================================== */
+
+@media (min-width: 901px) {
+  html[data-theme="normiuz-light"] body .app-sidebar {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-right: 0.5px solid var(--ios-separator);
+  }
+
+  html[data-theme="normiuz-light"] body .app-sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    pointer-events: none;
+  }
+
+  html[data-theme="normiuz-light"] body .sidebar-link {
+    border-radius: 10px;
+    min-height: 38px;
+    font-size: 14px;
+    color: var(--ios-secondary-label);
+  }
+
+  html[data-theme="normiuz-light"] body .sidebar-link:hover {
+    background: var(--ios-fill-secondary);
+    color: var(--ios-label);
+  }
+
+  html[data-theme="normiuz-light"] body .sidebar-link.active {
+    background: var(--ios-accent-soft);
+    color: var(--ios-accent);
+    font-weight: 600;
+  }
+
+  html[data-theme="normiuz-light"] body .sidebar-link.active svg {
+    color: var(--ios-accent);
+  }
+
+  html[data-theme="normiuz-light"] body .sidebar-user-avatar {
+    background: var(--ios-accent);
+    color: #ffffff;
+  }
+}
+
+/* ==========================================================================
+   Logged-in User Profile Avatars (Sidebar Footer, Popover, Mobile Topbar)
+   ========================================================================== */
+
+.sidebar-user-avatar.avatar-photo {
+  display: block;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--ios-fill);
+}
+
+.mobile-profile-avatar {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-identity-photo {
+  display: block;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   iOS Native Micro-Interactions, Chevrons & 44px Touch Targets
+   ========================================================================== */
+
+.ios-row-chevron {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--ios-tertiary-label);
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+
+html[data-theme="normiuz-light"] body .budget-list-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 17px;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 13px 16px;
+  border-bottom: 0;
+  border-radius: 0;
+  transition: background 0.14s ease;
+}
+
+html[data-theme="normiuz-light"] body .budget-list-row::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 70px;
+  height: 0.5px;
+  background: var(--ios-separator);
+  pointer-events: none;
+}
+
+html[data-theme="normiuz-light"] body .budget-list-row:last-child::after {
+  display: none;
+}
+
+html[data-theme="normiuz-light"] body .budget-list-row:hover {
+  background: var(--ios-surface-secondary);
+}
+
+html[data-theme="normiuz-light"] body .budget-list-row:hover .ios-row-chevron,
+html[data-theme="normiuz-light"] body .dash-cat-row:hover .dash-cat-right svg {
+  color: var(--ios-secondary-label);
+  transform: translateX(2px);
+}
+
+/* Tactile iOS :active press states on clickable rows */
+html[data-theme="normiuz-light"] body .budget-list-row:active,
+html[data-theme="normiuz-light"] body .dash-cat-row:active,
+html[data-theme="normiuz-light"] body .report-mobile-card:active,
+html[data-theme="normiuz-light"] body .notification-item:active,
+html[data-theme="normiuz-light"] body .oy-select-option:active {
+  background: rgba(60, 60, 67, 0.08);
+}
+
+/* Tactile iOS spring press on cards */
+html[data-theme="normiuz-light"] body .wealth-bank-card {
+  transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.18s ease;
+}
+
+html[data-theme="normiuz-light"] body .wealth-bank-card:active {
+  transform: scale(0.982);
+}
+
+/* Tactile iOS press on pills & secondary buttons */
+html[data-theme="normiuz-light"] body .dash-pill-btn,
+html[data-theme="normiuz-light"] body .dash-move-btn,
+html[data-theme="normiuz-light"] body .dash-range-step,
+html[data-theme="normiuz-light"] body .wealth-history-link,
+html[data-theme="normiuz-light"] body .filter-toggle,
+html[data-theme="normiuz-light"] body .excel-actions button,
+html[data-theme="normiuz-light"] body .budget-quick-chips button,
+html[data-theme="normiuz-light"] body .budget-eye-btn {
+  transition: background 0.14s ease, transform 0.12s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.14s ease;
+}
+
+html[data-theme="normiuz-light"] body .dash-pill-btn:active,
+html[data-theme="normiuz-light"] body .dash-move-btn:active,
+html[data-theme="normiuz-light"] body .dash-range-step:active,
+html[data-theme="normiuz-light"] body .wealth-history-link:active,
+html[data-theme="normiuz-light"] body .filter-toggle:active,
+html[data-theme="normiuz-light"] body .excel-actions button:active,
+html[data-theme="normiuz-light"] body .budget-quick-chips button:active,
+html[data-theme="normiuz-light"] body .budget-eye-btn:active {
+  transform: scale(0.96);
+}
+
+/* Crisp iOS inset hairline dividers across grouped lists */
+html[data-theme="normiuz-light"] body .dash-cat-row,
+html[data-theme="normiuz-light"] body .dash-place-row,
+html[data-theme="normiuz-light"] body .dash-expense-row {
+  position: relative;
+  border-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] body .dash-cat-row::after,
+html[data-theme="normiuz-light"] body .dash-expense-row::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 52px;
+  height: 0.5px;
+  background: var(--ios-separator);
+  pointer-events: none;
+}
+
+html[data-theme="normiuz-light"] body .dash-place-row::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 34px;
+  height: 0.5px;
+  background: var(--ios-separator);
+  pointer-events: none;
+}
+
+html[data-theme="normiuz-light"] body .dash-cat-row:last-child::after,
+html[data-theme="normiuz-light"] body .dash-place-row:last-child::after,
+html[data-theme="normiuz-light"] body .dash-expense-row:last-child::after {
+  display: none;
+}
+
+html[data-theme="normiuz-light"] body .debt-card,
+html[data-theme="normiuz-light"] body .wealth-history-item {
+  border-bottom-color: var(--ios-separator);
+}
+
+/* Polished iOS Modal / Bottom Sheet action buttons */
+html[data-theme="normiuz-light"] body .transaction-modal-actions button {
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] body .transaction-modal-actions button:first-child {
+  background: var(--ios-fill);
+  border-color: transparent;
+  color: var(--ios-label);
+}
+
+html[data-theme="normiuz-light"] body .transaction-modal-actions button:first-child:hover {
+  background: rgba(118, 118, 128, 0.18);
+}
+
+/* Apple HIG 44px minimum touch targets on mobile */
+@media (max-width: 900px) {
+  html[data-theme="normiuz-light"] body .dash-pill-btn,
+  html[data-theme="normiuz-light"] body .dash-range-nav,
+  html[data-theme="normiuz-light"] body .dash-period-seg a,
+  html[data-theme="normiuz-light"] body .debt-tabs button,
+  html[data-theme="normiuz-light"] body .wealth-type-toggle button,
+  html[data-theme="normiuz-light"] body .wealth-history-link,
+  html[data-theme="normiuz-light"] body .wealth-add-btn,
+  html[data-theme="normiuz-light"] body .debt-add-btn,
+  html[data-theme="normiuz-light"] body .add-transaction,
+  html[data-theme="normiuz-light"] body .budget-add-btn,
+  html[data-theme="normiuz-light"] body .filter-toggle,
+  html[data-theme="normiuz-light"] body .budget-quick-chips button {
+    min-height: 44px;
+  }
+
+  html[data-theme="normiuz-light"] body .dash-period-seg,
+  html[data-theme="normiuz-light"] body .debt-tabs,
+  html[data-theme="normiuz-light"] body .wealth-type-toggle {
+    padding: 3px;
+    border-radius: 12px;
+  }
+
+  html[data-theme="normiuz-light"] body .dash-period-seg a,
+  html[data-theme="normiuz-light"] body .debt-tabs button,
+  html[data-theme="normiuz-light"] body .wealth-type-toggle button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    border-radius: 9px;
+  }
+
+  html[data-theme="normiuz-light"] body .dash-cat-row,
+  html[data-theme="normiuz-light"] body .report-budget-row {
+    min-height: 52px;
+  }
+
+  /* Dashboard KPI card on mobile: never wrap Rp nominal to 2 lines */
+  html[data-theme="normiuz-light"] body .dash-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+    padding: 16px;
+  }
+
+  html[data-theme="normiuz-light"] body .dash-kpi-block {
+    gap: 4px;
+    min-width: 0;
+  }
+
+  html[data-theme="normiuz-light"] body .dash-kpi-block + .dash-kpi-block {
+    padding-left: 14px;
+    border-left: 0.5px solid var(--ios-separator);
+  }
+
+  html[data-theme="normiuz-light"] body .dash-kpi-label {
+    font-size: 12px;
+  }
+
+  html[data-theme="normiuz-light"] body .dash-kpi-value {
+    font-size: clamp(17px, 4.6vw, 22px);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  html[data-theme="normiuz-light"] body .dash-kpi-sub {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+
+  html[data-theme="normiuz-light"] body .dash-move-btn {
+    min-height: 32px;
+    margin-top: 6px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  /* Compact iOS Wealth layout on mobile: hero KPI + 2-column sub-KPIs */
+  html[data-theme="normiuz-light"] body .wealth-page {
+    gap: 18px;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-header {
+    gap: 12px;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-header p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-header-actions .wealth-history-link,
+  html[data-theme="normiuz-light"] body .wealth-header-actions .add-transaction {
+    justify-content: center;
+    min-height: 44px;
+    border-radius: 12px;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+    padding: 16px;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-summary-item:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 14px;
+    border-bottom: 0.5px solid var(--ios-separator);
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-summary-item:first-child strong {
+    font-size: 28px;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-summary-item:not(:first-child) strong {
+    font-size: 19px;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-summary-item span {
+    font-size: 12px;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-summary-item small {
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+}

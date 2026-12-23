@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Landmark, TrendingUp, X } from "lucide-react";
 import { transferBalanceToWealth } from "@/app/actions/wealth";
 import { CustomSelect, RupiahInput, type SelectOption } from "@/app/components/CustomSelect";
+import { IosModal } from "@/app/components/IosModal";
 import { getWealthPlatform, type WealthAccountType } from "@/lib/wealth";
 import { formatCurrency } from "@/lib/utils";
 
@@ -106,16 +107,14 @@ export function MoveToWealthButton({
         Move cash <ArrowRight />
       </button>
 
-      {open && (
-        <div
-          className="transaction-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="move-wealth-title"
-          onClick={(event) => {
-            if (event.target === event.currentTarget && !pending) setOpen(false);
-          }}
-        >
+      <IosModal
+        open={open}
+        data={open}
+        canClose={!pending}
+        onClose={() => setOpen(false)}
+        ariaLabelledBy="move-wealth-title"
+      >
+        {() => (
           <form onSubmit={handleSubmit}>
             <header>
               <h2 id="move-wealth-title">Move cash</h2>
@@ -210,8 +209,8 @@ export function MoveToWealthButton({
               </button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </IosModal>
     </>
   );
 }

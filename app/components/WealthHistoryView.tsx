@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Trash2, Wallet, X } from "lucide-react";
 import { deleteWealthHistoryEntry } from "@/app/actions/wealth";
+import { IosModal } from "@/app/components/IosModal";
 import { computeWithdrawPnl, type WealthHistoryEntry } from "@/lib/wealth";
 import { formatCurrency } from "@/lib/utils";
 
@@ -162,57 +163,57 @@ export function WealthHistoryView({
         )}
       </section>
 
-      {deleting && (
-        <div
-          className="transaction-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="wealth-history-delete-title"
-          onClick={(event) => {
-            if (event.target === event.currentTarget && !pending) setDeleting(null);
-          }}
-        >
-          <form className="delete-transaction-modal" onSubmit={handleConfirmDelete}>
-            <header>
-              <h2 id="wealth-history-delete-title">Delete history entry?</h2>
-              <button
-                type="button"
-                aria-label="Close"
-                disabled={pending}
-                onClick={() => setDeleting(null)}
-              >
-                <X />
-              </button>
-            </header>
-            <p>
-              <strong>
-                {deleting.account_name} · {deleting.action === "deposit" ? "Deposit" : "Withdraw"}
-              </strong>
-              <span>
-                {formatCurrency(
-                  deleting.action === "withdraw"
-                    ? deleting.received_amount
-                    : deleting.capital_amount,
-                )}
-              </span>
-              {deleting.action === "deposit"
-                ? isMoveCashEntry(deleting)
-                  ? `Capital of ${formatCurrency(deleting.capital_amount)} will be deducted from ${deleting.account_name} and returned to your Total balance.`
-                  : `Capital of ${formatCurrency(deleting.capital_amount)} will be deducted from ${deleting.account_name}.`
-                : `Capital of ${formatCurrency(deleting.capital_amount)} will be restored to ${deleting.account_name} and realized P/L will be reverted.`}
-            </p>
-            <input type="hidden" name="id" value={deleting.id} />
-            <div className="transaction-modal-actions">
-              <button type="button" disabled={pending} onClick={() => setDeleting(null)}>
-                Cancel
-              </button>
-              <button type="submit" disabled={pending}>
-                {pending ? "Deleting…" : "Delete & revert"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <IosModal
+        open={Boolean(deleting)}
+        data={deleting}
+        canClose={!pending}
+        onClose={() => setDeleting(null)}
+        ariaLabelledBy="wealth-history-delete-title"
+      >
+        {(currentDeleting) =>
+          currentDeleting ? (
+            <form className="delete-transaction-modal" onSubmit={handleConfirmDelete}>
+              <header>
+                <h2 id="wealth-history-delete-title">Delete history entry?</h2>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  disabled={pending}
+                  onClick={() => setDeleting(null)}
+                >
+                  <X />
+                </button>
+              </header>
+              <p>
+                <strong>
+                  {currentDeleting.account_name} · {currentDeleting.action === "deposit" ? "Deposit" : "Withdraw"}
+                </strong>
+                <span>
+                  {formatCurrency(
+                    currentDeleting.action === "withdraw"
+                      ? currentDeleting.received_amount
+                      : currentDeleting.capital_amount,
+                  )}
+                </span>
+                {currentDeleting.action === "deposit"
+                  ? isMoveCashEntry(currentDeleting)
+                    ? `Capital of ${formatCurrency(currentDeleting.capital_amount)} will be deducted from ${currentDeleting.account_name} and returned to your Total balance.`
+                    : `Capital of ${formatCurrency(currentDeleting.capital_amount)} will be deducted from ${currentDeleting.account_name}.`
+                  : `Capital of ${formatCurrency(currentDeleting.capital_amount)} will be restored to ${currentDeleting.account_name} and realized P/L will be reverted.`}
+              </p>
+              <input type="hidden" name="id" value={currentDeleting.id} />
+              <div className="transaction-modal-actions">
+                <button type="button" disabled={pending} onClick={() => setDeleting(null)}>
+                  Cancel
+                </button>
+                <button type="submit" disabled={pending}>
+                  {pending ? "Deleting…" : "Delete & revert"}
+                </button>
+              </div>
+            </form>
+          ) : null
+        }
+      </IosModal>
     </div>
   );
 }

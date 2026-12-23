@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
+  ChevronRight,
   Eye,
   EyeOff,
   Plus,
@@ -13,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { deleteBudget, saveBudget } from "@/app/actions/budgets";
+import { IosModal } from "@/app/components/IosModal";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import { getCategoryIcon } from "@/lib/category-icon";
 import {
@@ -364,6 +366,8 @@ export function BudgetManager({
                         </span>
                       </div>
                     </div>
+
+                    <ChevronRight className="ios-row-chevron" aria-hidden="true" />
                   </button>
                 );
               })}
@@ -377,213 +381,218 @@ export function BudgetManager({
         </div>
       </section>
 
-      {modal && (() => {
-        const isCategoryDetail = modal.isEdit && modal.kategori !== OVERALL_BUDGET_KEY;
-        const DetailIcon = getCategoryIcon(modal.kategori);
-        return (
-        <div
-          className="transaction-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="budget-modal-title"
-        >
-          <form className={isCategoryDetail ? "budget-detail-modal" : undefined} action={handleSave}>
-            <header>
-              <h2 id="budget-modal-title">
-                {modal.kategori === OVERALL_BUDGET_KEY
-                  ? modal.isEdit
-                    ? "Edit overall budget"
-                    : "Set overall budget"
-                  : modal.isEdit
-                    ? "Edit category"
-                    : "Add category budget"}
-              </h2>
-              <button type="button" aria-label="Close" onClick={() => setModal(null)}>
-                <X />
-              </button>
-            </header>
+      <IosModal
+        open={Boolean(modal)}
+        data={modal}
+        onClose={() => setModal(null)}
+        ariaLabelledBy="budget-modal-title"
+      >
+        {(currentModal) => {
+          if (!currentModal) return null;
+          const isCategoryDetail = currentModal.isEdit && currentModal.kategori !== OVERALL_BUDGET_KEY;
+          const DetailIcon = getCategoryIcon(currentModal.kategori);
+          return (
+            <form className={isCategoryDetail ? "budget-detail-modal" : undefined} action={handleSave}>
+              <header>
+                <h2 id="budget-modal-title">
+                  {currentModal.kategori === OVERALL_BUDGET_KEY
+                    ? currentModal.isEdit
+                      ? "Edit overall budget"
+                      : "Set overall budget"
+                    : currentModal.isEdit
+                      ? "Edit category"
+                      : "Add category budget"}
+                </h2>
+                <button type="button" aria-label="Close" onClick={() => setModal(null)}>
+                  <X />
+                </button>
+              </header>
 
-            {isCategoryDetail && (
-              <div className="budget-detail-hero">
-                <div className="budget-detail-icon" aria-hidden="true">
-                  <DetailIcon />
-                </div>
-                <div className="budget-detail-name">
-                  <span>Category name</span>
-                  <div>{translateCategory(modal.kategori)}</div>
-                </div>
-              </div>
-            )}
-
-            {modal.isEdit || modal.kategori === OVERALL_BUDGET_KEY ? (
-              <input type="hidden" name="kategori" value={modal.kategori} />
-            ) : (
-              <label>
-                <span>Category</span>
-                <select
-                  required
-                  name="kategori"
-                  value={modal.kategori}
-                  onChange={(event) => setModal({ ...modal, kategori: event.target.value })}
-                >
-                  {modalCategories.map((cat) => (
-                    <option value={cat} key={cat}>
-                      {translateCategory(cat)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-
-            {modal.kategori === OVERALL_BUDGET_KEY && (
-              <>
-                <input type="hidden" name="overall_mode" value={modal.overallMode} />
-                <div className="budget-mode-field">
-                  <span>Calculation mode</span>
-                  <div className="budget-mode-toggle" role="group" aria-label="Overall budget mode">
-                    <button
-                      type="button"
-                      className={modal.overallMode === "custom" ? "active" : ""}
-                      onClick={() => setModal({ ...modal, overallMode: "custom" })}
-                    >
-                      Custom amount
-                    </button>
-                    <button
-                      type="button"
-                      className={modal.overallMode === "auto" ? "active" : ""}
-                      onClick={() => setModal({ ...modal, overallMode: "auto" })}
-                    >
-                      Auto from categories
-                    </button>
+              {isCategoryDetail && (
+                <div className="budget-detail-hero">
+                  <div className="budget-detail-icon" aria-hidden="true">
+                    <DetailIcon />
+                  </div>
+                  <div className="budget-detail-name">
+                    <span>Category name</span>
+                    <div>{translateCategory(currentModal.kategori)}</div>
                   </div>
                 </div>
-              </>
-            )}
+              )}
 
-            {modal.kategori === OVERALL_BUDGET_KEY && modal.overallMode === "auto" ? (
-              <div className="budget-auto-preview">
-                <span>Current total from {summary.categories.length} categories</span>
-                <strong>{formatCurrency(summary.categoryBudgetTotal)}</strong>
-                <small>
-                  {summary.categories.length > 0
-                    ? "Updates automatically whenever you add, edit, or remove a category budget."
-                    : "Add at least one category budget so the overall limit calculates automatically."}
-                </small>
-              </div>
-            ) : (
+              {currentModal.isEdit || currentModal.kategori === OVERALL_BUDGET_KEY ? (
+                <input type="hidden" name="kategori" value={currentModal.kategori} />
+              ) : (
+                <label>
+                  <span>Category</span>
+                  <select
+                    required
+                    name="kategori"
+                    value={currentModal.kategori}
+                    onChange={(event) => setModal({ ...currentModal, kategori: event.target.value })}
+                  >
+                    {modalCategories.map((cat) => (
+                      <option value={cat} key={cat}>
+                        {translateCategory(cat)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              {currentModal.kategori === OVERALL_BUDGET_KEY && (
+                <>
+                  <input type="hidden" name="overall_mode" value={currentModal.overallMode} />
+                  <div className="budget-mode-field">
+                    <span>Calculation mode</span>
+                    <div className="budget-mode-toggle" role="group" aria-label="Overall budget mode">
+                      <button
+                        type="button"
+                        className={currentModal.overallMode === "custom" ? "active" : ""}
+                        onClick={() => setModal({ ...currentModal, overallMode: "custom" })}
+                      >
+                        Custom amount
+                      </button>
+                      <button
+                        type="button"
+                        className={currentModal.overallMode === "auto" ? "active" : ""}
+                        onClick={() => setModal({ ...currentModal, overallMode: "auto" })}
+                      >
+                        Auto from categories
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {currentModal.kategori === OVERALL_BUDGET_KEY && currentModal.overallMode === "auto" ? (
+                <div className="budget-auto-preview">
+                  <span>Current total from {summary.categories.length} categories</span>
+                  <strong>{formatCurrency(summary.categoryBudgetTotal)}</strong>
+                  <small>
+                    {summary.categories.length > 0
+                      ? "Updates automatically whenever you add, edit, or remove a category budget."
+                      : "Add at least one category budget so the overall limit calculates automatically."}
+                  </small>
+                </div>
+              ) : (
+                <label>
+                  <span>Monthly budget (IDR)</span>
+                  <input
+                    required
+                    min="1"
+                    step="1"
+                    type="number"
+                    name="amount"
+                    placeholder="e.g. 1500000"
+                    value={currentModal.amount}
+                    onChange={(event) => setModal({ ...currentModal, amount: event.target.value })}
+                  />
+                </label>
+              )}
+
               <label>
-                <span>Monthly budget (IDR)</span>
+                <span>Alert threshold (%)</span>
                 <input
                   required
                   min="1"
+                  max="100"
                   step="1"
                   type="number"
-                  name="amount"
-                  placeholder="e.g. 1500000"
-                  value={modal.amount}
-                  onChange={(event) => setModal({ ...modal, amount: event.target.value })}
+                  name="alert_threshold"
+                  value={currentModal.threshold}
+                  onChange={(event) => setModal({ ...currentModal, threshold: event.target.value })}
                 />
               </label>
-            )}
 
-            <label>
-              <span>Alert threshold (%)</span>
-              <input
-                required
-                min="1"
-                max="100"
-                step="1"
-                type="number"
-                name="alert_threshold"
-                value={modal.threshold}
-                onChange={(event) => setModal({ ...modal, threshold: event.target.value })}
-              />
-            </label>
-
-            {isCategoryDetail && (
-              <Link
-                className="budget-detail-tx-link"
-                href={{
-                  pathname: "/transactions",
-                  query: {
-                    category: modal.kategori,
-                    from: summary.fromDate,
-                    to: summary.toDate,
-                  },
-                }}
-                onClick={() => setModal(null)}
-              >
-                <span>View transactions ({period.full})</span>
-                <ArrowUpRight />
-              </Link>
-            )}
-
-            {formError && <p className="budget-modal-error">{formError}</p>}
-
-            {isCategoryDetail && modal.progress ? (
-              <div className="budget-detail-actions">
-                <button
-                  type="button"
-                  className="budget-detail-delete"
-                  aria-label={`Delete ${translateCategory(modal.kategori)} budget`}
-                  onClick={() => {
-                    const target = modal.progress;
-                    setModal(null);
-                    setDeleteError(null);
-                    if (target) setDeleting(target);
+              {isCategoryDetail && (
+                <Link
+                  className="budget-detail-tx-link"
+                  href={{
+                    pathname: "/transactions",
+                    query: {
+                      category: currentModal.kategori,
+                      from: summary.fromDate,
+                      to: summary.toDate,
+                    },
                   }}
+                  onClick={() => setModal(null)}
                 >
-                  <Trash2 />
+                  <span>View transactions ({period.full})</span>
+                  <ArrowUpRight />
+                </Link>
+              )}
+
+              {formError && <p className="budget-modal-error">{formError}</p>}
+
+              {isCategoryDetail && currentModal.progress ? (
+                <div className="budget-detail-actions">
+                  <button
+                    type="button"
+                    className="budget-detail-delete"
+                    aria-label={`Delete ${translateCategory(currentModal.kategori)} budget`}
+                    onClick={() => {
+                      const target = currentModal.progress;
+                      setModal(null);
+                      setDeleteError(null);
+                      if (target) setDeleting(target);
+                    }}
+                  >
+                    <Trash2 />
+                  </button>
+                  <TransactionSubmitButton>Save changes</TransactionSubmitButton>
+                </div>
+              ) : (
+                <div className="transaction-modal-actions">
+                  <button type="button" onClick={() => setModal(null)}>
+                    Cancel
+                  </button>
+                  <TransactionSubmitButton>Save budget</TransactionSubmitButton>
+                </div>
+              )}
+            </form>
+          );
+        }}
+      </IosModal>
+
+      <IosModal
+        open={Boolean(deleting)}
+        data={deleting}
+        onClose={() => setDeleting(null)}
+        ariaLabelledBy="delete-budget-title"
+      >
+        {(currentDeleting) =>
+          currentDeleting ? (
+            <form className="delete-transaction-modal" action={handleDelete}>
+              <header>
+                <h2 id="delete-budget-title">Remove budget?</h2>
+                <button type="button" aria-label="Close" onClick={() => setDeleting(null)}>
+                  <X />
                 </button>
-                <TransactionSubmitButton>Save changes</TransactionSubmitButton>
-              </div>
-            ) : (
+              </header>
+              <p>
+                <strong>
+                  {currentDeleting.isOverall ? "Overall Monthly Budget" : translateCategory(currentDeleting.kategori)}
+                </strong>
+                <span>
+                  {currentDeleting.limit > 0
+                    ? `Monthly limit: ${formatCurrency(currentDeleting.limit)}`
+                    : "Auto-sum from category budgets"}
+                </span>
+                Your existing transactions will not be deleted.
+              </p>
+              <input type="hidden" name="kategori" value={currentDeleting.kategori} />
+              {deleteError && <p className="budget-modal-error">{deleteError}</p>}
               <div className="transaction-modal-actions">
-                <button type="button" onClick={() => setModal(null)}>
+                <button type="button" onClick={() => setDeleting(null)}>
                   Cancel
                 </button>
-                <TransactionSubmitButton>Save budget</TransactionSubmitButton>
+                <TransactionSubmitButton>Remove budget</TransactionSubmitButton>
               </div>
-            )}
-          </form>
-        </div>
-        );
-      })()}
-
-      {deleting && (
-        <div
-          className="transaction-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-budget-title"
-        >
-          <form className="delete-transaction-modal" action={handleDelete}>
-            <header>
-              <h2 id="delete-budget-title">Remove budget?</h2>
-              <button type="button" aria-label="Close" onClick={() => setDeleting(null)}>
-                <X />
-              </button>
-            </header>
-            <p>
-              <strong>{deleting.isOverall ? "Overall Monthly Budget" : translateCategory(deleting.kategori)}</strong>
-              <span>
-                {deleting.limit > 0
-                  ? `Monthly limit: ${formatCurrency(deleting.limit)}`
-                  : "Auto-sum from category budgets"}
-              </span>
-              Your existing transactions will not be deleted.
-            </p>
-            <input type="hidden" name="kategori" value={deleting.kategori} />
-            {deleteError && <p className="budget-modal-error">{deleteError}</p>}
-            <div className="transaction-modal-actions">
-              <button type="button" onClick={() => setDeleting(null)}>
-                Cancel
-              </button>
-              <TransactionSubmitButton>Remove budget</TransactionSubmitButton>
-            </div>
-          </form>
-        </div>
-      )}
+            </form>
+          ) : null
+        }
+      </IosModal>
     </div>
   );
 }

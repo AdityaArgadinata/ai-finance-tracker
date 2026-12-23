@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2, X } from "lucide-react";
 import { resetAllTransactions } from "@/app/actions/account";
+import { IosModal } from "@/app/components/IosModal";
 
 export function ResetAllData() {
   const [open, setOpen] = useState(false);
@@ -55,8 +56,14 @@ export function ResetAllData() {
         </div>
       </section>
 
-      {open && (
-        <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="reset-all-title">
+      <IosModal
+        open={open}
+        data={open}
+        canClose={!pending}
+        onClose={() => setOpen(false)}
+        ariaLabelledBy="reset-all-title"
+      >
+        {() => (
           <form className="delete-transaction-modal" onSubmit={(event) => { event.preventDefault(); handleReset(); }}>
             <header>
               <h2 id="reset-all-title">Reset all transactions?</h2>
@@ -69,8 +76,8 @@ export function ResetAllData() {
               <button type="submit" disabled={pending}>{pending ? "Resetting..." : "Reset transactions"}</button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </IosModal>
     </>
   );
 }

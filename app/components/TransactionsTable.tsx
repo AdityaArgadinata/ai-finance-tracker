@@ -3,6 +3,7 @@
 import { createElement, useMemo, useRef, useState } from "react";
 import { CustomSelect, RupiahInput, type SelectOption } from "@/app/components/CustomSelect";
 import { DatePicker, isoToWibDateTimeValue } from "@/app/components/DatePicker";
+import { IosModal } from "@/app/components/IosModal";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Download, ListFilter, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
@@ -229,37 +230,42 @@ export function TransactionsTable({
           <button aria-label="Next page" disabled={page === totalPages} onClick={() => setPage((value) => value + 1)}><ChevronRight /></button>
         </div>
       </footer>
-      {editing !== undefined && (
-        <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="transaction-form-title">
+      <IosModal
+        open={editing !== undefined}
+        data={editing}
+        onClose={() => setEditing(undefined)}
+        ariaLabelledBy="transaction-form-title"
+      >
+        {(currentEditing) => (
           <form
             action={async (formData) => {
-              if (editing) await updateTransaction(formData);
+              if (currentEditing) await updateTransaction(formData);
               else await createTransaction(formData);
               setEditing(undefined);
             }}
           >
             <header>
-              <h2 id="transaction-form-title">{editing ? "Edit transaction" : "Add transaction"}</h2>
+              <h2 id="transaction-form-title">{currentEditing ? "Edit transaction" : "Add transaction"}</h2>
               <button type="button" aria-label="Close" onClick={() => setEditing(undefined)}>
                 <X />
               </button>
             </header>
-            {editing && <input type="hidden" name="id" value={editing.id} />}
+            {currentEditing && <input type="hidden" name="id" value={currentEditing.id} />}
             <label>
               <span>Date</span>
               <DatePicker
-                key={editing ? `edit-${editing.id}` : "new-tx"}
+                key={currentEditing ? `edit-${currentEditing.id}` : "new-tx"}
                 name="created_at"
                 includeTime
                 required
                 variant="modal"
                 ariaLabel="Transaction date"
-                defaultValue={isoToWibDateTimeValue(editing ? editing.created_at : now.toISOString())}
+                defaultValue={isoToWibDateTimeValue(currentEditing ? currentEditing.created_at : now.toISOString())}
               />
             </label>
             <label>
               <span>Description</span>
-              <input required maxLength={150} name="item" defaultValue={editing?.item} />
+              <input required maxLength={150} name="item" defaultValue={currentEditing?.item} />
             </label>
             <div className="oy-field">
               <span className="oy-field-label">Category</span>
@@ -297,9 +303,47 @@ export function TransactionsTable({
               <TransactionSubmitButton>Save transaction</TransactionSubmitButton>
             </div>
           </form>
-        </div>
-      )}
-      {deleting && <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="delete-transaction-title"><form className="delete-transaction-modal" action={async (formData) => { await deleteTransaction(formData); setDeleting(null); }}><header><h2 id="delete-transaction-title">Delete transaction?</h2><button type="button" aria-label="Close" onClick={() => setDeleting(null)}><X /></button></header><p><strong>{deleting.item}</strong><span>{translateCategory(deleting.kategori)} · {formatCurrency(deleting.nominal)}</span>This action cannot be undone.</p><input type="hidden" name="id" value={deleting.id} /><div className="transaction-modal-actions"><button type="button" onClick={() => setDeleting(null)}>Cancel</button><TransactionSubmitButton>Delete transaction</TransactionSubmitButton></div></form></div>}
+        )}
+      </IosModal>
+      <IosModal
+        open={Boolean(deleting)}
+        data={deleting}
+        onClose={() => setDeleting(null)}
+        ariaLabelledBy="delete-transaction-title"
+      >
+        {(currentDeleting) =>
+          currentDeleting ? (
+            <form
+              className="delete-transaction-modal"
+              action={async (formData) => {
+                await deleteTransaction(formData);
+                setDeleting(null);
+              }}
+            >
+              <header>
+                <h2 id="delete-transaction-title">Delete transaction?</h2>
+                <button type="button" aria-label="Close" onClick={() => setDeleting(null)}>
+                  <X />
+                </button>
+              </header>
+              <p>
+                <strong>{currentDeleting.item}</strong>
+                <span>
+                  {translateCategory(currentDeleting.kategori)} · {formatCurrency(currentDeleting.nominal)}
+                </span>
+                This action cannot be undone.
+              </p>
+              <input type="hidden" name="id" value={currentDeleting.id} />
+              <div className="transaction-modal-actions">
+                <button type="button" onClick={() => setDeleting(null)}>
+                  Cancel
+                </button>
+                <TransactionSubmitButton>Delete transaction</TransactionSubmitButton>
+              </div>
+            </form>
+          ) : null
+        }
+      </IosModal>
     </section>
     </>
   );
