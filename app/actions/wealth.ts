@@ -138,6 +138,83 @@ export async function depositWealth(formData: FormData): Promise<{ error?: strin
   return {};
 }
 
+export async function transferBalanceToWealth(formData: FormData): Promise<{ error?: string }> {
+  const supabase = await createAuthClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { error: "Your session has expired. Please sign in again." };
+
+  const id = Number(formData.get("account_id"));
+  const amount = Math.round(Number(formData.get("amount")));
+  const note = String(formData.get("note") ?? "").trim().slice(0, 200);
+
+  if (!Number.isSafeInteger(id) || id <= 0) return { error: "Please choose a Wealth account." };
+  if (!Number.isFinite(amount) || amount <= 0) return { error: "Transfer amount must be greater than 0." };
+
+  const { data: existing, error: fetchError } = await supabase
+    .from("user_wealth_accounts")
+    .select("id, name, capital, total_deposited")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (fetchError) {
+    if (isMissingWealthTable(fetchError)) {
+      return { error: "Wealth tables are not set up yet. Please run the user_wealth SQL migration in Supabase." };
+    }
+    return { error: fetchError.message };
+  }
+  if (!existing) return { error: "Wealth account not found." };
+
+  const nextCapital = (Number(existing.capital) || 0) + amount;
+  const nextDeposited = (Number(existing.total_deposited) || 0) + amount;
+
+  const { error: updateError } = await supabase
+    .from("user_wealth_accounts")
+    .update({
+      capital: nextCapital,
+      total_deposited: nextDeposited,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (updateError) return { error: updateError.message };
+
+  await supabase.from("user_wealth_history").insert({
+    user_id: user.id,
+    account_id: id,
+    account_name: existing.name,
+    action: "deposit",
+    capital_amount: amount,
+    received_amount: amount,
+    profit_loss: 0,
+    note: note ? `From Total balance · ${note}` : "Transferred from Total balance",
+  });
+
+  const currentOffset =
+    typeof user.user_metadata.balance_offset === "number" &&
+    Number.isFinite(user.user_metadata.balance_offset)
+      ? Math.round(user.user_metadata.balance_offset)
+      : 0;
+
+  const { error: balanceError } = await supabase.auth.updateUser({
+    data: { balance_offset: currentOffset - amount },
+  });
+
+  if (balanceError) {
+    console.error("Failed to deduct Total balance after Wealth transfer:", balanceError);
+    return { error: "Funds added to Wealth, but failed to update Total balance. Please adjust it in Account settings." };
+  }
+
+  refreshWealth();
+  revalidatePath("/");
+  revalidatePath("/accounts");
+  return {};
+}
+
 export async function withdrawWealth(formData: FormData): Promise<{ error?: string }> {
   const supabase = await createAuthClient();
   const {
@@ -273,6 +350,106 @@ export async function deleteWealthAccount(formData: FormData): Promise<{ error?:
     .eq("user_id", user.id);
 
   if (error) return { error: error.message };
+
+  refreshWealth();
+  return {};
+}
+
+export async function deleteWealthHistoryEntry(formData: FormData): Promise<{ error?: string }> {
+  const supabase = await createAuthClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { error: "Your session has expired. Please sign in again." };
+
+  const historyId = Number(formData.get("id"));
+  if (!Number.isSafeInteger(historyId) || historyId <= 0) return { error: "Invalid history entry." };
+
+  const { data: entry, error: fetchError } = await supabase
+    .from("user_wealth_history")
+    .select("id, account_id, action, capital_amount, received_amount, profit_loss, note")
+    .eq("id", historyId)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (fetchError) {
+    if (isMissingWealthTable(fetchError)) {
+      return { error: "Wealth tables are not set up yet." };
+    }
+    return { error: fetchError.message };
+  }
+  if (!entry) return { error: "History entry not found." };
+
+  const { data: account, error: accError } = await supabase
+    .from("user_wealth_accounts")
+    .select("id, capital, total_deposited, total_withdrawn, realized_pnl")
+    .eq("id", entry.account_id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (accError) return { error: accError.message };
+
+  const capitalAmt = Number(entry.capital_amount) || 0;
+  const receivedAmt = Number(entry.received_amount) || 0;
+  const pnlAmt = Number(entry.profit_loss) || 0;
+
+  if (account) {
+    if (entry.action === "deposit") {
+      const nextCapital = Math.max(0, (Number(account.capital) || 0) - capitalAmt);
+      const nextDeposited = Math.max(0, (Number(account.total_deposited) || 0) - capitalAmt);
+      const { error: updateError } = await supabase
+        .from("user_wealth_accounts")
+        .update({
+          capital: nextCapital,
+          total_deposited: nextDeposited,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", account.id)
+        .eq("user_id", user.id);
+      if (updateError) return { error: updateError.message };
+    } else if (entry.action === "withdraw") {
+      const nextCapital = (Number(account.capital) || 0) + capitalAmt;
+      const nextWithdrawn = Math.max(0, (Number(account.total_withdrawn) || 0) - receivedAmt);
+      const nextPnl = (Number(account.realized_pnl) || 0) - pnlAmt;
+      const { error: updateError } = await supabase
+        .from("user_wealth_accounts")
+        .update({
+          capital: nextCapital,
+          total_withdrawn: nextWithdrawn,
+          realized_pnl: nextPnl,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", account.id)
+        .eq("user_id", user.id);
+      if (updateError) return { error: updateError.message };
+    }
+  }
+
+  const { error: deleteError } = await supabase
+    .from("user_wealth_history")
+    .delete()
+    .eq("id", historyId)
+    .eq("user_id", user.id);
+
+  if (deleteError) return { error: deleteError.message };
+
+  // If this deposit was created via Dashboard "Move cash", also return the cash to Total balance.
+  if (
+    entry.action === "deposit" &&
+    /^(Transferred from Total balance|From Total balance · )/i.test(String(entry.note ?? ""))
+  ) {
+    const currentOffset =
+      typeof user.user_metadata.balance_offset === "number" &&
+      Number.isFinite(user.user_metadata.balance_offset)
+        ? Math.round(user.user_metadata.balance_offset)
+        : 0;
+    await supabase.auth.updateUser({
+      data: { balance_offset: currentOffset + capitalAmt },
+    });
+    revalidatePath("/");
+    revalidatePath("/accounts");
+  }
 
   refreshWealth();
   return {};

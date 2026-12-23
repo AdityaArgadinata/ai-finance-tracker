@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Wallet } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Trash2, Wallet, X } from "lucide-react";
+import { deleteWealthHistoryEntry } from "@/app/actions/wealth";
 import { computeWithdrawPnl, type WealthHistoryEntry } from "@/lib/wealth";
 import { formatCurrency } from "@/lib/utils";
 
@@ -17,6 +19,10 @@ const historyDateFmt = new Intl.DateTimeFormat("id-ID", {
 
 type HistoryFilter = "all" | "withdraw" | "deposit";
 
+const isMoveCashEntry = (entry: WealthHistoryEntry) =>
+  entry.action === "deposit" &&
+  /^(Transferred from Total balance|From Total balance · )/i.test(entry.note ?? "");
+
 export function WealthHistoryView({
   history,
   missingTable,
@@ -24,12 +30,34 @@ export function WealthHistoryView({
   history: WealthHistoryEntry[];
   missingTable: boolean;
 }) {
+  const router = useRouter();
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
+  const [deleting, setDeleting] = useState<WealthHistoryEntry | null>(null);
+  const [notice, setNotice] = useState<{ message: string; error?: boolean }>();
+  const [pending, startTransition] = useTransition();
 
   const filteredHistory = useMemo(() => {
     if (historyFilter === "all") return history;
     return history.filter((item) => item.action === historyFilter);
   }, [history, historyFilter]);
+
+  function handleConfirmDelete(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!deleting) return;
+    const formData = new FormData(event.currentTarget);
+    setNotice(undefined);
+    startTransition(async () => {
+      const result = await deleteWealthHistoryEntry(formData);
+      if (result.error) {
+        setNotice({ message: result.error, error: true });
+        return;
+      }
+      const label = deleting.action === "deposit" ? "Deposit" : "Withdrawal";
+      setDeleting(null);
+      setNotice({ message: `${label} entry deleted and balance updated.` });
+      router.refresh();
+    });
+  }
 
   return (
     <div className="wealth-page">
@@ -61,6 +89,15 @@ export function WealthHistoryView({
           <span>
             Tables <code>user_wealth_accounts</code> &amp; <code>user_wealth_history</code> are not set up in Supabase yet. Run the SQL migration first.
           </span>
+        </div>
+      )}
+
+      {notice && (
+        <div className={`wealth-notice${notice.error ? " error" : ""}`} role="status">
+          <span>{notice.message}</span>
+          <button type="button" aria-label="Dismiss" onClick={() => setNotice(undefined)}>
+            <X />
+          </button>
         </div>
       )}
 
@@ -105,6 +142,14 @@ export function WealthHistoryView({
                     <span className="wealth-pnl-pill even">Capital in</span>
                   )}
                 </div>
+                <button
+                  type="button"
+                  className="wealth-icon-btn danger wealth-history-delete"
+                  aria-label={`Delete ${item.account_name} ${item.action}`}
+                  onClick={() => setDeleting(item)}
+                >
+                  <Trash2 />
+                </button>
               </div>
             );
           })
@@ -116,6 +161,58 @@ export function WealthHistoryView({
           </div>
         )}
       </section>
+
+      {deleting && (
+        <div
+          className="transaction-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wealth-history-delete-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !pending) setDeleting(null);
+          }}
+        >
+          <form className="delete-transaction-modal" onSubmit={handleConfirmDelete}>
+            <header>
+              <h2 id="wealth-history-delete-title">Delete history entry?</h2>
+              <button
+                type="button"
+                aria-label="Close"
+                disabled={pending}
+                onClick={() => setDeleting(null)}
+              >
+                <X />
+              </button>
+            </header>
+            <p>
+              <strong>
+                {deleting.account_name} · {deleting.action === "deposit" ? "Deposit" : "Withdraw"}
+              </strong>
+              <span>
+                {formatCurrency(
+                  deleting.action === "withdraw"
+                    ? deleting.received_amount
+                    : deleting.capital_amount,
+                )}
+              </span>
+              {deleting.action === "deposit"
+                ? isMoveCashEntry(deleting)
+                  ? `Capital of ${formatCurrency(deleting.capital_amount)} will be deducted from ${deleting.account_name} and returned to your Total balance.`
+                  : `Capital of ${formatCurrency(deleting.capital_amount)} will be deducted from ${deleting.account_name}.`
+                : `Capital of ${formatCurrency(deleting.capital_amount)} will be restored to ${deleting.account_name} and realized P/L will be reverted.`}
+            </p>
+            <input type="hidden" name="id" value={deleting.id} />
+            <div className="transaction-modal-actions">
+              <button type="button" disabled={pending} onClick={() => setDeleting(null)}>
+                Cancel
+              </button>
+              <button type="submit" disabled={pending}>
+                {pending ? "Deleting…" : "Delete & revert"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

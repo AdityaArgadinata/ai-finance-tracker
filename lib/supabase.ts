@@ -136,3 +136,20 @@ export const getWealthHistory = cache(async (): Promise<{
     missingTable: false,
   };
 });
+
+export const getWealthAccounts = cache(async (): Promise<Pick<WealthAccount, "id" | "name" | "type" | "capital">[]> => {
+  const supabase = await createAuthClient();
+  const { data, error } = await supabase
+    .from("user_wealth_accounts")
+    .select("id, name, type, capital")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    if (!isWealthTableMissing(error)) {
+      console.error("Error fetching wealth accounts:", error);
+    }
+    return [];
+  }
+
+  return (data ?? []) as Pick<WealthAccount, "id" | "name" | "type" | "capital">[];
+});

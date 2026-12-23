@@ -50,6 +50,50 @@ export function getWealthCardTheme(
     : { cardBg: "linear-gradient(135deg, #1A75BC 0%, #0E5696 100%)", cardTone: "light" };
 }
 
+export type PrimaryBankId = "" | "bca" | "bri" | "mandiri";
+
+export interface PrimaryBankOption {
+  id: Exclude<PrimaryBankId, "">;
+  name: string;
+  logo: string;
+  logoFit: "cover" | "contain";
+  cardBg: string;
+  cardTone: "light" | "dark";
+}
+
+export const PRIMARY_BANKS: readonly PrimaryBankOption[] = [
+  {
+    id: "bca",
+    name: "BCA",
+    logo: "/bank/bca-mobile-app-seeklogo.png",
+    logoFit: "cover",
+    cardBg: "linear-gradient(135deg, #1F7ED4 0%, #0D4FA6 100%)",
+    cardTone: "light",
+  },
+  {
+    id: "bri",
+    name: "BRI",
+    logo: "/bank/bank-bri-seeklogo.png",
+    logoFit: "contain",
+    cardBg: "linear-gradient(135deg, #0066B3 0%, #003F80 100%)",
+    cardTone: "light",
+  },
+  {
+    id: "mandiri",
+    name: "Mandiri",
+    logo: "/bank/bank-mandiri-seeklogo.png",
+    logoFit: "contain",
+    cardBg: "linear-gradient(135deg, #00468B 0%, #002654 100%)",
+    cardTone: "light",
+  },
+] as const;
+
+export function getPrimaryBank(id?: string | null): PrimaryBankOption | undefined {
+  if (!id) return undefined;
+  const normalized = id.trim().toLowerCase();
+  return PRIMARY_BANKS.find((bank) => bank.id === normalized);
+}
+
 export function getPlatformsByType(type: WealthAccountType): WealthPlatform[] {
   return WEALTH_PLATFORMS.filter((platform) => platform.type === type);
 }

@@ -4,10 +4,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DailyTrendCalendar, type DailyTrendCell } from "@/app/components/DailyTrendCalendar";
 import { DashboardDonut } from "@/app/components/DashboardDonut";
+import { MoveToWealthButton } from "@/app/components/MoveToWealthButton";
 import { SpendingTrendChart, type SpendingTrendPoint } from "@/app/components/SpendingTrendChart";
 import { buildFlowBuckets, getPeriodWindow, type AnalyticsPeriod } from "@/lib/analytics";
 import { getCategoryIcon } from "@/lib/category-icon";
-import { getTransactions } from "@/lib/supabase";
+import { getTransactions, getWealthAccounts } from "@/lib/supabase";
 import { getCurrentUser } from "@/lib/supabase-auth";
 import { formatCurrency, translateCategory } from "@/lib/utils";
 
@@ -78,9 +79,10 @@ export default async function Home({
   const period: AnalyticsPeriod =
     requestedPeriod === "week" || requestedPeriod === "year" ? requestedPeriod : "month";
 
-  const [user, allTransactions] = await Promise.all([
+  const [user, allTransactions, wealthAccounts] = await Promise.all([
     getCurrentUser(),
     getTransactions(),
+    getWealthAccounts(),
   ]);
   if (!user) redirect("/login");
 
@@ -480,6 +482,7 @@ export default async function Home({
               <span className="dash-kpi-sub positive">
                 <TrendingUp /> {totalBalanceChange}% of total income
               </span>
+              <MoveToWealthButton accounts={wealthAccounts} totalBalance={totalBalance} />
             </div>
           </div>
 

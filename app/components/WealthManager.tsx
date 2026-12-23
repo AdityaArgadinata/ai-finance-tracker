@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   Check,
@@ -13,8 +14,10 @@ import {
   Plus,
   Trash2,
   TrendingUp,
+  Wallet,
   X,
 } from "lucide-react";
+import { updatePrimaryBank } from "@/app/actions/account";
 import {
   createWealthAccount,
   deleteWealthAccount,
@@ -24,10 +27,13 @@ import {
 } from "@/app/actions/wealth";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import {
+  PRIMARY_BANKS,
   computeWithdrawPnl,
   getPlatformsByType,
+  getPrimaryBank,
   getWealthCardTheme,
   getWealthPlatform,
+  type PrimaryBankId,
   type WealthAccount,
   type WealthAccountType,
   type WealthSummary,
@@ -122,12 +128,23 @@ export function WealthManager({
   accounts,
   summary,
   missingTable,
+  mainBalance,
+  primaryBank,
 }: {
   accounts: WealthAccount[];
   summary: WealthSummary;
   missingTable: boolean;
+  mainBalance: number;
+  primaryBank: PrimaryBankId;
 }) {
+  const router = useRouter();
   const [notice, setNotice] = useState<{ message: string; error?: boolean }>();
+
+  // Main Balance Bank Card Modal
+  const [mainBankModalOpen, setMainBankModalOpen] = useState(false);
+  const [pickedBank, setPickedBank] = useState<PrimaryBankId>(primaryBank);
+  const [savingBank, startSavingBank] = useTransition();
+  const activeBank = getPrimaryBank(primaryBank);
 
   // Account Detail Modal (opened when clicking a bank card)
   const [selectedAccount, setSelectedAccount] = useState<WealthAccount | null>(null);
@@ -259,9 +276,9 @@ export function WealthManager({
       <section className="wealth-summary-grid" aria-label="Wealth overview">
         <div className="wealth-summary-item">
           <span>Active capital</span>
-          <strong>{formatCurrency(summary.activeCapital)}</strong>
+          <strong>{formatCurrency(summary.activeCapital + mainBalance)}</strong>
           <small>
-            Savings {formatCurrency(summary.savingsCapital)} · Invest {formatCurrency(summary.investmentCapital)}
+            Main {formatCurrency(mainBalance)} · Savings {formatCurrency(summary.savingsCapital)} · Invest {formatCurrency(summary.investmentCapital)}
           </small>
         </div>
 
@@ -284,6 +301,63 @@ export function WealthManager({
           <small>
             {summary.activeCount} active {summary.activeCount === 1 ? "account" : "accounts"}
           </small>
+        </div>
+      </section>
+
+      <section className="wealth-col">
+        <div className="wealth-col-head">
+          <div>
+            <h2>Main balance</h2>
+            <p>Primary cash balance synced with Dashboard — click card to choose bank</p>
+          </div>
+        </div>
+
+        <div className="wealth-cards-grid">
+          <button
+            type="button"
+            className={`wealth-bank-card ${activeBank ? `tone-${activeBank.cardTone}` : "tone-white"}`}
+            style={activeBank ? { background: activeBank.cardBg } : undefined}
+            onClick={() => {
+              setPickedBank(primaryBank);
+              setMainBankModalOpen(true);
+            }}
+          >
+            <div className="wealth-card-top">
+              <div className="wealth-card-brand">
+                <span
+                  className={`wealth-account-icon${activeBank ? ` has-logo logo-${activeBank.logoFit}` : " default-bank"}`}
+                  aria-hidden="true"
+                >
+                  {activeBank ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={activeBank.logo}
+                      alt={activeBank.name}
+                      className={`wealth-platform-img fit-${activeBank.logoFit}`}
+                    />
+                  ) : (
+                    <Wallet />
+                  )}
+                </span>
+                <strong>{activeBank ? activeBank.name : "Total balance"}</strong>
+              </div>
+              <span className="wealth-card-pill">Main balance</span>
+            </div>
+
+            <div className="wealth-card-mid">
+              <span className="wealth-card-chip" aria-hidden="true">
+                <span className="chip-h" />
+                <span className="chip-v" />
+              </span>
+            </div>
+
+            <div className="wealth-card-bottom">
+              <div className="wealth-card-balance">
+                <small>{activeBank ? "Total balance" : "Tap to choose bank"}</small>
+                <strong>{formatCurrency(mainBalance)}</strong>
+              </div>
+            </div>
+          </button>
         </div>
       </section>
 
@@ -351,6 +425,125 @@ export function WealthManager({
           </div>
         )}
       </section>
+
+      {/* Main Balance Bank Picker Modal */}
+      {mainBankModalOpen && (
+        <div
+          className="transaction-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wealth-main-bank-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !savingBank) setMainBankModalOpen(false);
+          }}
+        >
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const formData = new FormData();
+              formData.set("bank", pickedBank);
+              setNotice(undefined);
+              startSavingBank(async () => {
+                const result = await updatePrimaryBank(formData);
+                if (result.error) {
+                  setNotice({ message: result.error, error: true });
+                  return;
+                }
+                setMainBankModalOpen(false);
+                setNotice({ message: "Main balance card updated." });
+                router.refresh();
+              });
+            }}
+          >
+            <header>
+              <h2 id="wealth-main-bank-title">Main balance card</h2>
+              <button
+                type="button"
+                aria-label="Close"
+                disabled={savingBank}
+                onClick={() => setMainBankModalOpen(false)}
+              >
+                <X />
+              </button>
+            </header>
+
+            <div className="wealth-modal-info">
+              <strong>{formatCurrency(mainBalance)}</strong>
+              <span>Synced with your Dashboard Total balance</span>
+            </div>
+
+            <div className="wealth-field">
+              <span className="wealth-field-label">Choose bank style (optional)</span>
+              <div className="wealth-bank-picker" role="radiogroup" aria-label="Choose bank">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={pickedBank === ""}
+                  className={`wealth-bank-option${pickedBank === "" ? " active" : ""}`}
+                  onClick={() => setPickedBank("")}
+                >
+                  <span className="wealth-bank-swatch white">
+                    <Wallet />
+                  </span>
+                  <div className="wealth-bank-option-meta">
+                    <strong>Default</strong>
+                  </div>
+                  {pickedBank === "" && <Check className="wealth-dropdown-check" />}
+                </button>
+
+                {PRIMARY_BANKS.map((bank) => {
+                  const selected = pickedBank === bank.id;
+                  return (
+                    <button
+                      key={bank.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      className={`wealth-bank-option${selected ? " active" : ""}`}
+                      onClick={() => setPickedBank(bank.id)}
+                    >
+                      <span
+                        className={`wealth-bank-swatch fit-${bank.logoFit}`}
+                        style={{ background: bank.logoFit === "contain" ? "#ffffff" : bank.cardBg }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={bank.logo}
+                          alt={bank.name}
+                          className={`wealth-platform-img fit-${bank.logoFit}`}
+                        />
+                      </span>
+                      <div className="wealth-bank-option-meta">
+                        <strong>{bank.name}</strong>
+                      </div>
+                      {selected && <Check className="wealth-dropdown-check" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="wealth-detail-secondary" style={{ marginTop: 16 }}>
+              <Link className="wealth-detail-link" href="/accounts">
+                <Pencil /> Edit Total balance in Account
+              </Link>
+            </div>
+
+            <div className="transaction-modal-actions">
+              <button
+                type="button"
+                disabled={savingBank}
+                onClick={() => setMainBankModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button type="submit" disabled={savingBank}>
+                {savingBank ? "Saving…" : "Save card"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Account Detail Modal */}
       {selectedAccount && (

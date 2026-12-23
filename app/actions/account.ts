@@ -44,6 +44,7 @@ export async function updateTotalBalance(formData: FormData) {
 
   revalidatePath("/");
   revalidatePath("/accounts");
+  revalidatePath("/wealth");
   return { error: null, balanceOffset };
 }
 
@@ -66,6 +67,34 @@ export async function resetTotalBalanceOffset() {
 
   revalidatePath("/");
   revalidatePath("/accounts");
+  revalidatePath("/wealth");
+  return { error: null };
+}
+
+export async function updatePrimaryBank(formData: FormData) {
+  const supabase = await createAuthClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { error: "Your session has expired. Please sign in again." };
+
+  const raw = String(formData.get("bank") ?? "").trim().toLowerCase();
+  const allowed = new Set(["", "bca", "bri", "mandiri"]);
+  if (!allowed.has(raw)) {
+    return { error: "Invalid bank selection." };
+  }
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    data: { primary_bank: raw },
+  });
+
+  if (updateError) {
+    console.error("Failed to update primary bank:", updateError);
+    return { error: "Failed to save bank card style. Please try again." };
+  }
+
+  revalidatePath("/wealth");
   return { error: null };
 }
 
@@ -82,7 +111,7 @@ export async function resetAllTransactions() {
 
   await supabase.auth.updateUser({ data: { balance_offset: 0 } });
 
-  for (const path of ["/", "/transactions", "/budget", "/report", "/accounts"]) {
+  for (const path of ["/", "/transactions", "/budget", "/wealth", "/report", "/accounts"]) {
     revalidatePath(path);
   }
   return { error: null };

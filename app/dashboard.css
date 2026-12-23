@@ -931,6 +931,130 @@ html[data-theme="normiuz-light"] .dash-cat-row.active {
   background: #efeff2;
 }
 
+/* Move Total Balance to Wealth */
+.dash-move-wealth-btn {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 8px;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #171717;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.dash-move-wealth-btn:hover {
+  background: #eaeaed;
+}
+
+.dash-move-wealth-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.move-wealth-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+}
+
+.move-wealth-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #f5f5f7;
+}
+
+.move-wealth-summary span {
+  font-size: 12px;
+  color: #6b6b70;
+}
+
+.move-wealth-summary strong {
+  font-size: 20px;
+  font-weight: 650;
+  color: #171717;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-wealth-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.move-wealth-presets button {
+  flex: 1;
+  min-height: 32px;
+  border-radius: 10px;
+  background: #f5f5f7;
+  color: #171717;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.move-wealth-presets button:hover {
+  background: #eaeaed;
+}
+
+.move-wealth-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #f5f5f7;
+  font-size: 13px;
+}
+
+.move-wealth-preview > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.move-wealth-preview span {
+  color: #6b6b70;
+}
+
+.move-wealth-preview strong {
+  color: #171717;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-wealth-preview strong.positive {
+  color: #1e9e4a;
+}
+
+.move-wealth-preview strong.negative {
+  color: #e5484d;
+}
+
+.move-wealth-error {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #e5484d;
+}
+
 /* Responsive */
 @media (max-width: 1080px) {
   .dash-hero-grid {
