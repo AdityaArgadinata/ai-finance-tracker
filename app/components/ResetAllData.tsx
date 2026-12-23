@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2, X } from "lucide-react";
+import { X } from "lucide-react";
 import { resetAllTransactions } from "@/app/actions/account";
 import { IosModal } from "@/app/components/IosModal";
 
@@ -51,7 +51,7 @@ export function ResetAllData() {
               setOpen(true);
             }}
           >
-            <Trash2 /> Reset all data
+            Reset all data
           </button>
         </div>
       </section>

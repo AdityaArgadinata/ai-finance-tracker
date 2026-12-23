@@ -1,4 +1,3 @@
-import { BadgeCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AccountAvatar } from "@/app/components/AccountAvatar";
 import { createAuthClient, getCurrentUser } from "@/lib/supabase-auth";
@@ -42,14 +41,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <div className="account-profile-meta">
               <h2>{name}</h2>
               <p>{user.email}</p>
+              <small className="account-profile-sub">
+                {provider.charAt(0).toUpperCase() + provider.slice(1)} ·{" "}
+                {user.email_confirmed_at ? "Verified" : "Pending"}
+              </small>
             </div>
-          </div>
-          <div className="account-profile-badges">
-            <span className="account-meta-pill">{provider}</span>
-            <span className={`account-meta-pill${user.email_confirmed_at ? " verified" : ""}`}>
-              <BadgeCheck />
-              {user.email_confirmed_at ? "Verified" : "Pending"}
-            </span>
           </div>
         </section>
 

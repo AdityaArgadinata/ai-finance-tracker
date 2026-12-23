@@ -2,17 +2,6 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Bot,
-  Check,
-  CheckCircle2,
-  Copy,
-  ExternalLink,
-  KeyRound,
-  RefreshCw,
-  Sparkles,
-  Unlink,
-} from "lucide-react";
 import { createTelegramLinkCode, disconnectTelegram } from "@/app/actions/telegram";
 import { removeGroqApiKey, saveGroqApiKey } from "@/app/actions/ai-settings";
 import { CustomSelect, type SelectOption } from "@/app/components/CustomSelect";
@@ -81,7 +70,6 @@ export function TelegramIntegration({
           disabled={isRefreshing}
           onClick={() => startRefresh(() => router.refresh())}
         >
-          <RefreshCw className={isRefreshing ? "spin" : ""} />
           <span>{isRefreshing ? "Refreshing…" : "Refresh"}</span>
         </button>
       </div>
@@ -89,25 +77,20 @@ export function TelegramIntegration({
       <div className="account-panel-list">
         {/* Telegram Connection Row */}
         <div className="account-int-row">
-          <span className={`account-int-icon${telegram ? " connected" : ""}`} aria-hidden="true">
-            {telegram ? <CheckCircle2 /> : <Bot />}
-          </span>
-
           <div className="account-int-body">
             <div className="account-int-title">
               <strong>Telegram Bot</strong>
-              <span className={`account-status-pill${telegram ? " connected" : ""}`}>
-                <i aria-hidden="true" />
+              <span className={`account-status-text${telegram ? " connected" : ""}`}>
                 {telegram ? "Connected" : "Not connected"}
               </span>
             </div>
 
             {telegram ? (
               <small>
-                Chat ID {telegram.chatId} · Linked {telegram.linkedAt} · Daily 21:00, weekly Sunday 19:00 WIB
+                Chat ID {telegram.chatId} · Linked {telegram.linkedAt}
               </small>
             ) : (
-              <small>Link your account to record transactions directly from Telegram.</small>
+              <small>Record transactions directly from Telegram.</small>
             )}
 
             {!telegram && linkCode && (
@@ -123,14 +106,13 @@ export function TelegramIntegration({
                       window.setTimeout(() => setCopied(false), 1500);
                     }}
                   >
-                    {copied ? <Check /> : <Copy />}
                     {copied ? "Copied" : "Copy"}
                   </button>
                 </div>
                 <div className="telegram-code-meta">
                   <small title={`Expires ${linkCode.expiresAt}`}>Expires in 10 min</small>
                   <a href="https://telegram.me/normiuz_bot" target="_blank" rel="noreferrer">
-                    Open bot <ExternalLink />
+                    Open bot
                   </a>
                 </div>
               </div>
@@ -140,15 +122,11 @@ export function TelegramIntegration({
           <div className="account-int-action">
             {telegram ? (
               <form action={disconnectTelegram}>
-                <button className="account-btn danger">
-                  <Unlink /> Disconnect
-                </button>
+                <button className="account-btn danger">Disconnect</button>
               </form>
             ) : !linkCode ? (
               <form action={createTelegramLinkCode}>
-                <button className="account-btn primary">
-                  <Bot /> Generate code
-                </button>
+                <button className="account-btn primary">Generate code</button>
               </form>
             ) : null}
           </div>
@@ -156,40 +134,22 @@ export function TelegramIntegration({
 
         {/* AI Provider Row */}
         <div className="account-int-row">
-          <span className={`account-int-icon${groq ? " connected" : ""}`} aria-hidden="true">
-            {groq ? <CheckCircle2 /> : <Sparkles />}
-          </span>
-
           <div className="account-int-body">
             <div className="account-int-title">
               <strong>{groq ? connectedProviderName : "AI Provider"}</strong>
-              <span className={`account-status-pill${groq ? " connected" : ""}`}>
-                <i aria-hidden="true" />
+              <span className={`account-status-text${groq ? " connected" : ""}`}>
                 {groq ? "Connected" : "Not connected"}
               </span>
             </div>
 
             {groq ? (
-              <>
-                <small>
-                  {groq.keyHint} · {groq.model}
-                  {groq.endpoint ? ` · ${groq.endpoint.replace(/^https?:\/\//, "")}` : ""} · Updated {groq.updatedAt}
-                </small>
-                {activeProviderPreset?.docsUrl && (
-                  <a
-                    className="integration-site-link"
-                    href={activeProviderPreset.docsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Visit {activeProviderPreset.name} <ExternalLink />
-                  </a>
-                )}
-              </>
+              <small>
+                {groq.model} · {groq.keyHint}
+              </small>
             ) : (
               <>
                 <small>
-                  Use your own API key and endpoint (DeepSeek, Gemini, OpenAI, Claude, Groq, 9Router, or Custom). Stored encrypted in Supabase Vault.
+                  Connect your own API key (DeepSeek, Gemini, OpenAI, Claude, Groq, or Custom).
                 </small>
                 {aiStatus === "invalid" && (
                   <small className="ai-key-error">
@@ -255,7 +215,7 @@ export function TelegramIntegration({
 
                     <div className="ai-form-submit">
                       <button type="submit" className="account-btn primary">
-                        <KeyRound /> Connect
+                        Connect
                       </button>
                     </div>
                   </div>
@@ -267,9 +227,7 @@ export function TelegramIntegration({
           {groq && (
             <div className="account-int-action">
               <form action={removeGroqApiKey}>
-                <button className="account-btn danger">
-                  <Unlink /> Revoke
-                </button>
+                <button className="account-btn danger">Revoke</button>
               </form>
             </div>
           )}

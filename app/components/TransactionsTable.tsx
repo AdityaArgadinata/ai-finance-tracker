@@ -37,6 +37,7 @@ export function TransactionsTable({
   const [category, setCategory] = useState(initialCategory);
   const [showFilters, setShowFilters] = useState(Boolean(initialCategory || initialStartDate || initialEndDate));
   const [editing, setEditing] = useState<Transaction | null | undefined>(initialOpenAdd ? null : undefined);
+  const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [formCategory, setFormCategory] = useState("Makanan & Minuman");
   const [formType, setFormType] = useState<"pengeluaran" | "pemasukan">("pengeluaran");
   const [formAmount, setFormAmount] = useState("");
@@ -212,13 +213,53 @@ export function TransactionsTable({
       )}
       <div className="transactions-head"><span>Date</span><span>Description</span><span>Category</span><span>Type</span><span>Amount</span><span /></div>
       {rows.map((tx) => (
-        <div className="transaction-row" key={tx.id}>
+        <div
+          className="transaction-row clickable"
+          key={tx.id}
+          role="button"
+          tabIndex={0}
+          onClick={() => setSelectedTx(tx)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              setSelectedTx(tx);
+            }
+          }}
+        >
           <time>{date.format(new Date(tx.created_at))}</time>
           <strong>{tx.item}</strong>
           <span>{translateCategory(tx.kategori)}</span>
+          <span className="tx-mobile-sub">
+            {translateCategory(tx.kategori)} · {date.format(new Date(tx.created_at))}
+          </span>
           <span className={`type ${tx.jenis}`}>{tx.jenis}</span>
-          <b className={tx.jenis === "pemasukan" ? "income" : "expense"}>{tx.jenis === "pemasukan" ? "+ " : "− "}{formatCurrency(tx.nominal)}</b>
-          <span className="transaction-actions"><button aria-label={`Edit ${tx.item}`} onClick={() => openEditTransaction(tx)}><Pencil /></button><button aria-label={`Delete ${tx.item}`} onClick={() => setDeleting(tx)}><Trash2 /></button></span>
+          <b className={tx.jenis === "pemasukan" ? "income" : "expense"}>
+            {tx.jenis === "pemasukan" ? "+ " : "− "}
+            {formatCurrency(tx.nominal)}
+          </b>
+          <ChevronRight className="tx-mobile-chevron" aria-hidden="true" />
+          <span className="transaction-actions">
+            <button
+              type="button"
+              aria-label={`Edit ${tx.item}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                openEditTransaction(tx);
+              }}
+            >
+              <Pencil />
+            </button>
+            <button
+              type="button"
+              aria-label={`Delete ${tx.item}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                setDeleting(tx);
+              }}
+            >
+              <Trash2 />
+            </button>
+          </span>
         </div>
       ))}
       {!rows.length && <div className="empty-transactions">No transactions yet.</div>}
@@ -230,6 +271,70 @@ export function TransactionsTable({
           <button aria-label="Next page" disabled={page === totalPages} onClick={() => setPage((value) => value + 1)}><ChevronRight /></button>
         </div>
       </footer>
+      <IosModal
+        open={Boolean(selectedTx)}
+        data={selectedTx}
+        onClose={() => setSelectedTx(null)}
+        ariaLabelledBy="tx-detail-title"
+      >
+        {(tx) =>
+          tx ? (
+            <div className="tx-detail-sheet">
+              <header>
+                <h2 id="tx-detail-title">{tx.item}</h2>
+                <button type="button" aria-label="Close" onClick={() => setSelectedTx(null)}>
+                  <X />
+                </button>
+              </header>
+
+              <div className="tx-detail-amount">
+                <strong className={tx.jenis === "pemasukan" ? "income" : "expense"}>
+                  {tx.jenis === "pemasukan" ? "+ " : "− "}
+                  {formatCurrency(tx.nominal)}
+                </strong>
+                <span>{tx.jenis === "pemasukan" ? "Income" : "Expense"}</span>
+              </div>
+
+              <dl className="tx-detail-meta">
+                <div>
+                  <dt>Category</dt>
+                  <dd>{translateCategory(tx.kategori)}</dd>
+                </div>
+                <div>
+                  <dt>Date</dt>
+                  <dd>{date.format(new Date(tx.created_at))}</dd>
+                </div>
+              </dl>
+
+              <div className="tx-detail-actions">
+                <button
+                  type="button"
+                  className="tx-detail-delete"
+                  onClick={() => {
+                    const target = tx;
+                    setSelectedTx(null);
+                    setDeleting(target);
+                  }}
+                >
+                  <Trash2 /> Delete
+                </button>
+                <button
+                  type="button"
+                  className="tx-detail-edit"
+                  onClick={() => {
+                    const target = tx;
+                    setSelectedTx(null);
+                    openEditTransaction(target);
+                  }}
+                >
+                  <Pencil /> Edit
+                </button>
+              </div>
+            </div>
+          ) : null
+        }
+      </IosModal>
+
       <IosModal
         open={editing !== undefined}
         data={editing}

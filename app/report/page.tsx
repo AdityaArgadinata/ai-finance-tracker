@@ -104,49 +104,27 @@ export default async function ReportPage() {
           <div className="report-mobile-list">
             {sortedMonths.map(({ month, totals, overall }) => {
               const net = totals.income - totals.expense;
-              const budgetClass = overall
-                ? overall.status === "ok"
-                  ? "positive"
-                  : overall.status === "warning"
-                    ? "warning"
-                    : "negative"
-                : "";
+              const budgetClass = overall && overall.status === "exceeded" ? "negative" : "";
               return (
                 <Link className="report-mobile-card" href={`/report/${month}`} key={month}>
-                  <div className="report-mobile-top">
-                    <div className="report-mobile-title">
-                      <strong>{monthLabel.format(new Date(`${month}-01T00:00:00+07:00`))}</strong>
-                      <small>{totals.count} {totals.count === 1 ? "transaction" : "transactions"}</small>
-                    </div>
-                    <div className="report-mobile-net">
-                      <span className={net >= 0 ? "positive" : "negative"}>
-                        {currency.format(net)}
-                      </span>
-                      <ChevronRight />
-                    </div>
+                  <div className="report-mobile-title">
+                    <strong>{monthLabel.format(new Date(`${month}-01T00:00:00+07:00`))}</strong>
+                    <small>
+                      In {currency.format(totals.income)} · Out {currency.format(totals.expense)}
+                    </small>
                   </div>
-
-                  <div className="report-mobile-metrics">
-                    <div className="report-mobile-metric">
-                      <span>Income</span>
-                      <b className="positive">{currency.format(totals.income)}</b>
+                  <div className="report-mobile-right">
+                    <div className="report-mobile-net-stack">
+                      <strong className={net >= 0 ? "positive" : "negative"}>
+                        {net > 0 ? "+" : ""}{currency.format(net)}
+                      </strong>
+                      <small className={budgetClass}>
+                        {showBudgetColumn && overall
+                          ? `${overall.percent}% budget`
+                          : `${totals.count} ${totals.count === 1 ? "tx" : "txs"}`}
+                      </small>
                     </div>
-                    <div className="report-mobile-metric">
-                      <span>Expense</span>
-                      <b className="negative">{currency.format(totals.expense)}</b>
-                    </div>
-                    {showBudgetColumn && (
-                      <div className="report-mobile-metric report-mobile-metric-full">
-                        <span>Budget</span>
-                        {overall ? (
-                          <b className={budgetClass}>
-                            {overall.percent}% · {currency.format(overall.spent)} / {currency.format(overall.limit)}
-                          </b>
-                        ) : (
-                          <b>—</b>
-                        )}
-                      </div>
-                    )}
+                    <ChevronRight className="report-mobile-chevron" />
                   </div>
                 </Link>
               );
