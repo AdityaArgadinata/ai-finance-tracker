@@ -137,14 +137,19 @@ export default async function Home({
       ? `${SHORT_MONTHS[window.month - 1]} '${String(window.year).slice(-2)}`
       : window.rangeLabel;
 
-  // Total Balance (All-time)
+  // Total Balance (All-time + manual adjustment from Account settings)
   const totalIncome = allTransactions
     .filter((tx) => tx.jenis === "pemasukan")
     .reduce((sum, tx) => sum + tx.nominal, 0);
   const totalExpense = allTransactions
     .filter((tx) => tx.jenis === "pengeluaran")
     .reduce((sum, tx) => sum + tx.nominal, 0);
-  const totalBalance = totalIncome - totalExpense;
+  const balanceOffset =
+    typeof user.user_metadata.balance_offset === "number" &&
+    Number.isFinite(user.user_metadata.balance_offset)
+      ? Math.round(user.user_metadata.balance_offset)
+      : 0;
+  const totalBalance = totalIncome - totalExpense + balanceOffset;
   const totalBalanceChange = totalIncome ? Math.round((totalBalance / totalIncome) * 100) : 0;
 
   // Period Totals & Cash Flow

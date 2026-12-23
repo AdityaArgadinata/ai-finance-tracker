@@ -1,8 +1,10 @@
 import { BadgeCheck, CalendarDays, Clock3, KeyRound, Mail } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AccountAvatar } from "@/app/components/AccountAvatar";
+import { getTransactions } from "@/lib/supabase";
 import { createAuthClient, getCurrentUser } from "@/lib/supabase-auth";
 import { TelegramIntegration } from "@/app/components/TelegramIntegration";
+import { TotalBalanceSetting } from "@/app/components/TotalBalanceSetting";
 import { ResetAllData } from "@/app/components/ResetAllData";
 
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
@@ -18,12 +20,23 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const name = user.user_metadata.full_name ?? user.user_metadata.name ?? user.email?.split("@")[0] ?? "Expanse User";
   const avatar = [user.user_metadata.avatar_url, user.user_metadata.picture].find((value): value is string => typeof value === "string" && value.startsWith("https://"));
   const provider = String(user.app_metadata.provider ?? "google");
-  const [{ data: telegram }, { data: linkCode }, { data: aiSettings }] = await Promise.all([
+  const [{ data: telegram }, { data: linkCode }, { data: aiSettings }, transactions] = await Promise.all([
     supabase.from("telegram_accounts").select("chat_id, linked_at").maybeSingle(),
     supabase.from("telegram_link_codes").select("code, expires_at").maybeSingle(),
     supabase.from("user_ai_settings").select("key_hint, model, endpoint, provider, updated_at").maybeSingle(),
+    getTransactions(),
   ]);
   const activeCode = linkCode && new Date(linkCode.expires_at) > new Date() ? linkCode : null;
+  const rawBalance = transactions.reduce(
+    (sum, tx) => sum + (tx.jenis === "pemasukan" ? tx.nominal : -tx.nominal),
+    0,
+  );
+  const balanceOffset =
+    typeof user.user_metadata.balance_offset === "number" &&
+    Number.isFinite(user.user_metadata.balance_offset)
+      ? Math.round(user.user_metadata.balance_offset)
+      : 0;
+  const currentBalance = rawBalance + balanceOffset;
 
   return (
     <main className="shell">
@@ -48,6 +61,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </dl>
         </article>
 
+        <TotalBalanceSetting
+          key={`${currentBalance}-${balanceOffset}`}
+          currentBalance={currentBalance}
+          balanceOffset={balanceOffset}
+        />
         <TelegramIntegration
           telegram={telegram ? { chatId: telegram.chat_id, linkedAt: date.format(new Date(telegram.linked_at)) } : null}
           linkCode={activeCode ? { code: activeCode.code, expiresAt: date.format(new Date(activeCode.expires_at)) } : null}

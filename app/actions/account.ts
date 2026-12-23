@@ -3,6 +3,72 @@
 import { revalidatePath } from "next/cache";
 import { createAuthClient } from "@/lib/supabase-auth";
 
+export async function updateTotalBalance(formData: FormData) {
+  const supabase = await createAuthClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { error: "Your session has expired. Please sign in again." };
+
+  const rawInput = String(formData.get("balance") ?? "").trim();
+  const desiredBalance = Number(rawInput);
+  if (!rawInput || !Number.isFinite(desiredBalance) || desiredBalance < 0) {
+    return { error: "Please enter a valid balance amount." };
+  }
+
+  const { data: txRows, error: txError } = await supabase
+    .from("transactions")
+    .select("jenis, nominal")
+    .eq("user_id", user.id);
+
+  if (txError) {
+    console.error("Failed to calculate current balance:", txError);
+    return { error: "Failed to read transactions. Please try again." };
+  }
+
+  const rawBalance = (txRows ?? []).reduce(
+    (sum, tx) => sum + (tx.jenis === "pemasukan" ? Number(tx.nominal) || 0 : -(Number(tx.nominal) || 0)),
+    0,
+  );
+  const balanceOffset = Math.round(desiredBalance) - rawBalance;
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    data: { balance_offset: balanceOffset },
+  });
+
+  if (updateError) {
+    console.error("Failed to update balance offset:", updateError);
+    return { error: "Failed to save total balance. Please try again." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/accounts");
+  return { error: null, balanceOffset };
+}
+
+export async function resetTotalBalanceOffset() {
+  const supabase = await createAuthClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) return { error: "Your session has expired. Please sign in again." };
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    data: { balance_offset: 0 },
+  });
+
+  if (updateError) {
+    console.error("Failed to reset balance offset:", updateError);
+    return { error: "Failed to reset balance adjustment. Please try again." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/accounts");
+  return { error: null };
+}
+
 export async function resetAllTransactions() {
   const supabase = await createAuthClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -14,7 +80,9 @@ export async function resetAllTransactions() {
     return { error: "Failed to reset transactions. Please try again." };
   }
 
-  for (const path of ["/", "/transactions", "/budget", "/report"]) {
+  await supabase.auth.updateUser({ data: { balance_offset: 0 } });
+
+  for (const path of ["/", "/transactions", "/budget", "/report", "/accounts"]) {
     revalidatePath(path);
   }
   return { error: null };

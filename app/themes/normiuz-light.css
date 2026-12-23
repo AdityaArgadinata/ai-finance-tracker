@@ -2263,6 +2263,217 @@ html[data-theme="normiuz-light"] .account-reset-error {
   color: var(--oy-expense);
 }
 
+/* Total Balance Setting Card */
+html[data-theme="normiuz-light"] .account-balance-card {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 28px;
+  background: var(--oy-panel);
+  border-radius: var(--oy-r-panel);
+}
+
+html[data-theme="normiuz-light"] .account-balance-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+html[data-theme="normiuz-light"] .account-balance-card header span {
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .account-balance-card header h2 {
+  margin: 4px 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .account-balance-card header p {
+  margin: 0;
+  max-width: 620px;
+  color: var(--oy-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+html[data-theme="normiuz-light"] .account-balance-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--oy-bg);
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .account-balance-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+html[data-theme="normiuz-light"] .account-balance-current {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+html[data-theme="normiuz-light"] .account-balance-current span {
+  font-size: 12px;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .account-balance-current strong {
+  font-size: clamp(24px, 2.5vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  color: var(--oy-text);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="normiuz-light"] .account-balance-current small {
+  font-size: 12px;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .account-balance-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+html[data-theme="normiuz-light"] .account-balance-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+html[data-theme="normiuz-light"] .account-balance-card .oy-money-input {
+  background: #ffffff;
+  border: 1px solid #e3e3e7;
+}
+
+html[data-theme="normiuz-light"] .account-balance-card .oy-money-input:focus-within {
+  border-color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .account-balance-card .oy-money-input input[type="text"] {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--oy-text);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+html[data-theme="normiuz-light"] .account-balance-delta {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="normiuz-light"] .account-balance-delta.positive {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .account-balance-delta.negative {
+  color: var(--oy-expense);
+}
+
+html[data-theme="normiuz-light"] .account-balance-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-theme="normiuz-light"] .account-balance-save,
+html[data-theme="normiuz-light"] .account-balance-reset {
+  display: inline-flex;
+  height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+html[data-theme="normiuz-light"] .account-balance-save {
+  background: var(--oy-text);
+  color: #ffffff;
+}
+
+html[data-theme="normiuz-light"] .account-balance-save:hover:not(:disabled) {
+  background: #2c2c2e;
+}
+
+html[data-theme="normiuz-light"] .account-balance-reset {
+  background: #ffffff;
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .account-balance-reset:hover:not(:disabled) {
+  background: #eaeaed;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .account-balance-reset svg {
+  width: 15px;
+  height: 15px;
+}
+
+html[data-theme="normiuz-light"] .account-balance-save:disabled,
+html[data-theme="normiuz-light"] .account-balance-reset:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+html[data-theme="normiuz-light"] .account-balance-notice {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .account-balance-notice.error {
+  color: var(--oy-expense);
+}
+
+@media (max-width: 640px) {
+  html[data-theme="normiuz-light"] .account-balance-card {
+    padding: 20px;
+  }
+
+  html[data-theme="normiuz-light"] .account-balance-input-wrap {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  html[data-theme="normiuz-light"] .account-balance-actions {
+    width: 100%;
+  }
+
+  html[data-theme="normiuz-light"] .account-balance-save {
+    flex: 1;
+  }
+}
+
 /* ── Tutorial & Login Pages ───────────────────────────────────────────────── */
 
 html[data-theme="normiuz-light"] .tutorial-hero,
