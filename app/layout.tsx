@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AppHeader } from "@/app/components/AppHeader";
+import { PwaRegister } from "@/app/components/PwaRegister";
 import "./globals.css";
 import "./themes/normiuz-light.css";
 import "./skeletons.css";
@@ -33,6 +34,7 @@ export default function RootLayout({
   return (
     <html lang="id" data-theme="normiuz-light" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
+        <PwaRegister />
         <AppHeader />
         {children}
       </body>
