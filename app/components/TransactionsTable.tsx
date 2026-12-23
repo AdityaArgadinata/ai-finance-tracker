@@ -5,7 +5,7 @@ import { CustomSelect, RupiahInput, type SelectOption } from "@/app/components/C
 import { DatePicker, isoToWibDateTimeValue } from "@/app/components/DatePicker";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Download, ListFilter, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, ListFilter, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { createTransaction, deleteTransaction, importTransactions, updateTransaction } from "@/app/actions/transactions";
 import { getCategoryIcon } from "@/lib/category-icon";
 import type { Transaction } from "@/lib/supabase";
@@ -30,6 +30,7 @@ export function TransactionsTable({
 }) {
   const router = useRouter();
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
   const [startDate, setStartDate] = useState(initialStartDate);
   const [endDate, setEndDate] = useState(initialEndDate);
   const [category, setCategory] = useState(initialCategory);
@@ -89,17 +90,37 @@ export function TransactionsTable({
     ],
     [],
   );
-  const filtered = transactions.filter((tx) => {
-    const transactionDate = new Date(tx.created_at);
-    if (startDate && transactionDate < new Date(`${startDate}T00:00:00`)) return false;
-    if (endDate && transactionDate > new Date(`${endDate}T23:59:59.999`)) return false;
-    return !category || tx.kategori === category;
-  });
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return transactions.filter((tx) => {
+      const transactionDate = new Date(tx.created_at);
+      if (startDate && transactionDate < new Date(`${startDate}T00:00:00`)) return false;
+      if (endDate && transactionDate > new Date(`${endDate}T23:59:59.999`)) return false;
+      if (category && tx.kategori !== category) return false;
+      if (q) {
+        const hay = `${tx.item} ${tx.kategori} ${translateCategory(tx.kategori)}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [transactions, startDate, endDate, category, search]);
+
+  const filteredTotals = useMemo(() => {
+    let income = 0;
+    let expense = 0;
+    for (const tx of filtered) {
+      if (tx.jenis === "pemasukan") income += tx.nominal;
+      else expense += tx.nominal;
+    }
+    return { income, expense, net: income - expense };
+  }, [filtered]);
+
+  const hasActiveFilters = Boolean(search.trim() || startDate || endDate || category);
   const totalPages = Math.max(Math.ceil(filtered.length / PAGE_SIZE), 1);
   const start = (page - 1) * PAGE_SIZE;
   const rows = filtered.slice(start, start + PAGE_SIZE);
   const changeFilter = (setter: (value: string) => void, value: string) => { setter(value); setPage(1); };
-  const clearFilters = () => { setStartDate(""); setEndDate(""); setCategory(""); setPage(1); };
+  const clearFilters = () => { setSearch(""); setStartDate(""); setEndDate(""); setCategory(""); setPage(1); };
   const importFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -126,7 +147,39 @@ export function TransactionsTable({
       <button className="add-transaction" onClick={openAddTransaction}><Plus /> Add transaction</button>
     </section>
     <section className="transactions-card">
-      <div className="transactions-toolbar"><div className="excel-actions"><button onClick={() => location.assign("/api/transactions/export")}><Download /> Export</button><button disabled={importing} onClick={() => fileInput.current?.click()}><Upload /> {importing ? "Importing…" : "Import"}</button><input ref={fileInput} type="file" onChange={importFile} /></div>{notice && <p className={`import-notice${notice.error ? " error" : ""}`}>{notice.message}</p>}<button className={`filter-toggle${showFilters ? " active" : ""}`} aria-expanded={showFilters} aria-controls="transaction-filters" onClick={() => setShowFilters((value) => !value)}><ListFilter /> Filter</button></div>
+      <div className="transactions-toolbar">
+        <div className="excel-actions">
+          <button onClick={() => location.assign("/api/transactions/export")}><Download /> Export</button>
+          <button disabled={importing} onClick={() => fileInput.current?.click()}><Upload /> {importing ? "Importing…" : "Import"}</button>
+          <input ref={fileInput} type="file" onChange={importFile} />
+        </div>
+        {notice && <p className={`import-notice${notice.error ? " error" : ""}`}>{notice.message}</p>}
+        <div className="tx-toolbar-right">
+          <label className="tx-search">
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search transactions…"
+              aria-label="Search transactions"
+              value={search}
+              onChange={(event) => changeFilter(setSearch, event.target.value)}
+            />
+            {search && (
+              <button
+                type="button"
+                className="tx-search-clear"
+                aria-label="Clear search"
+                onClick={() => changeFilter(setSearch, "")}
+              >
+                <X />
+              </button>
+            )}
+          </label>
+          <button className={`filter-toggle${showFilters ? " active" : ""}`} aria-expanded={showFilters} aria-controls="transaction-filters" onClick={() => setShowFilters((value) => !value)}>
+            <ListFilter /> Filter
+          </button>
+        </div>
+      </div>
       <div className={`filter-panel${showFilters ? " open" : ""}`} aria-hidden={!showFilters} inert={!showFilters}>
       <div className="filter-panel-inner">
       <div className="table-filters" id="transaction-filters">
@@ -137,6 +190,25 @@ export function TransactionsTable({
       </div>
       </div>
       </div>
+      {hasActiveFilters && (
+        <div className="tx-summary-bar" role="status" aria-live="polite">
+          <span className="tx-summary-count">
+            <b>{filtered.length}</b> {filtered.length === 1 ? "result" : "results"}
+          </span>
+          <div className="tx-summary-figures">
+            {filteredTotals.income > 0 && (
+              <span className="positive">In +{formatCurrency(filteredTotals.income)}</span>
+            )}
+            {filteredTotals.expense > 0 && (
+              <span className="negative">Out −{formatCurrency(filteredTotals.expense)}</span>
+            )}
+            <span className={filteredTotals.net >= 0 ? "positive" : "negative"}>
+              Net {filteredTotals.net < 0 ? "−" : ""}
+              {formatCurrency(Math.abs(filteredTotals.net))}
+            </span>
+          </div>
+        </div>
+      )}
       <div className="transactions-head"><span>Date</span><span>Description</span><span>Category</span><span>Type</span><span>Amount</span><span /></div>
       {rows.map((tx) => (
         <div className="transaction-row" key={tx.id}>

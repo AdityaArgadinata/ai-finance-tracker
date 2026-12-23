@@ -12,12 +12,17 @@ import {
   Pencil,
   PiggyBank,
   Plus,
+  RotateCcw,
   Trash2,
   TrendingUp,
   Wallet,
   X,
 } from "lucide-react";
-import { updatePrimaryBank } from "@/app/actions/account";
+import {
+  resetTotalBalanceOffset,
+  updatePrimaryBank,
+  updateTotalBalance,
+} from "@/app/actions/account";
 import {
   createWealthAccount,
   deleteWealthAccount,
@@ -129,12 +134,14 @@ export function WealthManager({
   summary,
   missingTable,
   mainBalance,
+  balanceOffset,
   primaryBank,
 }: {
   accounts: WealthAccount[];
   summary: WealthSummary;
   missingTable: boolean;
   mainBalance: number;
+  balanceOffset: number;
   primaryBank: PrimaryBankId;
 }) {
   const router = useRouter();
@@ -143,8 +150,13 @@ export function WealthManager({
   // Main Balance Bank Card Modal
   const [mainBankModalOpen, setMainBankModalOpen] = useState(false);
   const [pickedBank, setPickedBank] = useState<PrimaryBankId>(primaryBank);
+  const [mainBalanceInput, setMainBalanceInput] = useState(
+    String(Math.max(0, Math.round(mainBalance))),
+  );
   const [savingBank, startSavingBank] = useTransition();
   const activeBank = getPrimaryBank(primaryBank);
+  const parsedMainBalance = mainBalanceInput ? Number(mainBalanceInput) : NaN;
+  const mainBalanceDelta = Number.isFinite(parsedMainBalance) ? parsedMainBalance - mainBalance : 0;
 
   // Account Detail Modal (opened when clicking a bank card)
   const [selectedAccount, setSelectedAccount] = useState<WealthAccount | null>(null);
@@ -319,6 +331,7 @@ export function WealthManager({
             style={activeBank ? { background: activeBank.cardBg } : undefined}
             onClick={() => {
               setPickedBank(primaryBank);
+              setMainBalanceInput(String(Math.max(0, Math.round(mainBalance))));
               setMainBankModalOpen(true);
             }}
           >
@@ -440,14 +453,25 @@ export function WealthManager({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              const formData = new FormData();
-              formData.set("bank", pickedBank);
               setNotice(undefined);
               startSavingBank(async () => {
-                const result = await updatePrimaryBank(formData);
-                if (result.error) {
-                  setNotice({ message: result.error, error: true });
-                  return;
+                if (Number.isFinite(parsedMainBalance) && parsedMainBalance !== mainBalance) {
+                  const balanceData = new FormData();
+                  balanceData.set("balance", String(Math.round(parsedMainBalance)));
+                  const balRes = await updateTotalBalance(balanceData);
+                  if (balRes.error) {
+                    setNotice({ message: balRes.error, error: true });
+                    return;
+                  }
+                }
+                if (pickedBank !== primaryBank) {
+                  const bankData = new FormData();
+                  bankData.set("bank", pickedBank);
+                  const bankRes = await updatePrimaryBank(bankData);
+                  if (bankRes.error) {
+                    setNotice({ message: bankRes.error, error: true });
+                    return;
+                  }
                 }
                 setMainBankModalOpen(false);
                 setNotice({ message: "Main balance card updated." });
@@ -469,8 +493,33 @@ export function WealthManager({
 
             <div className="wealth-modal-info">
               <strong>{formatCurrency(mainBalance)}</strong>
-              <span>Synced with your Dashboard Total balance</span>
+              <span>
+                {balanceOffset !== 0
+                  ? `Includes manual adjustment of ${balanceOffset > 0 ? "+" : "−"}${formatCurrency(Math.abs(balanceOffset))}`
+                  : "Synced with your Dashboard Total balance"}
+              </span>
             </div>
+
+            <label>
+              <span>Total balance</span>
+              <MoneyInput
+                name="balance"
+                value={mainBalanceInput}
+                onChange={setMainBalanceInput}
+                placeholder="0"
+                allowZero
+              />
+            </label>
+
+            {Number.isFinite(parsedMainBalance) && mainBalanceDelta !== 0 && (
+              <div className={`wealth-pnl-preview ${mainBalanceDelta > 0 ? "profit" : "loss"}`}>
+                <span>Balance change</span>
+                <strong>
+                  {mainBalanceDelta > 0 ? "+" : "−"}
+                  {formatCurrency(Math.abs(mainBalanceDelta))}
+                </strong>
+              </div>
+            )}
 
             <div className="wealth-field">
               <span className="wealth-field-label">Choose bank style (optional)</span>
@@ -523,11 +572,30 @@ export function WealthManager({
               </div>
             </div>
 
-            <div className="wealth-detail-secondary" style={{ marginTop: 16 }}>
-              <Link className="wealth-detail-link" href="/accounts">
-                <Pencil /> Edit Total balance in Account
-              </Link>
-            </div>
+            {balanceOffset !== 0 && (
+              <div className="wealth-detail-secondary" style={{ marginTop: 14 }}>
+                <button
+                  type="button"
+                  className="wealth-detail-link"
+                  disabled={savingBank}
+                  onClick={() => {
+                    setNotice(undefined);
+                    startSavingBank(async () => {
+                      const res = await resetTotalBalanceOffset();
+                      if (res.error) {
+                        setNotice({ message: res.error, error: true });
+                        return;
+                      }
+                      setMainBankModalOpen(false);
+                      setNotice({ message: "Balance synced back to transactions." });
+                      router.refresh();
+                    });
+                  }}
+                >
+                  <RotateCcw /> Reset to transaction sum
+                </button>
+              </div>
+            )}
 
             <div className="transaction-modal-actions">
               <button
@@ -538,7 +606,7 @@ export function WealthManager({
                 Cancel
               </button>
               <button type="submit" disabled={savingBank}>
-                {savingBank ? "Saving…" : "Save card"}
+                {savingBank ? "Saving…" : "Save changes"}
               </button>
             </div>
           </form>

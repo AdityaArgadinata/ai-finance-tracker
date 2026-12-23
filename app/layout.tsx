@@ -8,10 +8,21 @@ export const metadata: Metadata = {
   title: "Normiuz",
   description: "Dashboard keuangan dengan analitik transaksi real-time",
   icons: { icon: "/mascot/main.png", apple: "/mascot/main.png" },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Normiuz",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#ffffff",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

@@ -880,6 +880,124 @@ html[data-theme="normiuz-light"] .transactions-toolbar {
   border-bottom: 0;
 }
 
+html[data-theme="normiuz-light"] .tx-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+html[data-theme="normiuz-light"] .tx-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 230px;
+}
+
+html[data-theme="normiuz-light"] .tx-search > svg {
+  position: absolute;
+  left: 12px;
+  width: 15px;
+  height: 15px;
+  color: var(--oy-text-secondary);
+  pointer-events: none;
+}
+
+html[data-theme="normiuz-light"] .tx-search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 32px 0 34px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--oy-bg);
+  color: var(--oy-text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+
+html[data-theme="normiuz-light"] .tx-search input:focus {
+  border-color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .tx-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+html[data-theme="normiuz-light"] .tx-search-clear {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--oy-panel);
+  color: var(--oy-text-secondary);
+  cursor: pointer;
+}
+
+html[data-theme="normiuz-light"] .tx-search-clear:hover {
+  background: var(--oy-elevated);
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .tx-search-clear svg {
+  width: 12px;
+  height: 12px;
+}
+
+html[data-theme="normiuz-light"] .tx-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  background: var(--oy-bg);
+  border-radius: 14px;
+  font-size: 12px;
+}
+
+html[data-theme="normiuz-light"] .tx-summary-count {
+  color: var(--oy-text-secondary);
+}
+
+html[data-theme="normiuz-light"] .tx-summary-count b {
+  color: var(--oy-text);
+  font-weight: 650;
+}
+
+html[data-theme="normiuz-light"] .tx-summary-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="normiuz-light"] .tx-summary-figures .positive {
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .tx-summary-figures .negative {
+  color: var(--oy-expense);
+}
+
+@media (max-width: 760px) {
+  html[data-theme="normiuz-light"] .tx-toolbar-right {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  html[data-theme="normiuz-light"] .tx-search {
+    flex: 1;
+    width: auto;
+  }
+}
+
 html[data-theme="normiuz-light"] .excel-actions button,
 html[data-theme="normiuz-light"] .filter-toggle {
   min-height: 40px;
@@ -2263,214 +2381,381 @@ html[data-theme="normiuz-light"] .account-reset-error {
   color: var(--oy-expense);
 }
 
-/* Total Balance Setting Card */
-html[data-theme="normiuz-light"] .account-balance-card {
-  grid-column: 1 / -1;
+/* Account Page — Open-Canvas Oyenza Light Layout */
+html[data-theme="normiuz-light"] .account-sections {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 24px 28px;
-  background: var(--oy-panel);
-  border-radius: var(--oy-r-panel);
+  gap: 28px;
 }
 
-html[data-theme="normiuz-light"] .account-balance-card header {
+html[data-theme="normiuz-light"] .account-profile-strip {
   display: flex;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #ececef;
 }
 
-html[data-theme="normiuz-light"] .account-balance-card header span {
-  color: var(--oy-text-secondary);
-  font-size: 12px;
-  font-weight: 600;
+html[data-theme="normiuz-light"] .account-profile-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
 }
 
-html[data-theme="normiuz-light"] .account-balance-card header h2 {
-  margin: 4px 0 6px;
-  font-size: 20px;
+html[data-theme="normiuz-light"] .account-profile-left .account-avatar {
+  width: 60px;
+  height: 60px;
+  margin: 0;
+  border: 1px solid #e3e3e7;
+}
+
+html[data-theme="normiuz-light"] .account-profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+html[data-theme="normiuz-light"] .account-profile-meta h2 {
+  margin: 0;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--oy-text);
 }
 
-html[data-theme="normiuz-light"] .account-balance-card header p {
+html[data-theme="normiuz-light"] .account-profile-meta p {
   margin: 0;
-  max-width: 620px;
   color: var(--oy-text-secondary);
   font-size: 13px;
-  line-height: 1.5;
 }
 
-html[data-theme="normiuz-light"] .account-balance-icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--oy-bg);
-  color: var(--oy-text);
-}
-
-html[data-theme="normiuz-light"] .account-balance-icon svg {
-  width: 17px;
-  height: 17px;
-}
-
-html[data-theme="normiuz-light"] .account-balance-current {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-html[data-theme="normiuz-light"] .account-balance-current span {
-  font-size: 12px;
-  color: var(--oy-text-secondary);
-}
-
-html[data-theme="normiuz-light"] .account-balance-current strong {
-  font-size: clamp(24px, 2.5vw, 30px);
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  color: var(--oy-text);
-  font-variant-numeric: tabular-nums;
-}
-
-html[data-theme="normiuz-light"] .account-balance-current small {
-  font-size: 12px;
-  color: var(--oy-text-secondary);
-}
-
-html[data-theme="normiuz-light"] .account-balance-form {
+html[data-theme="normiuz-light"] .account-profile-badges {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-html[data-theme="normiuz-light"] .account-balance-input-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1 1 240px;
-  max-width: 340px;
-}
-
-html[data-theme="normiuz-light"] .account-balance-card .oy-money-input {
-  background: #ffffff;
-  border: 1px solid #e3e3e7;
-}
-
-html[data-theme="normiuz-light"] .account-balance-card .oy-money-input:focus-within {
-  border-color: var(--oy-text);
-}
-
-html[data-theme="normiuz-light"] .account-balance-card .oy-money-input input[type="text"] {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--oy-text);
-  font-size: 15px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  outline: none;
-}
-
-html[data-theme="normiuz-light"] .account-balance-delta {
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-html[data-theme="normiuz-light"] .account-balance-delta.positive {
-  color: var(--oy-income);
-}
-
-html[data-theme="normiuz-light"] .account-balance-delta.negative {
-  color: var(--oy-expense);
-}
-
-html[data-theme="normiuz-light"] .account-balance-actions {
-  display: flex;
   align-items: center;
   gap: 8px;
 }
 
-html[data-theme="normiuz-light"] .account-balance-save,
-html[data-theme="normiuz-light"] .account-balance-reset {
+html[data-theme="normiuz-light"] .account-meta-pill {
   display: inline-flex;
-  height: 50px;
   align-items: center;
-  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--oy-panel);
+  color: var(--oy-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+html[data-theme="normiuz-light"] .account-meta-pill.verified {
+  background: var(--oy-income-soft);
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .account-meta-pill svg {
+  width: 14px;
+  height: 14px;
+}
+
+html[data-theme="normiuz-light"] .account-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html[data-theme="normiuz-light"] .account-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+html[data-theme="normiuz-light"] .account-section-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .account-section-head p {
+  margin: 3px 0 0;
+  color: var(--oy-text-secondary);
+  font-size: 13px;
+}
+
+html[data-theme="normiuz-light"] .account-refresh-btn {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
   gap: 7px;
-  padding: 0 20px;
-  border-radius: 14px;
-  font-size: 14px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--oy-panel);
+  color: var(--oy-text);
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.14s ease;
 }
 
-html[data-theme="normiuz-light"] .account-balance-save {
-  background: var(--oy-text);
-  color: #ffffff;
+html[data-theme="normiuz-light"] .account-refresh-btn:hover:not(:disabled) {
+  background: var(--oy-elevated);
 }
 
-html[data-theme="normiuz-light"] .account-balance-save:hover:not(:disabled) {
-  background: #2c2c2e;
+html[data-theme="normiuz-light"] .account-refresh-btn svg {
+  width: 14px;
+  height: 14px;
 }
 
-html[data-theme="normiuz-light"] .account-balance-reset {
+html[data-theme="normiuz-light"] .account-refresh-btn svg.spin {
+  animation: account-spin 0.8s linear infinite;
+}
+
+@keyframes account-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+html[data-theme="normiuz-light"] .account-detail-list {
+  margin: 0;
+  background: var(--oy-panel);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+html[data-theme="normiuz-light"] .account-detail-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e3e3e7;
+}
+
+html[data-theme="normiuz-light"] .account-detail-list > div:last-child {
+  border-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] .account-detail-list dt {
+  color: var(--oy-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html[data-theme="normiuz-light"] .account-detail-list dd {
+  margin: 0;
+  color: var(--oy-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="normiuz-light"] .account-detail-list dd.capitalize {
+  text-transform: capitalize;
+}
+
+html[data-theme="normiuz-light"] .account-panel-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--oy-panel);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+html[data-theme="normiuz-light"] .account-int-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #e3e3e7;
+}
+
+html[data-theme="normiuz-light"] .account-int-row:last-child {
+  border-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] .account-int-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
   background: #ffffff;
   color: var(--oy-text-secondary);
 }
 
-html[data-theme="normiuz-light"] .account-balance-reset:hover:not(:disabled) {
-  background: #eaeaed;
+html[data-theme="normiuz-light"] .account-int-icon.connected {
+  background: rgba(30, 158, 74, 0.14);
+  color: var(--oy-income);
+}
+
+html[data-theme="normiuz-light"] .account-int-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+html[data-theme="normiuz-light"] .account-int-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+html[data-theme="normiuz-light"] .account-int-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-theme="normiuz-light"] .account-int-title strong {
+  font-size: 15px;
+  font-weight: 600;
   color: var(--oy-text);
 }
 
-html[data-theme="normiuz-light"] .account-balance-reset svg {
+html[data-theme="normiuz-light"] .account-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eaeaed;
+  color: var(--oy-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] .account-status-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a1a1a6;
+}
+
+html[data-theme="normiuz-light"] .account-status-pill.connected {
+  background: rgba(30, 158, 74, 0.14);
+  color: #146c32;
+}
+
+html[data-theme="normiuz-light"] .account-status-pill.connected i {
+  background: #1e9e4a;
+  box-shadow: 0 0 0 3px rgba(30, 158, 74, 0.22);
+}
+
+html[data-theme="normiuz-light"] .account-int-body > small {
+  color: var(--oy-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+html[data-theme="normiuz-light"] .account-int-action {
+  display: flex;
+  align-items: center;
+}
+
+html[data-theme="normiuz-light"] .account-btn {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+html[data-theme="normiuz-light"] .account-btn svg {
   width: 15px;
   height: 15px;
 }
 
-html[data-theme="normiuz-light"] .account-balance-save:disabled,
-html[data-theme="normiuz-light"] .account-balance-reset:disabled {
-  opacity: 0.55;
-  cursor: wait;
+html[data-theme="normiuz-light"] .account-btn.primary {
+  background: var(--oy-text);
+  color: #ffffff;
 }
 
-html[data-theme="normiuz-light"] .account-balance-notice {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--oy-income);
+html[data-theme="normiuz-light"] .account-btn.primary:hover {
+  background: #2c2c2e;
 }
 
-html[data-theme="normiuz-light"] .account-balance-notice.error {
+html[data-theme="normiuz-light"] .account-btn.danger {
+  background: var(--oy-expense-soft);
   color: var(--oy-expense);
 }
 
+html[data-theme="normiuz-light"] .account-btn.danger:hover {
+  background: var(--oy-expense);
+  color: #ffffff;
+}
+
+html[data-theme="normiuz-light"] .account-reset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--oy-panel);
+  border-radius: 22px;
+}
+
+html[data-theme="normiuz-light"] .account-reset-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+html[data-theme="normiuz-light"] .account-reset-row strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--oy-text);
+}
+
+html[data-theme="normiuz-light"] .account-reset-row small {
+  font-size: 13px;
+  color: var(--oy-text-secondary);
+}
+
 @media (max-width: 640px) {
-  html[data-theme="normiuz-light"] .account-balance-card {
-    padding: 20px;
+  html[data-theme="normiuz-light"] .account-int-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+    padding: 16px;
   }
 
-  html[data-theme="normiuz-light"] .account-balance-input-wrap {
-    max-width: none;
-    flex-basis: 100%;
+  html[data-theme="normiuz-light"] .account-int-icon {
+    width: 38px;
+    height: 38px;
   }
 
-  html[data-theme="normiuz-light"] .account-balance-actions {
+  html[data-theme="normiuz-light"] .account-int-action {
+    grid-column: 1 / -1;
+  }
+
+  html[data-theme="normiuz-light"] .account-int-action form,
+  html[data-theme="normiuz-light"] .account-int-action .account-btn,
+  html[data-theme="normiuz-light"] .account-reset-row .account-btn {
     width: 100%;
   }
 
-  html[data-theme="normiuz-light"] .account-balance-save {
-    flex: 1;
+  html[data-theme="normiuz-light"] .account-detail-list > div,
+  html[data-theme="normiuz-light"] .account-reset-row {
+    padding: 14px 16px;
   }
 }
 

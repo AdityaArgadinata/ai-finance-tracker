@@ -30,14 +30,30 @@ export function ResetAllData() {
 
   return (
     <>
-      <article className="account-reset">
-        <div>
-          <span>Data management</span>
-          <h2>Reset all data</h2>
-          <p>Remove all transactions recorded in your account.</p>
+      <section className="account-section">
+        <div className="account-section-head">
+          <div>
+            <h2>Data management</h2>
+            <p>Manage or clear your recorded transactions</p>
+          </div>
         </div>
-        <button type="button" onClick={() => { setError(""); setOpen(true); }}><Trash2 /> Reset all data</button>
-      </article>
+        <div className="account-reset-row">
+          <div>
+            <strong>Reset all data</strong>
+            <small>Permanently remove all transactions recorded in your account.</small>
+          </div>
+          <button
+            type="button"
+            className="account-btn danger"
+            onClick={() => {
+              setError("");
+              setOpen(true);
+            }}
+          >
+            <Trash2 /> Reset all data
+          </button>
+        </div>
+      </section>
 
       {open && (
         <div className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="reset-all-title">

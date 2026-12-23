@@ -33,6 +33,7 @@ export default async function WealthPage() {
         summary={summary}
         missingTable={missingTable}
         mainBalance={mainBalance}
+        balanceOffset={balanceOffset}
         primaryBank={primaryBank}
       />
     </main>
