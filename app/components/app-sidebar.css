@@ -146,9 +146,10 @@
   height: auto;
   grid-template-columns: 38px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border-radius: 16px;
+  justify-items: start;
+  gap: 11px;
+  padding: 6px 6px;
+  border-radius: 14px;
   background: transparent;
   border: 1px solid transparent;
   text-align: left;

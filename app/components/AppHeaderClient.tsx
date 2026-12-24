@@ -97,6 +97,8 @@ export function AppHeaderClient({
 
   useEffect(() => {
     if (!mobileOpen && !moreOpen) return;
+    document.documentElement.classList.add("modal-scroll-lock");
+    document.body.classList.add("modal-scroll-lock");
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMobileOpenPath(null);
@@ -104,7 +106,11 @@ export function AppHeaderClient({
       }
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.documentElement.classList.remove("modal-scroll-lock");
+      document.body.classList.remove("modal-scroll-lock");
+    };
   }, [mobileOpen, moreOpen]);
 
   if (!pathname || pathname === "/login" || pathname.startsWith("/auth/")) {
@@ -318,9 +324,13 @@ export function AppHeaderClient({
           </Link>
         </div>
         <div className="actions">
-          <Link className="mobile-quick-add" href="/transactions?new=1" aria-label="Add transaction">
-            <Plus />
-          </Link>
+          {!pathname.startsWith("/transactions") &&
+            !pathname.startsWith("/budget") &&
+            !pathname.startsWith("/wealth") && (
+              <Link className="mobile-quick-add" href="/transactions?new=1" aria-label="Add transaction">
+                <Plus />
+              </Link>
+            )}
           {renderNotifications("mobile")}
           {renderProfileMenu("mobile")}
         </div>

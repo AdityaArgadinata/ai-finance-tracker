@@ -3,10 +3,11 @@
 import { createElement, useMemo, useRef, useState } from "react";
 import { CustomSelect, RupiahInput, type SelectOption } from "@/app/components/CustomSelect";
 import { DatePicker, isoToWibDateTimeValue } from "@/app/components/DatePicker";
+import { DismissibleDetails } from "@/app/components/DismissibleDetails";
 import { IosModal } from "@/app/components/IosModal";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Download, ListFilter, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Ellipsis, ListFilter, Pencil, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { createTransaction, deleteTransaction, importTransactions, updateTransaction } from "@/app/actions/transactions";
 import { getCategoryIcon } from "@/lib/category-icon";
 import type { Transaction } from "@/lib/supabase";
@@ -145,15 +146,15 @@ export function TransactionsTable({
   return (
     <>
     <section className="page-heading">
-      <div><span>Expanse</span><h1>Transactions</h1></div>
+      <div><h1>Transactions</h1></div>
       <button className="add-transaction" onClick={openAddTransaction}><Plus /> Add transaction</button>
     </section>
     <section className="transactions-card">
       <div className="transactions-toolbar">
+        <input ref={fileInput} type="file" onChange={importFile} style={{ display: "none" }} />
         <div className="excel-actions">
           <button onClick={() => location.assign("/api/transactions/export")}><Download /> Export</button>
           <button disabled={importing} onClick={() => fileInput.current?.click()}><Upload /> {importing ? "Importing…" : "Import"}</button>
-          <input ref={fileInput} type="file" onChange={importFile} />
         </div>
         {notice && <p className={`import-notice${notice.error ? " error" : ""}`}>{notice.message}</p>}
         <div className="tx-toolbar-right">
@@ -180,6 +181,19 @@ export function TransactionsTable({
           <button className={`filter-toggle${showFilters ? " active" : ""}`} aria-expanded={showFilters} aria-controls="transaction-filters" onClick={() => setShowFilters((value) => !value)}>
             <ListFilter /> Filter
           </button>
+          <DismissibleDetails className="tx-overflow-menu">
+            <summary aria-label="More actions">
+              <Ellipsis />
+            </summary>
+            <div className="tx-overflow-popover">
+              <button type="button" onClick={() => location.assign("/api/transactions/export")}>
+                <Download /> Export Excel
+              </button>
+              <button type="button" disabled={importing} onClick={() => fileInput.current?.click()}>
+                <Upload /> {importing ? "Importing…" : "Import Excel"}
+              </button>
+            </div>
+          </DismissibleDetails>
         </div>
       </div>
       <div className={`filter-panel${showFilters ? " open" : ""}`} aria-hidden={!showFilters} inert={!showFilters}>

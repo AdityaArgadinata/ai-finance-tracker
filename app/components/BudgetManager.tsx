@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { createElement, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { deleteBudget, saveBudget } from "@/app/actions/budgets";
+import { CustomSelect, RupiahInput, type SelectOption } from "@/app/components/CustomSelect";
 import { IosModal } from "@/app/components/IosModal";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
 import { getCategoryIcon } from "@/lib/category-icon";
@@ -423,21 +424,20 @@ export function BudgetManager({
               {currentModal.isEdit || currentModal.kategori === OVERALL_BUDGET_KEY ? (
                 <input type="hidden" name="kategori" value={currentModal.kategori} />
               ) : (
-                <label>
-                  <span>Category</span>
-                  <select
-                    required
+                <div className="oy-field">
+                  <span className="oy-field-label">Category</span>
+                  <CustomSelect
                     name="kategori"
                     value={currentModal.kategori}
-                    onChange={(event) => setModal({ ...currentModal, kategori: event.target.value })}
-                  >
-                    {modalCategories.map((cat) => (
-                      <option value={cat} key={cat}>
-                        {translateCategory(cat)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    options={modalCategories.map<SelectOption>((cat) => ({
+                      value: cat,
+                      label: translateCategory(cat),
+                      icon: createElement(getCategoryIcon(cat)),
+                    }))}
+                    ariaLabel="Budget category"
+                    onChange={(next) => setModal({ ...currentModal, kategori: next })}
+                  />
+                </div>
               )}
 
               {currentModal.kategori === OVERALL_BUDGET_KEY && (
@@ -477,16 +477,12 @@ export function BudgetManager({
                 </div>
               ) : (
                 <label>
-                  <span>Monthly budget (IDR)</span>
-                  <input
-                    required
-                    min="1"
-                    step="1"
-                    type="number"
+                  <span>Monthly budget</span>
+                  <RupiahInput
                     name="amount"
-                    placeholder="e.g. 1500000"
                     value={currentModal.amount}
-                    onChange={(event) => setModal({ ...currentModal, amount: event.target.value })}
+                    onChange={(next) => setModal({ ...currentModal, amount: next })}
+                    placeholder="1.500.000"
                   />
                 </label>
               )}

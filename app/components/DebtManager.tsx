@@ -4,8 +4,8 @@ import { useMemo, useState } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  CalendarDays,
   Check,
+  ChevronRight,
   HandCoins,
   Pencil,
   Plus,
@@ -23,6 +23,7 @@ import {
   toggleDebtStatus,
   updateDebt,
 } from "@/app/actions/debts";
+import { RupiahInput } from "@/app/components/CustomSelect";
 import { IosModal } from "@/app/components/IosModal";
 import { DatePicker } from "@/app/components/DatePicker";
 import { TransactionSubmitButton } from "@/app/components/TransactionSubmitButton";
@@ -61,7 +62,11 @@ export function DebtManager({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("open");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<DebtItemView | null | undefined>(undefined);
+  const [selectedDebt, setSelectedDebt] = useState<DebtItemView | null>(null);
   const [formDirection, setFormDirection] = useState<DebtDirection>("payable");
+  const [formAmount, setFormAmount] = useState("");
+  const [formPaidAmount, setFormPaidAmount] = useState("");
+  const [payAmount, setPayAmount] = useState("");
   const [paying, setPaying] = useState<DebtItemView | null>(null);
   const [deleting, setDeleting] = useState<DebtItemView | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -69,12 +74,21 @@ export function DebtManager({
 
   const openAddModal = (defaultDirection: DebtDirection = "payable") => {
     setFormDirection(defaultDirection);
+    setFormAmount("");
+    setFormPaidAmount("");
     setEditing(null);
   };
 
   const openEditModal = (item: DebtItemView) => {
     setFormDirection(item.direction);
+    setFormAmount(String(item.amount));
+    setFormPaidAmount(String(item.paid_amount));
     setEditing(item);
+  };
+
+  const openPayModal = (item: DebtItemView) => {
+    setPayAmount(String(item.remaining));
+    setPaying(item);
   };
 
   const filtered = useMemo(() => {
@@ -111,7 +125,6 @@ export function DebtManager({
     <>
       <section className="page-heading">
         <div>
-          <span>Expanse</span>
           <h1>Debt</h1>
         </div>
         <button className="add-transaction" onClick={() => openAddModal("payable")}>
@@ -250,113 +263,49 @@ export function DebtManager({
         </div>
 
         {filtered.length > 0 ? (
-          <div className="debt-list">
+          <div className="debt-list debt-compact-list">
             {filtered.map((item) => {
               const dueBadge = formatDueBadge(item);
               const isPayable = item.direction === "payable";
               const isPaid = item.status === "paid";
+              const dateText = item.due_date
+                ? `Due ${dueDateFmt.format(new Date(`${item.due_date}T00:00:00+07:00`))}`
+                : `Added ${dueDateFmt.format(new Date(item.created_at))}`;
+              const subParts = [isPayable ? "I owe" : "Owed to me"];
+              if (item.note) subParts.push(item.note);
+              subParts.push(dateText);
 
               return (
-                <article className={`debt-card${isPaid ? " paid" : ""}`} key={item.id}>
-                  <div className="debt-card-top">
-                    <div className="debt-card-identity">
-                      <div className="debt-badges">
-                        <span className={`debt-direction-pill ${item.direction}`}>
-                          {isPayable ? <ArrowUpRight /> : <ArrowDownLeft />}
-                          {isPayable ? "I owe" : "Owed to me"}
-                        </span>
-                        {isPaid ? (
-                          <span className="debt-status-pill paid">Paid</span>
-                        ) : dueBadge ? (
-                          <span className={`debt-status-pill ${dueBadge.tone}`}>{dueBadge.label}</span>
-                        ) : null}
-                      </div>
-                      <h3>{item.person}</h3>
-                      {item.note && <p>{item.note}</p>}
+                <button
+                  type="button"
+                  className={`debt-compact-row${isPaid ? " paid" : ""}`}
+                  key={item.id}
+                  onClick={() => setSelectedDebt(item)}
+                >
+                  <div className="debt-compact-left">
+                    <div className="debt-compact-title">
+                      <strong>{item.person}</strong>
+                      {isPaid ? (
+                        <span className="debt-compact-tag paid">Paid</span>
+                      ) : dueBadge && dueBadge.tone !== "neutral" ? (
+                        <span className={`debt-compact-tag ${dueBadge.tone}`}>{dueBadge.label}</span>
+                      ) : null}
                     </div>
+                    <small>{subParts.join(" · ")}</small>
+                  </div>
 
-                    <div className="debt-card-amount">
+                  <div className="debt-compact-right">
+                    <div className="debt-compact-amount">
                       <strong className={isPaid ? "paid" : item.direction}>
                         {formatCurrency(isPaid ? item.amount : item.remaining)}
                       </strong>
                       {!isPaid && item.paid_amount > 0 && (
-                        <small>of {formatCurrency(item.amount)}</small>
+                        <small>{item.progressPercent}% paid</small>
                       )}
                     </div>
+                    <ChevronRight className="debt-compact-chevron" aria-hidden="true" />
                   </div>
-
-                  {!isPaid && item.paid_amount > 0 && (
-                    <div className="debt-progress">
-                      <div className="debt-progress-track">
-                        <div
-                          className={`debt-progress-bar ${item.direction}`}
-                          style={{ width: `${item.progressPercent}%` }}
-                        />
-                      </div>
-                      <div className="debt-progress-meta">
-                        <span>Paid {formatCurrency(item.paid_amount)}</span>
-                        <span>{item.progressPercent}%</span>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="debt-card-footer">
-                    <span className="debt-meta-date">
-                      <CalendarDays />
-                      {item.due_date
-                        ? `Due ${dueDateFmt.format(new Date(`${item.due_date}T00:00:00+07:00`))}`
-                        : `Added ${dueDateFmt.format(new Date(item.created_at))}`}
-                    </span>
-
-                    <div className="debt-card-actions">
-                      {!isPaid ? (
-                        <>
-                          <button
-                            type="button"
-                            className="debt-action-btn primary"
-                            onClick={() => setPaying(item)}
-                          >
-                            <Wallet /> Pay
-                          </button>
-                          <button
-                            type="button"
-                            className="debt-action-btn"
-                            disabled={busyId === item.id}
-                            onClick={() => handleToggleStatus(item, "paid")}
-                            title="Mark as fully paid"
-                          >
-                            <Check /> Settled
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          className="debt-action-btn"
-                          disabled={busyId === item.id}
-                          onClick={() => handleToggleStatus(item, "open")}
-                        >
-                          <RotateCcw /> Reopen
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="debt-icon-btn"
-                        aria-label={`Edit ${item.person}`}
-                        onClick={() => openEditModal(item)}
-                      >
-                        <Pencil />
-                      </button>
-                      <button
-                        type="button"
-                        className="debt-icon-btn danger"
-                        aria-label={`Delete ${item.person}`}
-                        onClick={() => setDeleting(item)}
-                      >
-                        <Trash2 />
-                      </button>
-                    </div>
-                  </div>
-                </article>
+                </button>
               );
             })}
           </div>
@@ -374,6 +323,139 @@ export function DebtManager({
           </div>
         )}
       </section>
+
+      <IosModal
+        open={Boolean(selectedDebt)}
+        data={selectedDebt}
+        onClose={() => setSelectedDebt(null)}
+        ariaLabelledBy="debt-detail-title"
+      >
+        {(item) => {
+          if (!item) return null;
+          const isPaid = item.status === "paid";
+          const isPayable = item.direction === "payable";
+          return (
+            <div className="tx-detail-sheet">
+              <header>
+                <h2 id="debt-detail-title">{item.person}</h2>
+                <button type="button" aria-label="Close" onClick={() => setSelectedDebt(null)}>
+                  <X />
+                </button>
+              </header>
+
+              <div className="tx-detail-amount">
+                <strong className={isPaid ? "" : isPayable ? "expense" : "income"}>
+                  {formatCurrency(isPaid ? item.amount : item.remaining)}
+                </strong>
+                <span>
+                  {isPayable ? "I owe" : "Owed to me"} · {isPaid ? "Paid" : "Open"}
+                  {!isPaid && item.paid_amount > 0 ? ` · of ${formatCurrency(item.amount)}` : ""}
+                </span>
+              </div>
+
+              {!isPaid && item.paid_amount > 0 && (
+                <div className="debt-progress" style={{ marginTop: 12 }}>
+                  <div className="debt-progress-track">
+                    <div
+                      className={`debt-progress-bar ${item.direction}`}
+                      style={{ width: `${item.progressPercent}%` }}
+                    />
+                  </div>
+                  <div className="debt-progress-meta">
+                    <span>Paid {formatCurrency(item.paid_amount)}</span>
+                    <span>{item.progressPercent}%</span>
+                  </div>
+                </div>
+              )}
+
+              <dl className="tx-detail-meta">
+                <div>
+                  <dt>{item.due_date ? "Due date" : "Added"}</dt>
+                  <dd>
+                    {item.due_date
+                      ? dueDateFmt.format(new Date(`${item.due_date}T00:00:00+07:00`))
+                      : dueDateFmt.format(new Date(item.created_at))}
+                  </dd>
+                </div>
+                {item.note && (
+                  <div>
+                    <dt>Note</dt>
+                    <dd>{item.note}</dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="debt-detail-primary-actions">
+                {!isPaid ? (
+                  <>
+                    <button
+                      type="button"
+                      className="tx-detail-edit"
+                      onClick={() => {
+                        const target = item;
+                        setSelectedDebt(null);
+                        openPayModal(target);
+                      }}
+                    >
+                      <Wallet /> Pay
+                    </button>
+                    <button
+                      type="button"
+                      className="debt-detail-secondary-btn"
+                      disabled={busyId === item.id}
+                      onClick={async () => {
+                        const target = item;
+                        setSelectedDebt(null);
+                        await handleToggleStatus(target, "paid");
+                      }}
+                    >
+                      <Check /> Settled
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="debt-detail-secondary-btn full"
+                    disabled={busyId === item.id}
+                    onClick={async () => {
+                      const target = item;
+                      setSelectedDebt(null);
+                      await handleToggleStatus(target, "open");
+                    }}
+                  >
+                    <RotateCcw /> Reopen
+                  </button>
+                )}
+              </div>
+
+              <div className="tx-detail-actions">
+                <button
+                  type="button"
+                  className="tx-detail-delete"
+                  onClick={() => {
+                    const target = item;
+                    setSelectedDebt(null);
+                    setDeleting(target);
+                  }}
+                >
+                  <Trash2 /> Delete
+                </button>
+                <button
+                  type="button"
+                  className="debt-detail-secondary-btn"
+                  onClick={() => {
+                    const target = item;
+                    setSelectedDebt(null);
+                    openEditModal(target);
+                  }}
+                >
+                  <Pencil /> Edit
+                </button>
+              </div>
+            </div>
+          );
+        }}
+      </IosModal>
 
       <IosModal
         open={editing !== undefined}
@@ -435,27 +517,24 @@ export function DebtManager({
             </label>
 
             <label>
-              <span>Total amount (IDR)</span>
-              <input
-                required
-                min="1"
-                step="1"
-                type="number"
+              <span>Total amount</span>
+              <RupiahInput
                 name="amount"
-                placeholder="100000"
-                defaultValue={currentEditing?.amount ?? ""}
+                value={formAmount}
+                onChange={setFormAmount}
+                placeholder="100.000"
               />
             </label>
 
             {currentEditing && (
               <label>
-                <span>Already paid (IDR)</span>
-                <input
-                  min="0"
-                  step="1"
-                  type="number"
+                <span>Already paid</span>
+                <RupiahInput
                   name="paid_amount"
-                  defaultValue={currentEditing.paid_amount}
+                  value={formPaidAmount}
+                  onChange={setFormPaidAmount}
+                  placeholder="0"
+                  required={false}
                 />
               </label>
             )}
@@ -533,15 +612,12 @@ export function DebtManager({
               <input type="hidden" name="id" value={currentPaying.id} />
 
               <label>
-                <span>Payment amount (IDR)</span>
-                <input
-                  required
-                  min="1"
-                  max={currentPaying.remaining}
-                  step="1"
-                  type="number"
+                <span>Payment amount</span>
+                <RupiahInput
                   name="payment_amount"
-                  defaultValue={currentPaying.remaining}
+                  value={payAmount}
+                  onChange={setPayAmount}
+                  placeholder="100.000"
                 />
               </label>
 

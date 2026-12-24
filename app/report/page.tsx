@@ -32,7 +32,7 @@ export default async function ReportPage() {
 
   return (
     <main className="shell">
-      <section className="page-heading"><div><span>Expanse</span><h1>Report</h1></div><p>Monthly financial summary</p></section>
+      <section className="page-heading"><div><h1>Report</h1></div><p>Monthly financial summary</p></section>
       <article className="card comparison-card">
         <div className="comparison-heading"><div><span>Monthly report</span><h2>Income, expense and net balance</h2></div></div>
         {!months.size ? <p className="empty-transactions">No transactions yet.</p> : <>

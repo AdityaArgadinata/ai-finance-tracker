@@ -28,7 +28,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <main className="shell">
       <section className="page-heading">
         <div>
-          <span>Expanse</span>
           <h1>Account</h1>
         </div>
         <p>Your profile, integrations, and data settings</p>
