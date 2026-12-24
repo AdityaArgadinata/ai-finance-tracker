@@ -23,6 +23,11 @@ export interface Budget {
   updated_at: string;
 }
 
+const formatSupabaseError = (err: { code?: string; message?: string; details?: string; hint?: string } | null) => {
+  if (!err) return "";
+  return [err.code, err.message, err.details, err.hint].filter(Boolean).join(" | ");
+};
+
 export const getTransactions = cache(async (): Promise<Transaction[]> => {
   const supabase = await createAuthClient();
   const { data, error } = await supabase
@@ -31,7 +36,8 @@ export const getTransactions = cache(async (): Promise<Transaction[]> => {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Error fetching transactions:", error);
+    const details = formatSupabaseError(error);
+    if (details) console.warn("Error fetching transactions:", details);
     return [];
   }
 
@@ -46,7 +52,8 @@ export const getBudgets = cache(async (): Promise<Budget[]> => {
     .order("kategori", { ascending: true });
 
   if (error) {
-    console.error("Error fetching budgets:", error);
+    const details = formatSupabaseError(error);
+    if (details) console.warn("Error fetching budgets:", details);
     return [];
   }
 
@@ -68,7 +75,8 @@ export const getDebts = cache(async (): Promise<{ debts: Debt[]; missingTable: b
       error.code === "PGRST205" ||
       (/user_debts/i.test(error.message ?? "") && /does not exist|could not find/i.test(error.message ?? ""));
     if (!missingTable) {
-      console.error("Error fetching debts:", error);
+      const details = formatSupabaseError(error);
+      if (details) console.warn("Error fetching debts:", details);
     }
     return { debts: [], missingTable };
   }
@@ -105,8 +113,14 @@ export const getWealthData = cache(async (): Promise<{
     return { accounts: [], history: [], missingTable: true };
   }
 
-  if (accountsRes.error) console.error("Error fetching wealth accounts:", accountsRes.error);
-  if (historyRes.error) console.error("Error fetching wealth history:", historyRes.error);
+  if (accountsRes.error) {
+    const details = formatSupabaseError(accountsRes.error);
+    if (details) console.warn("Error fetching wealth accounts:", details);
+  }
+  if (historyRes.error) {
+    const details = formatSupabaseError(historyRes.error);
+    if (details) console.warn("Error fetching wealth history:", details);
+  }
 
   return {
     accounts: (accountsRes.data ?? []) as WealthAccount[],
@@ -129,7 +143,10 @@ export const getWealthHistory = cache(async (): Promise<{
     return { history: [], missingTable: true };
   }
 
-  if (historyRes.error) console.error("Error fetching wealth history:", historyRes.error);
+  if (historyRes.error) {
+    const details = formatSupabaseError(historyRes.error);
+    if (details) console.warn("Error fetching wealth history:", details);
+  }
 
   return {
     history: (historyRes.data ?? []) as WealthHistoryEntry[],
@@ -146,7 +163,8 @@ export const getWealthAccounts = cache(async (): Promise<Pick<WealthAccount, "id
 
   if (error) {
     if (!isWealthTableMissing(error)) {
-      console.error("Error fetching wealth accounts:", error);
+      const details = formatSupabaseError(error);
+      if (details) console.warn("Error fetching wealth accounts:", details);
     }
     return [];
   }
