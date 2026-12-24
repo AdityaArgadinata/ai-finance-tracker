@@ -16,7 +16,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Normiuz",
   description: "Dashboard keuangan dengan analitik transaksi real-time",
-  icons: { icon: "/mascot/main.png", apple: "/mascot/main.png" },
+  icons: { icon: "/mascot/main.png", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
