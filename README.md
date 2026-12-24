@@ -32,22 +32,12 @@ Track expenses, income, monthly budgets, debts, savings, and investments in one 
 - An API key from your preferred AI provider (DeepSeek, OpenAI, Gemini, Claude, Groq, etc.)
 - A Telegram Bot token from `@BotFather`
 
-### 2. Database Schema (Supabase)
-Run the SQL migrations in `supabase/migrations/` in chronological order in your Supabase SQL Editor:
-1. `202607130001_user_transaction_isolation.sql`
-2. `202607130002_user_groq_vault.sql`
-3. `202608190001_9router_integration.sql`
-4. `202609080001_flexible_ai_providers.sql`
-5. `202612100001_user_budgets.sql`
-6. `202612130001_user_debts.sql`
-7. `202612210002_user_wealth.sql`
-
-### 3. Install Dependencies
+### 2. Install Dependencies
 ```bash
 npm install
 ```
 
-### 4. Configure Environment Variables
+### 3. Configure Environment Variables
 Create a `.env.local` file in the project root:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
@@ -65,7 +55,7 @@ After signing in, you can link Telegram and configure your AI provider preset, c
 
 For automated Telegram reports in production, configure `CRON_SECRET` in Vercel (daily report at 21:00 WIB, weekly report on Sunday at 19:00 WIB).
 
-### 5. Run Development Server & Telegram Webhook
+### 4. Run Development Server & Telegram Webhook
 Start the local Next.js server:
 ```bash
 npm run dev
