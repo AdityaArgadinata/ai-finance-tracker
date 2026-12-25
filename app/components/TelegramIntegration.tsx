@@ -32,14 +32,19 @@ export function TelegramIntegration({
   const [isRefreshing, startRefresh] = useTransition();
   const router = useRouter();
 
-  const [selectedPresetId, setSelectedPresetId] = useState<string>("deepseek");
-  const currentPreset = AI_PRESETS.find((p) => p.id === selectedPresetId) ?? AI_PRESETS[1];
+  const [selectedPresetId, setSelectedPresetId] = useState<string>("groq");
+  const currentPreset = AI_PRESETS.find((p) => p.id === selectedPresetId) ?? AI_PRESETS[0];
   const [endpoint, setEndpoint] = useState<string>(currentPreset.defaultEndpoint);
   const [model, setModel] = useState<string>(currentPreset.defaultModel);
 
   const presetOptions = useMemo<SelectOption[]>(
     () => AI_PRESETS.map((preset) => ({ value: preset.id, label: preset.name })),
     [],
+  );
+
+  const modelOptions = useMemo<SelectOption[]>(
+    () => (currentPreset.models ?? []).map((id) => ({ value: id, label: id })),
+    [currentPreset.models],
   );
 
   const command = linkCode ? `/link ${linkCode.code}` : "";
@@ -200,15 +205,26 @@ export function TelegramIntegration({
 
                     <div className="ai-form-group">
                       <label htmlFor="ai-model-input">Model ID</label>
-                      <input
-                        id="ai-model-input"
-                        required
-                        name="model"
-                        value={model}
-                        onChange={(e) => setModel(e.target.value)}
-                        placeholder="e.g. deepseek-chat"
-                        className="ai-input"
-                      />
+                      {modelOptions.length > 0 ? (
+                        <CustomSelect
+                          name="model"
+                          value={model}
+                          options={modelOptions}
+                          variant="filter"
+                          ariaLabel="Model ID"
+                          onChange={setModel}
+                        />
+                      ) : (
+                        <input
+                          id="ai-model-input"
+                          required
+                          name="model"
+                          value={model}
+                          onChange={(e) => setModel(e.target.value)}
+                          placeholder="e.g. deepseek-chat"
+                          className="ai-input"
+                        />
+                      )}
                     </div>
 
                     <div className="ai-form-group">
@@ -230,6 +246,14 @@ export function TelegramIntegration({
                       </button>
                     </div>
                   </div>
+                  {currentPreset.docsUrl && (
+                    <p className="ai-key-help">
+                      Need a {currentPreset.name} API key?{" "}
+                      <a href={currentPreset.docsUrl} target="_blank" rel="noreferrer">
+                        Visit {currentPreset.docsUrl.replace(/^https?:\/\//, "")} →
+                      </a>
+                    </p>
+                  )}
                 </form>
               </>
             )}

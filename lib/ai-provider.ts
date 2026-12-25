@@ -3,6 +3,7 @@ export interface AiProviderPreset {
   name: string;
   defaultEndpoint: string;
   defaultModel: string;
+  models?: string[];
   placeholderKey: string;
   docsUrl?: string;
 }
@@ -44,9 +45,15 @@ export const AI_PRESETS: AiProviderPreset[] = [
     id: "groq",
     name: "Groq",
     defaultEndpoint: "https://api.groq.com/openai/v1",
-    defaultModel: "llama-3.3-70b-versatile",
+    defaultModel: "openai/gpt-oss-120b",
+    models: [
+      "openai/gpt-oss-120b",
+      "llama-3.3-70b-versatile",
+      "llama-3.1-8b-instant",
+      "meta-llama/llama-4-scout-17b-16e-instruct",
+    ],
     placeholderKey: "gsk_...",
-    docsUrl: "https://console.groq.com",
+    docsUrl: "https://console.groq.com/home",
   },
   {
     id: "openrouter",
