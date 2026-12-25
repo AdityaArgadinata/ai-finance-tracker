@@ -94,25 +94,36 @@ export function TelegramIntegration({
             )}
 
             {!telegram && linkCode && (
-              <div className="telegram-code" style={{ marginTop: 10 }}>
+              <div className="telegram-code">
+                <ol className="telegram-steps">
+                  <li>Copy the command below</li>
+                  <li>Open <b>@normiuz_bot</b> on Telegram and send it</li>
+                  <li>Return here and tap <b>Refresh</b></li>
+                </ol>
                 <div className="telegram-command">
-                  <strong>{command}</strong>
+                  <code>{command}</code>
                   <button
                     type="button"
+                    className={`telegram-copy-btn${copied ? " copied" : ""}`}
                     aria-label="Copy link command"
                     onClick={async () => {
                       await navigator.clipboard.writeText(command);
                       setCopied(true);
-                      window.setTimeout(() => setCopied(false), 1500);
+                      window.setTimeout(() => setCopied(false), 1800);
                     }}
                   >
-                    {copied ? "Copied" : "Copy"}
+                    {copied ? "Copied!" : "Copy"}
                   </button>
                 </div>
                 <div className="telegram-code-meta">
                   <small title={`Expires ${linkCode.expiresAt}`}>Expires in 10 min</small>
-                  <a href="https://telegram.me/normiuz_bot" target="_blank" rel="noreferrer">
-                    Open bot
+                  <a
+                    className="telegram-open-btn"
+                    href="https://telegram.me/normiuz_bot"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open Telegram bot
                   </a>
                 </div>
               </div>
