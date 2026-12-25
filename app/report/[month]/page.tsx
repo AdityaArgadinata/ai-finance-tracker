@@ -54,7 +54,6 @@ export default async function ReportDetailPage({ params, searchParams }: { param
           <h1>{monthLabel.format(new Date(`${month}-01T00:00:00+07:00`))}</h1>
         </div>
         <div className="report-heading-actions">
-          <p>Net balance: {currency.format(income - expense)}</p>
           <a className="report-export-btn" href={`/api/report/${month}/export`} download>
             <Download /> Export Excel
           </a>
@@ -62,8 +61,17 @@ export default async function ReportDetailPage({ params, searchParams }: { param
       </section>
       <div className="report-detail">
         <section className="analytics-lifetime" aria-label="Monthly totals">
-          <article className="card analytics-total income"><div><span>Income</span><small>{transactions.length} transactions this month</small></div><ArrowUpRight /><strong>{currency.format(income)}</strong></article>
-          <article className="card analytics-total expense"><div><span>Expense</span><small>Monthly spending</small></div><ArrowDownRight /><strong>{currency.format(expense)}</strong></article>
+          <article className="card analytics-total net">
+            <div>
+              <span>Net balance</span>
+              <small>{transactions.length} {transactions.length === 1 ? "transaction" : "transactions"} this month</small>
+            </div>
+            <strong className={income - expense >= 0 ? "positive" : "negative"}>
+              {income - expense > 0 ? "+ " : ""}{currency.format(income - expense)}
+            </strong>
+          </article>
+          <article className="card analytics-total income"><div><span>Income</span><small>Money in</small></div><ArrowUpRight /><strong>{currency.format(income)}</strong></article>
+          <article className="card analytics-total expense"><div><span>Expense</span><small>Money out</small></div><ArrowDownRight /><strong>{currency.format(expense)}</strong></article>
         </section>
         <div className="report-split-grid">
         <article className="card comparison-card report-budget">

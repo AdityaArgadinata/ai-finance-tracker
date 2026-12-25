@@ -739,6 +739,27 @@ html[data-theme="normiuz-light"] .budget-empty-panel {
   padding: 20px;
 }
 
+html[data-theme="normiuz-light"] body .budget-btn.secondary {
+  background: var(--ios-surface);
+  border: 0.5px solid var(--ios-separator);
+  color: var(--ios-label);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="normiuz-light"] body .budget-btn.secondary:hover {
+  background: var(--ios-surface-secondary);
+}
+
+html[data-theme="normiuz-light"] body .budget-quick-chips button {
+  background: var(--ios-bg);
+  border: 0.5px solid var(--ios-separator);
+  color: var(--ios-label);
+}
+
+html[data-theme="normiuz-light"] body .budget-quick-chips button:hover {
+  background: var(--ios-fill);
+}
+
 html[data-theme="normiuz-light"] .budget-list-panel {
   padding: 4px 0;
   overflow: hidden;
@@ -760,6 +781,247 @@ html[data-theme="normiuz-light"] body .wealth-summary-grid {
 html[data-theme="normiuz-light"] .report-detail-kpi-strip {
   padding: 18px;
   border-bottom: 0;
+}
+
+/* Report Detail (/report/[month]) — cohesive iOS Inset Grouped Cards */
+html[data-theme="normiuz-light"] body .report-detail .analytics-lifetime {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--ios-surface);
+  border: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 18px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total:first-child {
+  padding-left: 0;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total + .analytics-total {
+  border-left: 0.5px solid var(--ios-separator);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total > svg {
+  display: none;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total span {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ios-secondary-label);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total small {
+  font-size: 11.5px;
+  color: var(--ios-tertiary-label);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total > strong {
+  margin-top: 4px;
+  font-family: var(--font-ios-display);
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total.net > strong.positive,
+html[data-theme="normiuz-light"] body .report-detail .analytics-total.income > strong {
+  color: var(--ios-green);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .analytics-total.net > strong.negative,
+html[data-theme="normiuz-light"] body .report-detail .analytics-total.expense > strong {
+  color: var(--ios-red);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget,
+html[data-theme="normiuz-light"] body .report-detail .report-categories,
+html[data-theme="normiuz-light"] body .report-detail > .comparison-card {
+  background: var(--ios-surface);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .comparison-heading {
+  padding: 18px 18px 14px;
+  border-bottom: 0.5px solid var(--ios-separator);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-body {
+  background: transparent;
+  padding: 0;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-overall {
+  background: transparent;
+  border: 0;
+  border-bottom: 0.5px solid var(--ios-separator);
+  border-radius: 0;
+  padding: 16px 18px;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-subhead {
+  padding: 14px 18px 6px;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-row {
+  padding: 13px 18px;
+  border-bottom: 0.5px solid var(--ios-separator);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-row:last-child {
+  border-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-category-group {
+  padding: 0 0 6px;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-category-group h3 {
+  margin: 14px 18px 8px;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-category-list {
+  margin: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-category-list li {
+  padding: 12px 18px;
+  border-bottom: 0.5px solid var(--ios-separator);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-category-list li:last-child {
+  border-bottom: 0;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-tx-mobile-list,
+html[data-theme="normiuz-light"] body .report-detail .empty-transactions {
+  background: transparent;
+  border-radius: 0;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-tx-mobile-item {
+  padding: 13px 18px;
+  border-top: 0.5px solid var(--ios-separator);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-tx-mobile-item:first-child {
+  border-top: 0;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-pagination {
+  padding: 16px 18px 18px;
+  background: transparent;
+  border-top: 0.5px solid var(--ios-separator);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-link {
+  background: var(--ios-bg);
+  border: 0.5px solid var(--ios-separator);
+  color: var(--ios-label);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-link:hover {
+  background: var(--ios-fill);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-top > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-mode {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ios-secondary-label);
+}
+
+html[data-theme="normiuz-light"] body .report-detail .report-budget-pill {
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  html[data-theme="normiuz-light"] body .report-detail-page > .page-heading {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  html[data-theme="normiuz-light"] body .report-detail .analytics-lifetime {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 0;
+    padding: 16px;
+  }
+
+  html[data-theme="normiuz-light"] body .report-detail .analytics-total.net {
+    grid-column: 1 / -1;
+    padding: 0 0 14px;
+    border-left: 0;
+    border-bottom: 0.5px solid var(--ios-separator);
+  }
+
+  html[data-theme="normiuz-light"] body .report-detail .analytics-total.net > strong {
+    font-size: 26px;
+  }
+
+  html[data-theme="normiuz-light"] body .report-detail .analytics-total.income {
+    padding: 0 12px 0 0;
+    border-left: 0;
+  }
+
+  html[data-theme="normiuz-light"] body .report-detail .analytics-total.expense {
+    padding: 0 0 0 12px;
+    border-left: 0.5px solid var(--ios-separator);
+  }
+
+  html[data-theme="normiuz-light"] body .report-detail .analytics-total.income > strong,
+  html[data-theme="normiuz-light"] body .report-detail .analytics-total.expense > strong {
+    font-size: clamp(16px, 4.4vw, 20px);
+  }
 }
 
 html[data-theme="normiuz-light"] .acct-section,
@@ -1843,6 +2105,23 @@ html[data-theme="normiuz-light"] body .wealth-bank-card {
   transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.18s ease;
 }
 
+html[data-theme="normiuz-light"] body .wealth-card-top {
+  width: 100%;
+  justify-content: space-between;
+}
+
+html[data-theme="normiuz-light"] body .wealth-breakdown-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+}
+
+html[data-theme="normiuz-light"] body .wealth-breakdown-pills span {
+  font-size: 12px;
+  color: var(--ios-secondary-label);
+  white-space: nowrap;
+}
+
 html[data-theme="normiuz-light"] body .wealth-bank-card:active {
   transform: scale(0.982);
 }
@@ -1967,6 +2246,31 @@ html[data-theme="normiuz-light"] body .transaction-modal-actions button:first-ch
   html[data-theme="normiuz-light"] body .dash-cat-row,
   html[data-theme="normiuz-light"] body .report-budget-row {
     min-height: 52px;
+  }
+
+  /* Budget mobile order: Left to spend -> By category -> Quick add */
+  html[data-theme="normiuz-light"] body .budget-page {
+    gap: 18px;
+  }
+
+  html[data-theme="normiuz-light"] body .budget-header {
+    order: 0;
+  }
+
+  html[data-theme="normiuz-light"] body .budget-top-section {
+    display: contents;
+  }
+
+  html[data-theme="normiuz-light"] body .budget-hero-clean {
+    order: 1;
+  }
+
+  html[data-theme="normiuz-light"] body .budget-categories-section {
+    order: 2;
+  }
+
+  html[data-theme="normiuz-light"] body .budget-quick-panel {
+    order: 3;
   }
 
   /* Compact iOS Transaction list rows on mobile (matching Report list) */
@@ -2097,8 +2401,8 @@ html[data-theme="normiuz-light"] body .transaction-modal-actions button:first-ch
   html[data-theme="normiuz-light"] body .wealth-header-actions {
     width: 100%;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   html[data-theme="normiuz-light"] body .wealth-header-actions .wealth-history-link,
@@ -2110,7 +2414,7 @@ html[data-theme="normiuz-light"] body .transaction-modal-actions button:first-ch
 
   html[data-theme="normiuz-light"] body .wealth-summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 16px;
+    gap: 14px 0;
     padding: 16px;
   }
 
@@ -2118,6 +2422,15 @@ html[data-theme="normiuz-light"] body .transaction-modal-actions button:first-ch
     grid-column: 1 / -1;
     padding-bottom: 14px;
     border-bottom: 0.5px solid var(--ios-separator);
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-summary-item:nth-child(2) {
+    padding-right: 14px;
+  }
+
+  html[data-theme="normiuz-light"] body .wealth-summary-item:nth-child(3) {
+    padding-left: 14px;
+    border-left: 0.5px solid var(--ios-separator);
   }
 
   html[data-theme="normiuz-light"] body .wealth-summary-item:first-child strong {

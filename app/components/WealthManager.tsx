@@ -257,7 +257,6 @@ export function WealthManager({
       <header className="wealth-header">
         <div>
           <h1>Wealth</h1>
-          <p>Track capital across savings and investments, withdrawals, and realized profit/loss</p>
         </div>
         <div className="wealth-header-actions">
           <Link className="wealth-history-link" href="/wealth/history">
@@ -290,8 +289,10 @@ export function WealthManager({
         <div className="wealth-summary-item">
           <span>Active capital</span>
           <strong>{formatCurrency(summary.activeCapital + mainBalance)}</strong>
-          <small>
-            Main {formatCurrency(mainBalance)} · Savings {formatCurrency(summary.savingsCapital)} · Invest {formatCurrency(summary.investmentCapital)}
+          <small className="wealth-breakdown-pills">
+            <span>Main {formatCurrency(mainBalance)}</span>
+            <span>Savings {formatCurrency(summary.savingsCapital)}</span>
+            <span>Invest {formatCurrency(summary.investmentCapital)}</span>
           </small>
         </div>
 
@@ -321,7 +322,7 @@ export function WealthManager({
         <div className="wealth-col-head">
           <div>
             <h2>Main balance</h2>
-            <p>Primary cash balance synced with Dashboard — click card to choose bank</p>
+            <p>Synced with Dashboard</p>
           </div>
         </div>
 
@@ -379,7 +380,6 @@ export function WealthManager({
         <div className="wealth-col-head">
           <div>
             <h2>Accounts</h2>
-            <p>Click any card to top up, withdraw, edit, or delete</p>
           </div>
         </div>
 

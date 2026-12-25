@@ -257,8 +257,8 @@ export function BudgetManager({
 
               <div className="budget-hero-caption">
                 <span>
-                  {mask(formatCompactRp(overall.spent))} spent of {mask(formatCompactRp(overall.limit))}
-                  {overall.spent > 0 ? ` · on pace for ${mask(formatCompactRp(projectedOverall))} by the end` : ""}
+                  {mask(formatCompactRp(overall.spent))} of {mask(formatCompactRp(overall.limit))}
+                  {overall.spent > 0 ? ` · On pace for ${mask(formatCompactRp(projectedOverall))}` : ""}
                 </span>
               </div>
             </>
@@ -293,7 +293,7 @@ export function BudgetManager({
           <h3>Quick add</h3>
           <p>
             {unbudgetedCategories.length > 0
-              ? "Set a monthly limit for another category in one click."
+              ? "Add a monthly limit for another category."
               : "All standard categories already have a monthly budget."}
           </p>
           {unbudgetedCategories.length > 0 && (
