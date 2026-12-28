@@ -91,17 +91,40 @@ html[data-theme="normiuz-light"] header {
   -webkit-user-select: none;
 }
 
+html[data-theme="normiuz-light"] input,
+html[data-theme="normiuz-light"] select,
+html[data-theme="normiuz-light"] textarea {
+  font-family: var(--font-ios-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme="normiuz-light"] input[inputmode="numeric"],
+html[data-theme="normiuz-light"] time {
+  font-variant-numeric: tabular-nums;
+}
+
 /* SF Pro Display Headings & Tabular Numbers */
 html[data-theme="normiuz-light"] h1,
 html[data-theme="normiuz-light"] .dash-header h1,
 html[data-theme="normiuz-light"] .page-heading h1,
 html[data-theme="normiuz-light"] .budget-header h1,
 html[data-theme="normiuz-light"] .wealth-header h1,
-html[data-theme="normiuz-light"] .report-header h1 {
+html[data-theme="normiuz-light"] .report-header h1,
+html[data-theme="normiuz-light"] body .login-hero h1,
+html[data-theme="normiuz-light"] body .tutorial-hero h2 {
   font-family: var(--font-ios-display);
   font-weight: 700;
   letter-spacing: -0.028em;
   color: var(--ios-label);
+}
+
+html[data-theme="normiuz-light"] body .login-card h2,
+html[data-theme="normiuz-light"] body .tutorial-steps h2,
+html[data-theme="normiuz-light"] body .tutorial-example h2 {
+  font-family: var(--font-ios-display);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
 }
 
 html[data-theme="normiuz-light"] h2,
@@ -109,7 +132,9 @@ html[data-theme="normiuz-light"] h3,
 html[data-theme="normiuz-light"] .dash-kpi-value,
 html[data-theme="normiuz-light"] .wealth-stat-value,
 html[data-theme="normiuz-light"] .debt-kpi-value,
-html[data-theme="normiuz-light"] .report-kpi-value {
+html[data-theme="normiuz-light"] .report-kpi-value,
+html[data-theme="normiuz-light"] .budget-hero-value-row strong,
+html[data-theme="normiuz-light"] .wealth-card-balance strong {
   font-family: var(--font-ios-display);
   font-variant-numeric: tabular-nums;
 }
