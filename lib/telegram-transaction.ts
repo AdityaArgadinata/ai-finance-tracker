@@ -37,5 +37,10 @@ export function normalizeTelegramTransaction(text: string, parsed: TelegramParse
     transaction.kategori = "Investasi";
   }
 
+  const mealMatch = text.match(/\b(makan\s+(?:pagi|siang|sore|malam))\b/i);
+  if (mealMatch && /^(?:pagi|siang|sore|malam)$/i.test(transaction.item?.trim() ?? "")) {
+    transaction.item = mealMatch[1].toLowerCase().replace(/\s+/g, " ");
+  }
+
   return transaction;
 }

@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# macOS companion app build artifacts
+macos/FinanceQuickAdd/.build/
+macos/FinanceQuickAdd/dist/
