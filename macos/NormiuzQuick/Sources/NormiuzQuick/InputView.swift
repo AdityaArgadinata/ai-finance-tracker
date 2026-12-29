@@ -14,9 +14,17 @@ struct InputView: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "plus.circle.fill")
-                .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(.secondary)
+            if let url = Bundle.main.url(forResource: "MenuBarIcon", withExtension: "png"),
+               let icon = NSImage(contentsOf: url) {
+                Image(nsImage: icon)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 26, height: 26)
+            } else {
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
 
             TextField("makan siang 25rb", text: $state.text)
                 .textFieldStyle(.plain)

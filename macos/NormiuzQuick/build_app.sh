@@ -4,8 +4,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-APP_NAME="FinanceQuickAdd"
-BUNDLE_ID="com.normiuz.FinanceQuickAdd"
+APP_NAME="NormiuzQuick"
+BUNDLE_ID="com.normiuz.NormiuzQuick"
 DIST_DIR="$SCRIPT_DIR/dist"
 APP_BUNDLE="$DIST_DIR/$APP_NAME.app"
 
@@ -26,7 +26,7 @@ else
     -framework SwiftUI \
     -framework Carbon \
     -framework UserNotifications \
-    "$SCRIPT_DIR/Sources/FinanceQuickAdd/"*.swift \
+    "$SCRIPT_DIR/Sources/NormiuzQuick/"*.swift \
     -o "$BIN_PATH"
 fi
 
@@ -41,6 +41,9 @@ mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 cp "$BIN_PATH" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 chmod +x "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 rm -f "$DIST_DIR/$APP_NAME-bin"
+if [[ -d "$SCRIPT_DIR/Resources" ]]; then
+  cp -R "$SCRIPT_DIR/Resources/." "$APP_BUNDLE/Contents/Resources/"
+fi
 
 cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -51,6 +54,8 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
   <string>en</string>
   <key>CFBundleExecutable</key>
   <string>$APP_NAME</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
   <string>$BUNDLE_ID</string>
   <key>CFBundleInfoDictionaryVersion</key>
@@ -75,6 +80,7 @@ EOF
 
 echo "Ad-hoc signing $APP_BUNDLE..."
 codesign --force --deep --sign - "$APP_BUNDLE"
+touch "$APP_BUNDLE"
 
 echo ""
 echo "Done! App bundle created at:"

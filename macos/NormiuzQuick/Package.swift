@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "FinanceQuickAdd",
+    name: "NormiuzQuick",
     platforms: [
         .macOS(.v13)
     ],
     products: [
-        .executable(name: "FinanceQuickAdd", targets: ["FinanceQuickAdd"])
+        .executable(name: "NormiuzQuick", targets: ["NormiuzQuick"])
     ],
     targets: [
         .executableTarget(
-            name: "FinanceQuickAdd",
-            path: "Sources/FinanceQuickAdd"
+            name: "NormiuzQuick",
+            path: "Sources/NormiuzQuick"
         )
     ]
 )

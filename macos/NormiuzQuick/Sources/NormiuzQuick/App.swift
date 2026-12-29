@@ -116,6 +116,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
+private func loadMenuBarIcon(size: CGFloat = 18) -> NSImage? {
+    guard let url = Bundle.main.url(forResource: "MenuBarIcon", withExtension: "png"),
+          let image = NSImage(contentsOf: url) else {
+        return nil
+    }
+    image.size = NSSize(width: size, height: size)
+    return image
+}
+
 struct MenuBarPopoverView: View {
     @ObservedObject var coordinator: AppCoordinator
     @AppStorage(QuickAddConfig.endpointKey) private var endpoint = QuickAddConfig.defaultEndpoint
@@ -124,8 +133,13 @@ struct MenuBarPopoverView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("FinanceQuickAdd")
+            HStack(spacing: 8) {
+                if let icon = loadMenuBarIcon(size: 20) {
+                    Image(nsImage: icon)
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                }
+                Text("NormiuzQuick")
                     .font(.headline)
                 Spacer()
                 if coordinator.isSubmitting {
@@ -226,13 +240,19 @@ struct MenuBarPopoverView: View {
 }
 
 @main
-struct FinanceQuickAddApp: App {
+struct NormiuzQuickApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @ObservedObject private var coordinator = AppCoordinator.shared
 
     var body: some Scene {
-        MenuBarExtra("FinanceQuickAdd", systemImage: "banknote") {
+        MenuBarExtra {
             MenuBarPopoverView(coordinator: coordinator)
+        } label: {
+            if let icon = loadMenuBarIcon(size: 18) {
+                Image(nsImage: icon)
+            } else {
+                Image(systemName: "banknote")
+            }
         }
         .menuBarExtraStyle(.window)
     }
